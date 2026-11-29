@@ -400,6 +400,13 @@ body.light .story-tag {
   }
 }
 
+/* Portrait phones: a list row shows up to four headline lines, so a long headline is not cut mid-sentence. */
+@media (max-width: 760px) {
+  .story-compact .story-title {
+    -webkit-line-clamp: 4;
+  }
+}
+
 /* Phone feed: compact rows sit flush with 1px dividers; the every-5th image card keeps its box. */
 @media (max-width: 760px), (max-height: 480px) {
   .story-compact {
