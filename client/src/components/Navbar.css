@@ -99,9 +99,9 @@ body.light .nav-search {
 }
 
 .nav-search button {
-  width: 40px;
-  height: 40px;
-  margin-right: 5px;
+  width: 44px;
+  height: 44px;
+  margin-right: 3px;
   display: grid;
   place-items: center;
   border: 0;
