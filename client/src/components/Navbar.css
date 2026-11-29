@@ -129,6 +129,10 @@ body.light .nav-search button {
 }
 
 .nav-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
   color: var(--db-muted);
   font-size: 0.88rem;
   font-weight: 700;

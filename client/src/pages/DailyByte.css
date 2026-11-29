@@ -75,6 +75,9 @@
   font-size: 1.35rem;
   line-height: 1.2;
   text-transform: capitalize;
+  /* A long search with no spaces must wrap, not push the page sideways. */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .db-see-all {
@@ -131,6 +134,7 @@
   border-radius: 12px;
   color: var(--db-muted);
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .db-loading-card > svg {
