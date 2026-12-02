@@ -56,7 +56,6 @@ The app runs on Render's free plan, so the first visit after a quiet spell can t
 - **Free RSS fallback** (IGN, PC Gamer, GameSpot, Eurogamer and others) for gaming and tech queries when Mediastack is rate limited, failing, or empty.
 - **Resilient article images:** a skeleton while loading, then branded card art if an image fails or stalls, never a broken-image icon.
 - **Real loading, error, empty, retry and pagination states** on the feeds.
-- **Daily Horoscope extra** using a server-side API proxy with validated zodiac input and honest provider-backed fields.
 - **Responsive dark/light presentation** with a compact mobile navigation layout.
 
 ## Stack
@@ -79,7 +78,6 @@ The app runs on Render's free plan, so the first visit after a quiet spell can t
 
 ### External Services
 - Mediastack for news data (plus free RSS feeds as a fallback)
-- API Ninjas for horoscope data
 - Render for deployment
 
 ## Project Structure
@@ -90,13 +88,13 @@ The-Daily-Bytes/
 │   ├── src/api/            Browser API clients
 │   ├── src/components/     Shared navigation/news UI
 │   ├── src/config/         Hub chips and copy (gaming, tech)
-│   ├── src/pages/          Hubs, trending, saved, auth, horoscope
+│   ├── src/pages/          Hubs, trending, saved, auth
 │   ├── src/utils/          Small testable client utilities
 │   └── tests/              Native Node regression tests
 ├── server/                 Express API and production server
 │   ├── src/config/         MongoDB connection and indexes
 │   ├── src/lib/            Ranking, pagination, auth, cache helpers
-│   ├── src/routes/         Auth/news/saved/horoscope endpoints
+│   ├── src/routes/         Auth/news/saved endpoints
 │   └── tests/              Native Node regression tests
 └── docs/superpowers/       Design and implementation notes for major passes
 ```
@@ -128,7 +126,6 @@ Requires **Node.js 22** (the version CI runs) and a MongoDB database (Atlas or l
 | `MONGODB_DB` | no | Defaults to `daily-bytes` |
 | `JWT_SECRET_KEY` | yes | Signs reader sessions. At least 32 characters, or the server exits at startup |
 | `MEDIASTACK_API_KEY` | yes, for news | Without it `/api/news` answers `503 News service is not configured` (RSS is only a fallback when Mediastack fails) |
-| `API_NINJAS_KEY` | no | Without it `/api/horoscope` answers `503` |
 | `DEMO_PASSWORD` | no | When unset, `NODE_ENV=production` generates a random one; otherwise a built-in local default is used |
 | `PORT` | no | Defaults to `3001` |
 
@@ -163,7 +160,6 @@ GET  /api/news/:category?
 GET  /api/saved
 POST /api/saved
 DELETE /api/saved
-GET  /api/horoscope
 GET  /api/health
 ```
 
@@ -173,7 +169,7 @@ News provider credentials stay server-side; the React client never receives the 
 
 ### App routes
 
-`/` and `/dailybyte` (gaming), `/tech`, `/trending`, `/saved`, `/horoscope`, `/login`, `/signup`.
+`/` and `/dailybyte` (gaming), `/tech`, `/trending`, `/saved`, `/login`, `/signup`.
 
 ## Data
 

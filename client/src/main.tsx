@@ -30,7 +30,8 @@ const router = createBrowserRouter([
       { path: 'sports', element: <Navigate to="/" replace /> },
       { path: 'health', element: <Navigate to="/" replace /> },
       { path: 'trending', lazy: lazyPage(() => import('./pages/Trending')) },
-      { path: 'horoscope', lazy: lazyPage(() => import('./pages/Horoscope')) },
+      // Daily Horoscope was removed (Bryen, 2026-12-02); old links land on the gaming hub.
+      { path: 'horoscope', element: <Navigate to="/" replace /> },
       { path: 'tech', element: <DailyByte key="tech" hub="tech" /> },
       { path: 'technology', element: <Navigate to="/tech" replace /> },
     ],

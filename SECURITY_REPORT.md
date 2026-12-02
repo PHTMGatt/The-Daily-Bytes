@@ -21,7 +21,7 @@ No deploy step exists in any workflow, and the repo has no `render.yaml`, so pus
 | # | Item | Status | Evidence |
 |---|---|---|---|
 | 1 | Authentication | PASS | JWT HS256 only, with expiry: `server/src/lib/authSession.ts:20-27`. Tests: `server/tests/authSession.test.mjs`. |
-| 2 | API keys server-side | PASS | Mediastack and API Ninjas keys are read from env in server code only: `server/src/routes/api/mainNews.ts:16`, `horoscope.ts:17`. |
+| 2 | API keys server-side | PASS | The Mediastack key is read from env in server code only: `server/src/routes/api/mainNews.ts:16`. (The API Ninjas horoscope route was removed 2026-12-02.) |
 | 3 | Database lockdown | UNVERIFIED | Atlas access list and user roles are in Atlas. |
 | 4 | HTTPS/TLS | PASS (partial) | Render terminates TLS (`server.ts:15`); HSTS is set on secure requests (`lib/securityHeaders.ts:22-24`). Redirect-to-HTTPS is a Render setting, UNVERIFIED. |
 | 5 | Password hashing | PASS | bcrypt cost 12: `routes/auth-routes.ts:112`. Not Argon2id; acceptable, upgrade optional. |
