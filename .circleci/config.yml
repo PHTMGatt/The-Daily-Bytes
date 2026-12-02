@@ -13,7 +13,7 @@ parameters:
 executors:
   node:
     docker:
-      - image: cimg/node:20.19
+      - image: cimg/node:22.15
     resource_class: small
   local-vm:
     machine:
@@ -125,7 +125,7 @@ jobs:
           name: Start isolated local static preview without database or credentials
           command: |
             set -eu
-            docker run -d --name circleci-local --network host -v "$PWD:/app" -w /app node:20-bookworm \
+            docker run -d --name circleci-local --network host -v "$PWD:/app" -w /app node:22-bookworm \
               sh -c 'cd client && npm ci --no-fund --no-audit && npm run build && ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4173'
             ok=0
             for i in $(seq 1 120); do
