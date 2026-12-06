@@ -1,4 +1,4 @@
-// Hub config for the Gaming (/dailybyte, home) and Tech (/tech) pages: chips and copy.
+// Hub config for the Games home page (/) and the Tech hub (/tech): chips and copy.
 
 export type Chip = [label: string, query: string];
 
@@ -17,7 +17,7 @@ export interface HubConfig {
 
 export const HUBS: Record<'gaming' | 'tech', HubConfig> = {
   gaming: {
-    path: '/dailybyte',
+    path: '/',
     fallbackTag: 'Gaming',
     title: 'Your gaming pulse.',
     defaultTopic: 'my games',
