@@ -10,6 +10,7 @@ import { resolveFetchedBlock } from '../../lib/feedBlock.js';
 import { ProviderCooldown, shouldCooldownOnError } from '../../lib/providerCooldown.js';
 import { createRateLimitMiddleware } from '../../lib/rateLimit.js';
 import { getRssArticles } from '../../lib/rssFeeds.js';
+import { planNewsSource } from '../../lib/newsSource.js';
 
 const router = express.Router();
 
@@ -42,10 +43,6 @@ router.use(
 );
 
 router.get('/:category?', async (req: Request, res: Response) => {
-  if (!MEDIASTACK_API_KEY) {
-    return res.status(503).json({ message: 'News service is not configured.' });
-  }
-
   let cacheKey = '';
   let respond: ((block: NewsBlock, extra: Record<string, boolean>) => Response) | undefined;
 
@@ -55,6 +52,10 @@ router.get('/:category?', async (req: Request, res: Response) => {
       return res.status(400).json({ message: 'Unknown news category.' });
     }
     const { category } = parsedCategory;
+    const source = planNewsSource({ hasKey: Boolean(MEDIASTACK_API_KEY), category });
+    if (source === 'unconfigured') {
+      return res.status(503).json({ message: 'News service is not configured.' });
+    }
     const keywords = resolveFeedKeywords(
       category,
       typeof req.query.keywords === 'string' ? req.query.keywords.trim().slice(0, 120) : '',
@@ -77,7 +78,7 @@ router.get('/:category?', async (req: Request, res: Response) => {
     if (cached) return respond(cached, { cached: true });
 
     const params: Record<string, string | number> = {
-      access_key: MEDIASTACK_API_KEY,
+      access_key: MEDIASTACK_API_KEY || '',
       countries: 'us',
       languages: 'en',
       sort: 'published_desc',
@@ -93,7 +94,10 @@ router.get('/:category?', async (req: Request, res: Response) => {
       let reportedTotal = 0;
       let providerError: unknown;
 
-      if (providerCooldown.isOpen()) {
+      if (source === 'rss-only') {
+        // No Mediastack key: go straight to the RSS feeds below.
+        providerError = new ProviderCooldownError(PROVIDER_COOLDOWN_MESSAGE);
+      } else if (providerCooldown.isOpen()) {
         providerError = new ProviderCooldownError(PROVIDER_COOLDOWN_MESSAGE);
       } else {
         try {
