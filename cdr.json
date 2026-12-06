@@ -1,0 +1,1724 @@
+{
+  "project": "dailybytes",
+  "name": "Daily Bytes",
+  "order": 3,
+  "worker": "local_ee57b832",
+  "gold": {
+    "repo": "D:/Code/The-Daily-Bytes",
+    "branch": "origin/main"
+  },
+  "note": "BASE = 4610 as served: branch gw/db-cdr-1206 (= #43 look + data-cdr hooks, 0 px differ from #43 at 1440x900 and 390x844). Looks are Development's (GO CRAZY remix plus new ones), each a switch on <html> read by the repo's html[data-cdr-db-*] CSS. The reviewer's own props stay as tweaks.",
+  "pages": [
+    {
+      "id": "front",
+      "name": "Front page",
+      "live": "http://127.0.0.1:4610/",
+      "components": [
+        "db-nav",
+        "db-side",
+        "db-chips",
+        "db-front",
+        "db-cluster",
+        "db-latest"
+      ]
+    }
+  ],
+  "components": {
+    "db-nav": {
+      "id": "db-nav",
+      "name": "Nav",
+      "root": "[data-cdr=\"db-nav\"]",
+      "bps": [
+        {
+          "id": "desktop",
+          "label": "Wide (1061+)",
+          "min": 1061,
+          "media": "(min-width: 1061px) and (min-height: 481px)"
+        },
+        {
+          "id": "tablet",
+          "label": "Mid (761-1060)",
+          "min": 761,
+          "media": "(min-width: 761px) and (max-width: 1060px) and (min-height: 481px)"
+        },
+        {
+          "id": "phone",
+          "label": "Small (760 and under, or 480 tall)",
+          "min": 0,
+          "media": "(max-width: 760px), (max-height: 480px)",
+          "maxHeight": 480
+        }
+      ],
+      "alias": {
+        "NB": ".navbar",
+        "BT": ".brand-tagline",
+        "NS": ".nav-search",
+        "HTML": "html"
+      },
+      "gold": {
+        "desktop": {
+          "searchStyle": "box",
+          "searchWidth": "fill",
+          "tagline": "on",
+          "navEdge": "line",
+          "mast": "off",
+          "flatSearch": "off"
+        },
+        "tablet": {
+          "searchStyle": "box",
+          "searchWidth": "fill",
+          "tagline": "on",
+          "navEdge": "line",
+          "mast": "off",
+          "flatSearch": "off"
+        },
+        "phone": {
+          "searchStyle": "box",
+          "searchWidth": "fill",
+          "tagline": "on",
+          "navEdge": "line",
+          "mast": "off",
+          "flatSearch": "off"
+        }
+      },
+      "sections": [
+        {
+          "id": "look",
+          "name": "Look",
+          "props": [
+            {
+              "id": "mast",
+              "label": "Masthead wordmark",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-db-mast",
+              "el": "HTML",
+              "simple": true,
+              "note": "Condensed Saira wordmark, tagline dropped, one red rule under the bar."
+            },
+            {
+              "id": "flatSearch",
+              "label": "Flat search",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-db-flatsearch",
+              "el": "HTML",
+              "simple": true,
+              "note": "Search is a ruled line, not a box."
+            }
+          ]
+        },
+        {
+          "id": "search",
+          "name": "Search",
+          "props": [
+            {
+              "id": "searchStyle",
+              "label": "Search box",
+              "type": "options",
+              "options": [
+                {
+                  "v": "box",
+                  "label": "Box"
+                },
+                {
+                  "v": "pill",
+                  "label": "Pill"
+                },
+                {
+                  "v": "line",
+                  "label": "Underline"
+                }
+              ],
+              "simple": true
+            },
+            {
+              "id": "searchWidth",
+              "label": "Search width",
+              "type": "options",
+              "options": [
+                {
+                  "v": "fill",
+                  "label": "Fill"
+                },
+                {
+                  "v": "centre",
+                  "label": "Centred"
+                }
+              ],
+              "simple": true
+            }
+          ]
+        },
+        {
+          "id": "brand",
+          "name": "Brand",
+          "props": [
+            {
+              "id": "tagline",
+              "label": "Tagline",
+              "type": "toggle",
+              "options": [
+                {
+                  "v": "on",
+                  "label": "On"
+                },
+                {
+                  "v": "off",
+                  "label": "Off"
+                }
+              ],
+              "simple": true
+            },
+            {
+              "id": "navEdge",
+              "label": "Bottom edge",
+              "type": "options",
+              "options": [
+                {
+                  "v": "line",
+                  "label": "Grey line"
+                },
+                {
+                  "v": "accent",
+                  "label": "Red line"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "uses": [
+            "searchStyle"
+          ],
+          "when": {
+            "searchStyle": "pill"
+          },
+          "css": "{NS}{border-radius:999px}"
+        },
+        {
+          "uses": [
+            "searchStyle"
+          ],
+          "when": {
+            "searchStyle": "line"
+          },
+          "css": "{NS}{background:none;border-color:transparent;border-bottom-color:var(--db-border);border-radius:0}"
+        },
+        {
+          "uses": [
+            "searchWidth"
+          ],
+          "when": {
+            "searchWidth": "centre"
+          },
+          "css": "{NS}{width:100%;max-width:560px;justify-self:center}"
+        },
+        {
+          "uses": [
+            "tagline"
+          ],
+          "when": {
+            "tagline": "off"
+          },
+          "css": "{BT}{display:none}"
+        },
+        {
+          "uses": [
+            "navEdge"
+          ],
+          "when": {
+            "navEdge": "accent"
+          },
+          "css": "{NB}{border-bottom-color:var(--db-accent)}"
+        }
+      ],
+      "conflicts": [],
+      "versions": {
+        "V1": {
+          "name": "Masthead",
+          "note": "A newspaper-style wordmark in condensed Saira; the tagline goes and a thin red rule closes the bar.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "mast": "on"
+            },
+            "tablet": {
+              "mast": "on"
+            },
+            "phone": {
+              "mast": "on"
+            }
+          }
+        },
+        "V2": {
+          "name": "Flat search",
+          "note": "The search box becomes one ruled line, so the bar has fewer boxes.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "flatSearch": "on"
+            },
+            "tablet": {
+              "flatSearch": "on"
+            },
+            "phone": {
+              "flatSearch": "on"
+            }
+          }
+        },
+        "V3": {
+          "name": "Masthead + flat search",
+          "note": "Both: the wordmark leads, the search stays quiet.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "mast": "on",
+              "flatSearch": "on"
+            },
+            "tablet": {
+              "mast": "on",
+              "flatSearch": "on"
+            },
+            "phone": {
+              "mast": "on",
+              "flatSearch": "on"
+            }
+          }
+        }
+      },
+      "thumb": {
+        "selector": "[data-cdr=\"db-nav\"]",
+        "w": 1440,
+        "wide": true,
+        "cardH": 40
+      },
+      "fixed": true
+    },
+    "db-side": {
+      "id": "db-side",
+      "name": "Side nav",
+      "root": "[data-cdr=\"db-side\"]",
+      "bps": [
+        {
+          "id": "desktop",
+          "label": "Wide (1121+)",
+          "min": 1121,
+          "media": "(min-width: 1121px) and (min-height: 481px)"
+        },
+        {
+          "id": "tablet",
+          "label": "Mid (761-1120)",
+          "min": 761,
+          "media": "(min-width: 761px) and (max-width: 1120px) and (min-height: 481px)"
+        },
+        {
+          "id": "phone",
+          "label": "Small (760 and under, or 480 tall)",
+          "min": 0,
+          "media": "(max-width: 760px), (max-height: 480px)",
+          "maxHeight": 480
+        }
+      ],
+      "alias": {
+        "SN": ".sidenav",
+        "SL": ".sidenav-link",
+        "SLA": ".sidenav-link.active",
+        "SNO": ".sidenav-note",
+        "HTML": "html"
+      },
+      "gold": {
+        "desktop": {
+          "activeStyle": "glow",
+          "linkHeight": 50,
+          "sideBg": "fade",
+          "note": "on",
+          "sideFlat": "off",
+          "sideType": "off"
+        },
+        "tablet": {
+          "activeStyle": "glow",
+          "linkHeight": 50,
+          "sideBg": "fade",
+          "note": "on",
+          "sideFlat": "off",
+          "sideType": "off"
+        },
+        "phone": {
+          "activeStyle": "glow",
+          "linkHeight": 48,
+          "sideBg": "fade",
+          "note": "on",
+          "sideFlat": "off",
+          "sideType": "off"
+        }
+      },
+      "sections": [
+        {
+          "id": "look",
+          "name": "Look",
+          "props": [
+            {
+              "id": "sideFlat",
+              "label": "No box on the page you're on",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-db-sideflat",
+              "el": "HTML",
+              "simple": true,
+              "note": "Only the red bar marks it; other links are muted."
+            },
+            {
+              "id": "sideType",
+              "label": "Condensed labels",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-db-sidetype",
+              "el": "HTML",
+              "simple": true,
+              "note": "Saira labels, a little larger."
+            }
+          ]
+        },
+        {
+          "id": "links",
+          "name": "Links",
+          "props": [
+            {
+              "id": "activeStyle",
+              "label": "Current page",
+              "type": "options",
+              "options": [
+                {
+                  "v": "glow",
+                  "label": "Red fade"
+                },
+                {
+                  "v": "solid",
+                  "label": "Solid red"
+                },
+                {
+                  "v": "bar",
+                  "label": "Bar only"
+                }
+              ],
+              "simple": true
+            },
+            {
+              "id": "linkHeight",
+              "label": "Link height",
+              "type": "range",
+              "min": 36,
+              "max": 56,
+              "step": 2,
+              "unit": "px",
+              "simple": true
+            }
+          ]
+        },
+        {
+          "id": "panel",
+          "name": "Panel",
+          "props": [
+            {
+              "id": "sideBg",
+              "label": "Background",
+              "type": "options",
+              "options": [
+                {
+                  "v": "fade",
+                  "label": "Fade"
+                },
+                {
+                  "v": "flat",
+                  "label": "Flat"
+                }
+              ],
+              "simple": true
+            },
+            {
+              "id": "note",
+              "label": "Motto",
+              "type": "toggle",
+              "options": [
+                {
+                  "v": "on",
+                  "label": "On"
+                },
+                {
+                  "v": "off",
+                  "label": "Off"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "uses": [
+            "activeStyle"
+          ],
+          "when": {
+            "activeStyle": "solid"
+          },
+          "css": "{SLA}{background:var(--db-accent);border-color:transparent;color:#fff}"
+        },
+        {
+          "uses": [
+            "activeStyle"
+          ],
+          "when": {
+            "activeStyle": "bar"
+          },
+          "css": "{SLA}{background:rgba(127,140,160,.08);border-color:transparent}"
+        },
+        {
+          "uses": [
+            "linkHeight"
+          ],
+          "css": "{SL}{min-height:{linkHeight}px}"
+        },
+        {
+          "uses": [
+            "sideBg"
+          ],
+          "when": {
+            "sideBg": "flat"
+          },
+          "css": "{SN}{background:var(--db-panel)}"
+        },
+        {
+          "uses": [
+            "note"
+          ],
+          "when": {
+            "note": "off"
+          },
+          "css": "{SNO}{display:none}\n{SN}{justify-content:flex-start}"
+        }
+      ],
+      "conflicts": [],
+      "versions": {
+        "V1": {
+          "name": "Flat",
+          "note": "No filled box: the red bar and white text mark the page you're on, the others are muted.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "sideFlat": "on"
+            },
+            "tablet": {
+              "sideFlat": "on"
+            },
+            "phone": {
+              "sideFlat": "on"
+            }
+          }
+        },
+        "V2": {
+          "name": "Condensed labels",
+          "note": "Same box, labels in condensed Saira to match the headline type.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "sideType": "on"
+            },
+            "tablet": {
+              "sideType": "on"
+            },
+            "phone": {
+              "sideType": "on"
+            }
+          }
+        },
+        "V3": {
+          "name": "Flat + condensed",
+          "note": "Both together.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "sideFlat": "on",
+              "sideType": "on"
+            },
+            "tablet": {
+              "sideFlat": "on",
+              "sideType": "on"
+            },
+            "phone": {
+              "sideFlat": "on",
+              "sideType": "on"
+            }
+          }
+        }
+      },
+      "thumb": {
+        "selector": "[data-cdr=\"db-side\"]",
+        "w": 224,
+        "h": 330
+      },
+      "fixed": true
+    },
+    "db-chips": {
+      "id": "db-chips",
+      "name": "Topics",
+      "root": "[data-cdr=\"db-chips\"]",
+      "bps": [
+        {
+          "id": "desktop",
+          "label": "Wide (1001+)",
+          "min": 1001,
+          "media": "(min-width: 1001px) and (min-height: 481px)"
+        },
+        {
+          "id": "tablet",
+          "label": "Mid (761-1000)",
+          "min": 761,
+          "media": "(min-width: 761px) and (max-width: 1000px) and (min-height: 481px)"
+        },
+        {
+          "id": "phone",
+          "label": "Small (760 and under, or 480 tall)",
+          "min": 0,
+          "media": "(max-width: 760px), (max-height: 480px)",
+          "maxHeight": 480
+        }
+      ],
+      "alias": {
+        "C": ".chip-strip .chip",
+        "CA": ".chip-strip .chip.active",
+        "HTML": "html"
+      },
+      "gold": {
+        "desktop": {
+          "chipShape": "pill",
+          "activeColor": "white",
+          "chipHeight": 44,
+          "tabs": "off",
+          "tabType": "off",
+          "chipLine": "off"
+        },
+        "tablet": {
+          "chipShape": "pill",
+          "activeColor": "white",
+          "chipHeight": 44,
+          "tabs": "off",
+          "tabType": "off",
+          "chipLine": "off"
+        },
+        "phone": {
+          "chipShape": "pill",
+          "activeColor": "white",
+          "chipHeight": 44,
+          "tabs": "off",
+          "tabType": "off",
+          "chipLine": "off"
+        }
+      },
+      "sections": [
+        {
+          "id": "look",
+          "name": "Look",
+          "props": [
+            {
+              "id": "tabs",
+              "label": "Flat tabs",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-db-tabs",
+              "el": "HTML",
+              "simple": true,
+              "note": "No pills; the chosen topic gets a red underline."
+            },
+            {
+              "id": "tabType",
+              "label": "Condensed tab type",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-db-tabtype",
+              "el": "HTML",
+              "simple": true,
+              "note": "Saira on the tabs (with Flat tabs)."
+            },
+            {
+              "id": "chipLine",
+              "label": "Outline pills",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-db-chipline",
+              "el": "HTML",
+              "simple": true,
+              "note": "Pills stay; the chosen one is outlined, not filled."
+            }
+          ]
+        },
+        {
+          "id": "chips",
+          "name": "Chips",
+          "props": [
+            {
+              "id": "chipShape",
+              "label": "Shape",
+              "type": "options",
+              "options": [
+                {
+                  "v": "pill",
+                  "label": "Pill"
+                },
+                {
+                  "v": "rounded",
+                  "label": "Rounded"
+                },
+                {
+                  "v": "tab",
+                  "label": "Text tabs"
+                }
+              ],
+              "simple": true
+            },
+            {
+              "id": "activeColor",
+              "label": "Selected",
+              "type": "options",
+              "options": [
+                {
+                  "v": "white",
+                  "label": "White"
+                },
+                {
+                  "v": "red",
+                  "label": "Red"
+                }
+              ],
+              "simple": true
+            },
+            {
+              "id": "chipHeight",
+              "label": "Height",
+              "type": "range",
+              "min": 30,
+              "max": 48,
+              "step": 2,
+              "unit": "px",
+              "simple": true
+            }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "uses": [
+            "chipShape"
+          ],
+          "when": {
+            "chipShape": "rounded"
+          },
+          "css": "{C}{border-radius:8px}"
+        },
+        {
+          "uses": [
+            "chipShape"
+          ],
+          "when": {
+            "chipShape": "tab"
+          },
+          "css": "{C}{border-color:transparent;background:none;border-radius:0;padding-inline:10px}\n{CA}{background:none;color:var(--db-text);box-shadow:inset 0 -2px 0 var(--db-accent)}"
+        },
+        {
+          "uses": [
+            "activeColor",
+            "chipShape"
+          ],
+          "when": {
+            "activeColor": "red",
+            "chipShape": "!tab"
+          },
+          "css": "{CA}{background:var(--db-accent);border-color:var(--db-accent);color:#fff}"
+        },
+        {
+          "uses": [
+            "chipHeight"
+          ],
+          "css": "{C}{min-height:{chipHeight}px}"
+        }
+      ],
+      "conflicts": [
+        {
+          "when": {
+            "chipShape": "tab",
+            "activeColor": "red"
+          },
+          "msg": "Text tabs already mark the selected topic in red."
+        },
+        {
+          "when": {
+            "tabs": "on",
+            "chipLine": "on"
+          },
+          "msg": "Outline pills only apply without Flat tabs.",
+          "by": "Development"
+        }
+      ],
+      "versions": {
+        "V1": {
+          "name": "Flat tabs",
+          "note": "GO CRAZY remix: topics as flat tabs, the chosen one underlined in red.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "tabs": "on"
+            },
+            "tablet": {
+              "tabs": "on"
+            },
+            "phone": {
+              "tabs": "on"
+            }
+          }
+        },
+        "V2": {
+          "name": "Flat tabs, condensed",
+          "note": "Flat tabs in condensed Saira.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "tabs": "on",
+              "tabType": "on"
+            },
+            "tablet": {
+              "tabs": "on",
+              "tabType": "on"
+            },
+            "phone": {
+              "tabs": "on",
+              "tabType": "on"
+            }
+          }
+        },
+        "V3": {
+          "name": "Outline pills",
+          "note": "Keeps the pills, but the chosen one is a white outline instead of a solid white pill.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "chipLine": "on"
+            },
+            "tablet": {
+              "chipLine": "on"
+            },
+            "phone": {
+              "chipLine": "on"
+            }
+          }
+        }
+      },
+      "thumb": {
+        "selector": "[data-cdr=\"db-chips\"]",
+        "w": 1176,
+        "wide": true,
+        "cardH": 40
+      }
+    },
+    "db-front": {
+      "id": "db-front",
+      "name": "Front page",
+      "root": "[data-cdr=\"db-front\"]",
+      "bps": [
+        {
+          "id": "desktop",
+          "label": "Wide (1001+)",
+          "min": 1001,
+          "media": "(min-width: 1001px) and (min-height: 481px)"
+        },
+        {
+          "id": "tablet",
+          "label": "Mid (761-1000)",
+          "min": 761,
+          "media": "(min-width: 761px) and (max-width: 1000px) and (min-height: 481px)"
+        },
+        {
+          "id": "phone",
+          "label": "Small (760 and under, or 480 tall)",
+          "min": 0,
+          "media": "(max-width: 760px), (max-height: 480px)",
+          "maxHeight": 480
+        }
+      ],
+      "alias": {
+        "F": ".db-front.has-rail",
+        "R": ".db-top-rail",
+        "LM": ".story-lead .story-media",
+        "LB": ".story-lead .story-body",
+        "LT": ".story-lead .story-title",
+        "HTML": "html"
+      },
+      "gold": {
+        "desktop": {
+          "railSide": "right",
+          "railFrame": "panel",
+          "leadText": "over",
+          "leadTitle": 32,
+          "cover": "off",
+          "frontType": "off",
+          "ranks": "off"
+        },
+        "tablet": {
+          "railSide": "right",
+          "railFrame": "panel",
+          "leadText": "over",
+          "leadTitle": 32,
+          "cover": "off",
+          "frontType": "off",
+          "ranks": "off"
+        },
+        "phone": {
+          "railSide": "right",
+          "railFrame": "panel",
+          "leadText": "over",
+          "leadTitle": 24,
+          "cover": "off",
+          "frontType": "off",
+          "ranks": "off"
+        }
+      },
+      "sections": [
+        {
+          "id": "look",
+          "name": "Look",
+          "props": [
+            {
+              "id": "cover",
+              "label": "Photo uncovered",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-db-cover",
+              "el": "HTML",
+              "simple": true,
+              "note": "The headline sits under the lead photo instead of over it."
+            },
+            {
+              "id": "frontType",
+              "label": "Condensed headlines",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-db-fronttype",
+              "el": "HTML",
+              "simple": true,
+              "note": "Saira for the lead and Top stories headlines."
+            },
+            {
+              "id": "ranks",
+              "label": "Leaderboard numbers",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-db-ranks",
+              "el": "HTML",
+              "simple": true,
+              "note": "Big outlined ranks in Top stories, #1 solid (wide screens; phones hide this list)."
+            }
+          ]
+        },
+        {
+          "id": "layout",
+          "name": "Layout",
+          "props": [
+            {
+              "id": "railSide",
+              "label": "Top stories",
+              "type": "options",
+              "options": [
+                {
+                  "v": "right",
+                  "label": "Right"
+                },
+                {
+                  "v": "left",
+                  "label": "Left"
+                },
+                {
+                  "v": "even",
+                  "label": "Wider"
+                }
+              ],
+              "simple": true
+            },
+            {
+              "id": "railFrame",
+              "label": "Top stories box",
+              "type": "options",
+              "options": [
+                {
+                  "v": "panel",
+                  "label": "Panel"
+                },
+                {
+                  "v": "plain",
+                  "label": "Plain"
+                }
+              ],
+              "simple": true
+            }
+          ]
+        },
+        {
+          "id": "lead",
+          "name": "Lead",
+          "props": [
+            {
+              "id": "leadText",
+              "label": "Lead text",
+              "type": "options",
+              "options": [
+                {
+                  "v": "over",
+                  "label": "Over picture"
+                },
+                {
+                  "v": "below",
+                  "label": "Below picture"
+                }
+              ],
+              "simple": true
+            },
+            {
+              "id": "leadTitle",
+              "label": "Lead title",
+              "type": "range",
+              "min": 20,
+              "max": 44,
+              "step": 1,
+              "unit": "px",
+              "simple": true
+            }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "uses": [
+            "railSide"
+          ],
+          "when": {
+            "railSide": "left"
+          },
+          "css": "{F}{grid-template-columns:minmax(280px,1fr) minmax(0,2fr)}\n{R}{order:-1}"
+        },
+        {
+          "uses": [
+            "railSide"
+          ],
+          "when": {
+            "railSide": "even"
+          },
+          "css": "{F}{grid-template-columns:minmax(0,3fr) minmax(280px,2fr)}"
+        },
+        {
+          "uses": [
+            "railFrame"
+          ],
+          "when": {
+            "railFrame": "plain"
+          },
+          "css": "{R}{background:none;border-color:transparent;padding-inline:6px}"
+        },
+        {
+          "uses": [
+            "leadText"
+          ],
+          "when": {
+            "leadText": "below"
+          },
+          "css": "{LM}{grid-area:auto}\n{LB}{grid-area:auto;background:none;padding:18px 22px 20px}\n{LT}{color:var(--db-text);text-shadow:none}"
+        },
+        {
+          "uses": [
+            "leadTitle"
+          ],
+          "css": "{LT}{font-size:{leadTitle}px}"
+        }
+      ],
+      "conflicts": [
+        {
+          "when": {
+            "railSide": "!right",
+            "railFrame": "plain",
+            "leadText": "below"
+          },
+          "msg": "with everything changed at once the front loses its anchor: keep one of these as BASE."
+        }
+      ],
+      "versions": {
+        "V1": {
+          "name": "Cover lead",
+          "note": "GO CRAZY remix: the lead photo is fully visible and the headline sits under it.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "cover": "on"
+            },
+            "tablet": {
+              "cover": "on"
+            },
+            "phone": {
+              "cover": "on"
+            }
+          }
+        },
+        "V2": {
+          "name": "Cover + condensed headline",
+          "note": "Uncovered photo with a big condensed Saira headline under it.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "cover": "on",
+              "frontType": "on"
+            },
+            "tablet": {
+              "cover": "on",
+              "frontType": "on"
+            },
+            "phone": {
+              "cover": "on",
+              "frontType": "on"
+            }
+          }
+        },
+        "V3": {
+          "name": "Leaderboard",
+          "note": "Today's lead with condensed headlines and leaderboard numbers on Top stories.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "ranks": "on",
+              "frontType": "on"
+            },
+            "tablet": {
+              "ranks": "on",
+              "frontType": "on"
+            },
+            "phone": {
+              "ranks": "on",
+              "frontType": "on"
+            }
+          }
+        }
+      },
+      "thumb": {
+        "selector": "[data-cdr=\"db-front\"]",
+        "w": 1176,
+        "h": 812
+      }
+    },
+    "db-cluster": {
+      "id": "db-cluster",
+      "name": "Topic block",
+      "root": "[data-cdr=\"db-cluster\"]",
+      "bps": [
+        {
+          "id": "desktop",
+          "label": "Wide (1251+)",
+          "min": 1251,
+          "media": "(min-width: 1251px) and (min-height: 481px)"
+        },
+        {
+          "id": "tablet",
+          "label": "Mid (761-1250)",
+          "min": 761,
+          "media": "(min-width: 761px) and (max-width: 1250px) and (min-height: 481px)"
+        },
+        {
+          "id": "phone",
+          "label": "Small (760 and under, or 480 tall)",
+          "min": 0,
+          "media": "(max-width: 760px), (max-height: 480px)",
+          "maxHeight": 480
+        }
+      ],
+      "alias": {
+        "CB": ".db-cluster-body",
+        "CBF": ".db-cluster-body > :first-child",
+        "CL": ".db-cluster-list",
+        "ST": ".db-cluster .db-section-title h2",
+        "HTML": "html"
+      },
+      "gold": {
+        "desktop": {
+          "clusterLayout": "left",
+          "listGap": 10,
+          "titleSize": 21.6,
+          "shelf": "off",
+          "clusterType": "off"
+        },
+        "tablet": {
+          "clusterLayout": "left",
+          "listGap": 10,
+          "titleSize": 21.6,
+          "shelf": "off",
+          "clusterType": "off"
+        },
+        "phone": {
+          "clusterLayout": "left",
+          "listGap": 0,
+          "titleSize": 21.6,
+          "shelf": "off",
+          "clusterType": "off"
+        }
+      },
+      "sections": [
+        {
+          "id": "look",
+          "name": "Look",
+          "props": [
+            {
+              "id": "shelf",
+              "label": "Shelf",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-db-shelf",
+              "el": "HTML",
+              "simple": true,
+              "note": "Picture tiles; on phones a sideways shelf with the next tile peeking."
+            },
+            {
+              "id": "clusterType",
+              "label": "Condensed titles",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-db-clustertype",
+              "el": "HTML",
+              "simple": true,
+              "note": "Saira for the section title and story titles."
+            }
+          ]
+        },
+        {
+          "id": "layout",
+          "name": "Layout",
+          "props": [
+            {
+              "id": "clusterLayout",
+              "label": "Big story",
+              "type": "options",
+              "options": [
+                {
+                  "v": "left",
+                  "label": "Left"
+                },
+                {
+                  "v": "right",
+                  "label": "Right"
+                },
+                {
+                  "v": "even",
+                  "label": "Half"
+                }
+              ],
+              "simple": true
+            },
+            {
+              "id": "listGap",
+              "label": "List spacing",
+              "type": "range",
+              "min": 0,
+              "max": 24,
+              "step": 2,
+              "unit": "px",
+              "simple": true
+            }
+          ]
+        },
+        {
+          "id": "title",
+          "name": "Title",
+          "props": [
+            {
+              "id": "titleSize",
+              "label": "Title size",
+              "type": "range",
+              "min": 16,
+              "max": 32,
+              "step": 1,
+              "unit": "px",
+              "simple": true
+            }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "uses": [
+            "clusterLayout"
+          ],
+          "when": {
+            "clusterLayout": "right"
+          },
+          "css": "{CB}{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}\n{CBF}{order:2}"
+        },
+        {
+          "uses": [
+            "clusterLayout"
+          ],
+          "when": {
+            "clusterLayout": "even"
+          },
+          "css": "{CB}{grid-template-columns:repeat(2,minmax(0,1fr))}"
+        },
+        {
+          "uses": [
+            "listGap"
+          ],
+          "css": "{CL}{gap:{listGap}px}"
+        },
+        {
+          "uses": [
+            "titleSize"
+          ],
+          "css": "{ST}{font-size:{titleSize}px}"
+        }
+      ],
+      "conflicts": [],
+      "versions": {
+        "V1": {
+          "name": "Shelf",
+          "note": "GO CRAZY remix: the game section as picture tiles; a sideways shelf on phones.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "shelf": "on"
+            },
+            "tablet": {
+              "shelf": "on"
+            },
+            "phone": {
+              "shelf": "on"
+            }
+          }
+        },
+        "V2": {
+          "name": "Shelf, condensed",
+          "note": "Shelf with condensed Saira titles.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "shelf": "on",
+              "clusterType": "on"
+            },
+            "tablet": {
+              "shelf": "on",
+              "clusterType": "on"
+            },
+            "phone": {
+              "shelf": "on",
+              "clusterType": "on"
+            }
+          }
+        },
+        "V3": {
+          "name": "Condensed titles",
+          "note": "Today's cards with condensed Saira titles.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "clusterType": "on"
+            },
+            "tablet": {
+              "clusterType": "on"
+            },
+            "phone": {
+              "clusterType": "on"
+            }
+          }
+        }
+      },
+      "thumb": {
+        "selector": "[data-cdr=\"db-cluster\"]",
+        "w": 1176,
+        "h": 470
+      }
+    },
+    "db-latest": {
+      "id": "db-latest",
+      "name": "Latest",
+      "root": "[data-cdr=\"db-latest\"]",
+      "bps": [
+        {
+          "id": "desktop",
+          "label": "Wide (1251+)",
+          "min": 1251,
+          "media": "(min-width: 1251px) and (min-height: 481px)"
+        },
+        {
+          "id": "tablet",
+          "label": "Mid (761-1250)",
+          "min": 761,
+          "media": "(min-width: 761px) and (max-width: 1250px) and (min-height: 481px)"
+        },
+        {
+          "id": "phone",
+          "label": "Small (760 and under, or 480 tall)",
+          "min": 0,
+          "media": "(max-width: 760px), (max-height: 480px)",
+          "maxHeight": 480
+        }
+      ],
+      "alias": {
+        "G": ".db-news-grid",
+        "GS": ".db-news-grid .story",
+        "GM": ".db-news-grid .story-media",
+        "HTML": "html"
+      },
+      "gold": {
+        "desktop": {
+          "cols": 3,
+          "gap": 14,
+          "cardStyle": "panel",
+          "picture": "std",
+          "river": "off",
+          "latestType": "off"
+        },
+        "tablet": {
+          "cols": 2,
+          "gap": 14,
+          "cardStyle": "panel",
+          "picture": "std",
+          "river": "off",
+          "latestType": "off"
+        },
+        "phone": {
+          "cols": 1,
+          "gap": 0,
+          "cardStyle": "panel",
+          "picture": "std",
+          "river": "off",
+          "latestType": "off"
+        }
+      },
+      "sections": [
+        {
+          "id": "look",
+          "name": "Look",
+          "props": [
+            {
+              "id": "river",
+              "label": "River",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-db-river",
+              "el": "HTML",
+              "simple": true,
+              "note": "One story per row, picture on the right, ruled lines (wider screens; phones keep their rows)."
+            },
+            {
+              "id": "latestType",
+              "label": "Condensed titles",
+              "type": "options",
+              "options": [
+                {
+                  "v": "off",
+                  "label": "Today"
+                },
+                {
+                  "v": "on",
+                  "label": "New"
+                }
+              ],
+              "attr": "data-cdr-db-latesttype",
+              "el": "HTML",
+              "simple": true,
+              "note": "Saira for the section title and story titles."
+            }
+          ]
+        },
+        {
+          "id": "grid",
+          "name": "Grid",
+          "props": [
+            {
+              "id": "cols",
+              "label": "Columns",
+              "type": "range",
+              "min": 1,
+              "max": 4,
+              "step": 1,
+              "simple": true
+            },
+            {
+              "id": "gap",
+              "label": "Gap",
+              "type": "range",
+              "min": 0,
+              "max": 28,
+              "step": 2,
+              "unit": "px",
+              "simple": true
+            }
+          ]
+        },
+        {
+          "id": "cards",
+          "name": "Cards",
+          "props": [
+            {
+              "id": "cardStyle",
+              "label": "Cards",
+              "type": "options",
+              "options": [
+                {
+                  "v": "panel",
+                  "label": "Panel"
+                },
+                {
+                  "v": "open",
+                  "label": "Open"
+                }
+              ],
+              "simple": true
+            },
+            {
+              "id": "picture",
+              "label": "Pictures",
+              "type": "options",
+              "options": [
+                {
+                  "v": "std",
+                  "label": "Standard"
+                },
+                {
+                  "v": "wide",
+                  "label": "Wide"
+                },
+                {
+                  "v": "tall",
+                  "label": "4:3"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "uses": [
+            "cols"
+          ],
+          "css": "{G}{grid-template-columns:repeat({cols},minmax(0,1fr))}"
+        },
+        {
+          "uses": [
+            "gap"
+          ],
+          "css": "{G}{gap:{gap}px}"
+        },
+        {
+          "uses": [
+            "cardStyle"
+          ],
+          "when": {
+            "cardStyle": "open"
+          },
+          "css": "{GS}{background:none;border-color:transparent}"
+        },
+        {
+          "uses": [
+            "picture"
+          ],
+          "when": {
+            "picture": "wide"
+          },
+          "css": "{GM}{aspect-ratio:21/9}"
+        },
+        {
+          "uses": [
+            "picture"
+          ],
+          "when": {
+            "picture": "tall"
+          },
+          "css": "{GM}{aspect-ratio:4/3}"
+        }
+      ],
+      "conflicts": [],
+      "versions": {
+        "V1": {
+          "name": "River",
+          "note": "A news river: one story per row with the picture on the right and ruled lines, no cards.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "river": "on"
+            },
+            "tablet": {
+              "river": "on"
+            },
+            "phone": {
+              "river": "on"
+            }
+          }
+        },
+        "V2": {
+          "name": "River, condensed",
+          "note": "River with condensed Saira headlines.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "river": "on",
+              "latestType": "on"
+            },
+            "tablet": {
+              "river": "on",
+              "latestType": "on"
+            },
+            "phone": {
+              "river": "on",
+              "latestType": "on"
+            }
+          }
+        },
+        "V3": {
+          "name": "Condensed titles",
+          "note": "Today's cards with condensed Saira titles.",
+          "by": "Development",
+          "values": {
+            "desktop": {
+              "latestType": "on"
+            },
+            "tablet": {
+              "latestType": "on"
+            },
+            "phone": {
+              "latestType": "on"
+            }
+          }
+        }
+      },
+      "thumb": {
+        "selector": "[data-cdr=\"db-latest\"]",
+        "w": 1176,
+        "h": 460
+      }
+    }
+  },
+  "owner": {
+    "department": "Development",
+    "repoCopy": "D:/Code/_wt/db-cdr-1206/cdr.json (branch gw/db-cdr-1206)"
+  }
+}
