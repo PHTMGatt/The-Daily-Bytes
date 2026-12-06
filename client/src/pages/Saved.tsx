@@ -83,8 +83,8 @@ export default function Saved() {
         <div className="saved-empty-state inline">
           <FiBookmark />
           <h2>Nothing saved yet.</h2>
-          <p>Bookmark a story from the main feed and it will show up here.</p>
-          <Link to="/">Browse gaming news</Link>
+          <p>Tap Save on any story and it will show up here.</p>
+          <Link to="/trending" className="saved-secondary">See what's trending</Link>
         </div>
       ) : (
         <div className="saved-grid">

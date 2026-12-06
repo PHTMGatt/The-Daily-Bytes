@@ -50,6 +50,17 @@
   white-space: nowrap;
 }
 
+/* The empty list already has the header's red "Back to the feed"; its own link is the quieter second choice. */
+.saved-empty-state > a.saved-secondary {
+  border: 1px solid #21415e;
+  background: transparent;
+  color: #f7f9fc;
+}
+
+.saved-empty-state > a.saved-secondary:hover {
+  border-color: #9dafc2;
+}
+
 .saved-kicker {
   display: inline-flex;
   align-items: center;
@@ -275,4 +286,9 @@ body.light .saved-message.error {
 .saved-retry:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
+}
+
+body.light .saved-empty-state > a.saved-secondary {
+  border-color: #aabfd1;
+  color: #142033;
 }
