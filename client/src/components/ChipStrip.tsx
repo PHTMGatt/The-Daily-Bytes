@@ -105,7 +105,7 @@ const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect }: ChipStri
   );
 
   return (
-    <div className="chip-strip" ref={stripRef}>
+    <div data-cdr="db-chips" className="chip-strip" ref={stripRef}>
       <div className="chip-strip-bar">
         <div
           ref={rowRef}

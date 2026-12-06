@@ -1,4 +1,4 @@
-/* GO CRAZY sample (sample branch only). Every rule hangs off one html[data-remix-*] switch, so
+/* GO CRAZY sample (sample branch only). Every rule hangs off one html[data-cdr-db-*] switch, so
    switching an element off gives back today's look exactly. Colours stay the approved navy + red;
    red stays rare (active tab underline only). */
 @import '@fontsource-variable/saira/wdth.css';
@@ -8,80 +8,80 @@
 }
 
 /* ---- 1. Lead story: photo uncovered, headline under it ---- */
-html[data-remix-cover] .story-lead {
+html[data-cdr-db-cover] .story-lead {
   background: transparent;
   border: 0;
   border-radius: 0;
   overflow: visible;
 }
 
-html[data-remix-cover] .story-lead:has(.story-link:focus-visible) {
+html[data-cdr-db-cover] .story-lead:has(.story-link:focus-visible) {
   outline-offset: 6px;
 }
 
-html[data-remix-cover] .story-lead .story-media,
-html[data-remix-cover] .story-lead .story-body {
+html[data-cdr-db-cover] .story-lead .story-media,
+html[data-cdr-db-cover] .story-lead .story-body {
   grid-area: auto;
 }
 
-html[data-remix-cover] .story-lead .story-media {
+html[data-cdr-db-cover] .story-lead .story-media {
   aspect-ratio: 2 / 1;
   min-height: 0;
   border-radius: 10px;
   border: 1px solid var(--db-border);
 }
 
-html[data-remix-cover] .story-lead .story-media > img {
+html[data-cdr-db-cover] .story-lead .story-media > img {
   position: absolute;
   inset: 0;
 }
 
-html[data-remix-cover] .story-lead .story-body {
+html[data-cdr-db-cover] .story-lead .story-body {
   align-self: auto;
   padding: 16px 2px 4px;
   gap: 10px;
   background: none;
 }
 
-html[data-remix-cover] .story-lead .story-title {
+html[data-cdr-db-cover] .story-lead .story-title {
   color: var(--db-text);
   text-shadow: none;
 }
 
-html[data-remix-cover] .story-lead .story-summary {
+html[data-cdr-db-cover] .story-lead .story-summary {
   color: var(--db-muted);
 }
 
-html[data-remix-cover] .story-lead .story-meta {
+html[data-cdr-db-cover] .story-lead .story-meta {
   color: var(--db-muted);
 }
 
-html[data-remix-cover] .story-lead .story-tag {
+html[data-cdr-db-cover] .story-lead .story-tag {
   background: var(--db-panel-raised);
   border-color: var(--db-border-strong);
   color: var(--db-text);
 }
 
 @media (max-width: 760px), (max-height: 480px) {
-  html[data-remix-cover] .story-lead .story-media {
+  html[data-cdr-db-cover] .story-lead .story-media {
     aspect-ratio: 16 / 10;
   }
 
-  html[data-remix-cover] .story-lead .story-body {
+  html[data-cdr-db-cover] .story-lead .story-body {
     padding: 12px 2px 2px;
   }
 }
 
-/* ---- 2. Headline type: Saira, condensed ---- */
-html[data-remix-type] .story-title,
-html[data-remix-type] .db-section-title h2 {
+/* ---- 2. Headline type: Saira, condensed. One switch per section, so each section changes on its own. ---- */
+html[data-cdr-db-fronttype] [data-cdr="db-front"] .story-title,
+html[data-cdr-db-fronttype] [data-cdr="db-front"] .db-section-title h2 {
   font-family: var(--remix-display);
   font-stretch: 84%;
   font-weight: 700;
   letter-spacing: 0;
 }
 
-html[data-remix-type] .story-lead .story-title {
+html[data-cdr-db-fronttype] [data-cdr="db-front"] .story-lead .story-title {
   font-size: clamp(2.1rem, 1.3rem + 2vw, 3.25rem);
   font-stretch: 70%;
   font-weight: 800;
@@ -89,19 +89,19 @@ html[data-remix-type] .story-lead .story-title {
   letter-spacing: -0.005em;
 }
 
-html[data-remix-type] .story-standard .story-title {
+html[data-cdr-db-fronttype] [data-cdr="db-front"] .story-standard .story-title {
   font-size: 1.3rem;
   line-height: 1.08;
 }
 
-html[data-remix-type] .story-compact .story-title {
+html[data-cdr-db-fronttype] [data-cdr="db-front"] .story-compact .story-title {
   font-size: 1.12rem;
   font-stretch: 88%;
   font-weight: 650;
   line-height: 1.15;
 }
 
-html[data-remix-type] .db-section-title h2 {
+html[data-cdr-db-fronttype] [data-cdr="db-front"] .db-section-title h2 {
   font-size: 2rem;
   font-stretch: 72%;
   font-weight: 800;
@@ -109,21 +109,87 @@ html[data-remix-type] .db-section-title h2 {
 }
 
 @media (max-width: 760px), (max-height: 480px) {
-  html[data-remix-type] .story-lead .story-title {
+  html[data-cdr-db-fronttype] [data-cdr="db-front"] .story-lead .story-title {
     font-size: 2.15rem;
   }
 
-  html[data-remix-type] .db-section-title h2 {
+  html[data-cdr-db-fronttype] [data-cdr="db-front"] .db-section-title h2 {
+    font-size: 1.75rem;
+  }
+}
+
+html[data-cdr-db-clustertype] [data-cdr="db-cluster"] .story-title,
+html[data-cdr-db-clustertype] [data-cdr="db-cluster"] .db-section-title h2 {
+  font-family: var(--remix-display);
+  font-stretch: 84%;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+html[data-cdr-db-clustertype] [data-cdr="db-cluster"] .story-standard .story-title {
+  font-size: 1.3rem;
+  line-height: 1.08;
+}
+
+html[data-cdr-db-clustertype] [data-cdr="db-cluster"] .story-compact .story-title {
+  font-size: 1.12rem;
+  font-stretch: 88%;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+html[data-cdr-db-clustertype] [data-cdr="db-cluster"] .db-section-title h2 {
+  font-size: 2rem;
+  font-stretch: 72%;
+  font-weight: 800;
+  line-height: 1;
+}
+
+@media (max-width: 760px), (max-height: 480px) {
+  html[data-cdr-db-clustertype] [data-cdr="db-cluster"] .db-section-title h2 {
+    font-size: 1.75rem;
+  }
+}
+
+html[data-cdr-db-latesttype] [data-cdr="db-latest"] .story-title,
+html[data-cdr-db-latesttype] [data-cdr="db-latest"] .db-section-title h2 {
+  font-family: var(--remix-display);
+  font-stretch: 84%;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+html[data-cdr-db-latesttype] [data-cdr="db-latest"] .story-standard .story-title {
+  font-size: 1.3rem;
+  line-height: 1.08;
+}
+
+html[data-cdr-db-latesttype] [data-cdr="db-latest"] .story-compact .story-title {
+  font-size: 1.12rem;
+  font-stretch: 88%;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+html[data-cdr-db-latesttype] [data-cdr="db-latest"] .db-section-title h2 {
+  font-size: 2rem;
+  font-stretch: 72%;
+  font-weight: 800;
+  line-height: 1;
+}
+
+@media (max-width: 760px), (max-height: 480px) {
+  html[data-cdr-db-latesttype] [data-cdr="db-latest"] .db-section-title h2 {
     font-size: 1.75rem;
   }
 }
 
 /* ---- 3. Topic tabs: flat, active one underlined in red ---- */
-html[data-remix-tabs] .chip-strip-bar {
+html[data-cdr-db-tabs] .chip-strip-bar {
   border-bottom: 1px solid var(--db-border);
 }
 
-html[data-remix-tabs] .chip:not(.chip-topics) {
+html[data-cdr-db-tabs] .chip:not(.chip-topics) {
   position: relative;
   padding: 0 10px;
   border: 0;
@@ -132,17 +198,17 @@ html[data-remix-tabs] .chip:not(.chip-topics) {
   color: var(--db-muted);
 }
 
-html[data-remix-tabs] .chip:not(.chip-topics):hover {
+html[data-cdr-db-tabs] .chip:not(.chip-topics):hover {
   background: transparent;
   color: var(--db-text);
 }
 
-html[data-remix-tabs] .chip.active:not(.chip-topics) {
+html[data-cdr-db-tabs] .chip.active:not(.chip-topics) {
   background: transparent;
   color: var(--db-text);
 }
 
-html[data-remix-tabs] .chip.active:not(.chip-topics)::after {
+html[data-cdr-db-tabs] .chip.active:not(.chip-topics)::after {
   content: '';
   position: absolute;
   left: 10px;
@@ -153,7 +219,7 @@ html[data-remix-tabs] .chip.active:not(.chip-topics)::after {
   background: var(--db-accent);
 }
 
-html[data-remix-tabs][data-remix-type] .chip:not(.chip-topics) {
+html[data-cdr-db-tabs][data-cdr-db-tabtype] .chip:not(.chip-topics) {
   font-family: var(--remix-display);
   font-size: 1.02rem;
   font-stretch: 86%;
@@ -161,18 +227,18 @@ html[data-remix-tabs][data-remix-type] .chip:not(.chip-topics) {
 }
 
 /* ---- 4. Game section: a shelf of tiles (photo, then headline) ---- */
-html[data-remix-shelf] .db-cluster-body {
+html[data-cdr-db-shelf] .db-cluster-body {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 18px;
   align-items: start;
 }
 
-html[data-remix-shelf] .db-cluster-list {
+html[data-cdr-db-shelf] .db-cluster-list {
   display: contents;
 }
 
-html[data-remix-shelf] .db-cluster .story {
+html[data-cdr-db-shelf] .db-cluster .story {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -184,12 +250,12 @@ html[data-remix-shelf] .db-cluster .story {
   overflow: visible;
 }
 
-html[data-remix-shelf] .db-cluster .story:hover {
+html[data-cdr-db-shelf] .db-cluster .story:hover {
   transform: none;
   box-shadow: none;
 }
 
-html[data-remix-shelf] .db-cluster .story-media {
+html[data-cdr-db-shelf] .db-cluster .story-media {
   order: -1;
   width: 100%;
   height: auto;
@@ -198,43 +264,43 @@ html[data-remix-shelf] .db-cluster .story-media {
   border: 1px solid var(--db-border);
 }
 
-html[data-remix-shelf] .db-cluster .story-body {
+html[data-cdr-db-shelf] .db-cluster .story-body {
   min-height: 0;
   padding: 10px 2px 0;
   gap: 6px;
 }
 
 /* The section title already names the game, so tiles drop the tag and share one headline size. */
-html[data-remix-shelf] .db-cluster .story-summary,
-html[data-remix-shelf] .db-cluster .story-tag {
+html[data-cdr-db-shelf] .db-cluster .story-summary,
+html[data-cdr-db-shelf] .db-cluster .story-tag {
   display: none;
 }
 
-html[data-remix-shelf] .db-cluster .story-title {
+html[data-cdr-db-shelf] .db-cluster .story-title {
   font-size: 1.05rem;
   line-height: 1.25;
 }
 
-html[data-remix-shelf][data-remix-type] .db-cluster .story-title {
+html[data-cdr-db-shelf][data-cdr-db-clustertype] .db-cluster .story-title {
   font-size: 1.2rem;
   font-stretch: 86%;
   font-weight: 700;
   line-height: 1.1;
 }
 
-html[data-remix-shelf] .db-cluster .story-title {
+html[data-cdr-db-shelf] .db-cluster .story-title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
 
-html[data-remix-shelf] .db-cluster .story-meta {
+html[data-cdr-db-shelf] .db-cluster .story-meta {
   min-height: 0;
   padding-right: 0;
 }
 
-html[data-remix-shelf] .db-cluster .story-save {
+html[data-cdr-db-shelf] .db-cluster .story-save {
   top: 8px;
   right: 8px;
   bottom: auto;
@@ -244,7 +310,7 @@ html[data-remix-shelf] .db-cluster .story-save {
 
 /* Phones: one sideways row; the next tile peeks in so the row reads as scrollable. */
 @media (max-width: 760px), (max-height: 480px) {
-  html[data-remix-shelf] .db-cluster-body {
+  html[data-cdr-db-shelf] .db-cluster-body {
     display: flex;
     gap: 12px;
     margin: 0 -12px;
@@ -256,11 +322,11 @@ html[data-remix-shelf] .db-cluster .story-save {
     scrollbar-width: none;
   }
 
-  html[data-remix-shelf] .db-cluster-body::-webkit-scrollbar {
+  html[data-cdr-db-shelf] .db-cluster-body::-webkit-scrollbar {
     display: none;
   }
 
-  html[data-remix-shelf] .db-cluster .story {
+  html[data-cdr-db-shelf] .db-cluster .story {
     flex: 0 0 76%;
     scroll-snap-align: start;
     margin: 0;
@@ -269,7 +335,7 @@ html[data-remix-shelf] .db-cluster .story-save {
 }
 
 /* ---- 5. Top stories: leaderboard numbers ---- */
-html[data-remix-ranks] .db-rail-heading {
+html[data-cdr-db-ranks] .db-rail-heading {
   font-family: var(--remix-display);
   font-size: 1.35rem;
   font-stretch: 78%;
@@ -278,11 +344,11 @@ html[data-remix-ranks] .db-rail-heading {
   text-transform: none;
 }
 
-html[data-remix-ranks] .db-top-rail .story-ranked.story-text-only {
+html[data-cdr-db-ranks] .db-top-rail .story-ranked.story-text-only {
   grid-template-columns: 48px minmax(0, 1fr);
 }
 
-html[data-remix-ranks] .db-top-rail .story-rank {
+html[data-cdr-db-ranks] .db-top-rail .story-rank {
   font-family: var(--remix-display);
   font-size: 3rem;
   font-stretch: 62%;
@@ -293,7 +359,7 @@ html[data-remix-ranks] .db-top-rail .story-rank {
 }
 
 /* #1 is solid; red stays for the live dot. */
-html[data-remix-ranks] .db-top-rail article:first-of-type .story-rank {
+html[data-cdr-db-ranks] .db-top-rail article:first-of-type .story-rank {
   color: var(--db-text);
   -webkit-text-stroke: 0;
 }
@@ -400,5 +466,145 @@ html[data-remix-ranks] .db-top-rail article:first-of-type .story-rank {
   .remix-panel {
     right: 12px;
     bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ---- 6. Nav: masthead wordmark (condensed, tagline dropped, one red rule) ---- */
+html[data-cdr-db-mast] .navbar {
+  border-bottom: 2px solid var(--db-accent);
+}
+
+html[data-cdr-db-mast] .brand-name {
+  font-family: var(--remix-display);
+  font-size: clamp(1.9rem, 2.6vw, 2.45rem);
+  font-stretch: 72%;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+html[data-cdr-db-mast] .brand-tagline {
+  display: none;
+}
+
+/* ---- 7. Nav: flat search, a ruled line instead of a box ---- */
+html[data-cdr-db-flatsearch] .nav-search {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--db-border-strong);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-cdr-db-flatsearch] .nav-search:focus-within {
+  border-bottom-color: var(--db-text);
+}
+
+html[data-cdr-db-flatsearch] .nav-search-icon {
+  margin-left: 2px;
+}
+
+/* ---- 8. Side nav: no filled box, the red bar alone marks the page ---- */
+html[data-cdr-db-sideflat] .sidenav-link,
+html[data-cdr-db-sideflat] .sidenav-link:hover,
+html[data-cdr-db-sideflat] .sidenav-link.active {
+  background: transparent;
+  border-color: transparent;
+}
+
+html[data-cdr-db-sideflat] .sidenav-link {
+  color: var(--db-muted);
+}
+
+html[data-cdr-db-sideflat] .sidenav-link:hover,
+html[data-cdr-db-sideflat] .sidenav-link.active {
+  color: var(--db-text);
+}
+
+html[data-cdr-db-sideflat] .sidenav-link.active span {
+  font-weight: 800;
+}
+
+/* ---- 9. Side nav: condensed labels ---- */
+html[data-cdr-db-sidetype] .sidenav-link span {
+  font-family: var(--remix-display);
+  font-size: 1.12rem;
+  font-stretch: 84%;
+  font-weight: 700;
+}
+
+@media (max-width: 760px), (max-height: 480px) {
+  html[data-cdr-db-sidetype] .sidenav-link span {
+    font-size: 0.8rem;
+  }
+}
+
+/* ---- 10. Topics: outline pills (the chosen one is outlined, not filled) ---- */
+html[data-cdr-db-chipline]:not([data-cdr-db-tabs]) .chip:not(.chip-topics) {
+  background: transparent;
+  border-color: var(--db-border);
+  color: var(--db-muted);
+}
+
+html[data-cdr-db-chipline]:not([data-cdr-db-tabs]) .chip:not(.chip-topics):hover {
+  border-color: var(--db-border-strong);
+  color: var(--db-text);
+}
+
+html[data-cdr-db-chipline]:not([data-cdr-db-tabs]) .chip.active:not(.chip-topics) {
+  background: transparent;
+  border: 2px solid var(--db-text);
+  color: var(--db-text);
+}
+
+/* ---- 11. Latest: a river (one story per row, picture on the right, ruled lines, no cards) ---- */
+@media (min-width: 761px) and (min-height: 481px) {
+  html[data-cdr-db-river] [data-cdr='db-latest'] .db-news-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 920px;
+  }
+
+  html[data-cdr-db-river] [data-cdr='db-latest'] .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 24px;
+    padding: 18px 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--db-border);
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  html[data-cdr-db-river] [data-cdr='db-latest'] .story:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  html[data-cdr-db-river] [data-cdr='db-latest'] .story-media {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: 8px;
+    border: 1px solid var(--db-border);
+  }
+
+  html[data-cdr-db-river] [data-cdr='db-latest'] .story-body {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 0;
+    justify-content: center;
+  }
+
+  html[data-cdr-db-river]:not([data-cdr-db-latesttype]) [data-cdr='db-latest'] .story-title {
+    font-size: 1.15rem;
+    line-height: 1.25;
+  }
+
+  html[data-cdr-db-river] [data-cdr='db-latest'] .story-save {
+    top: 26px;
+    right: 8px;
   }
 }

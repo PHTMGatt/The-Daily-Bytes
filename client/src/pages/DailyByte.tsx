@@ -228,7 +228,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
         </div>
       ) : (
         <>
-          <div className={`db-front${front.rail.length ? ' has-rail' : ''}`}>
+          <div data-cdr="db-front" className={`db-front${front.rail.length ? ' has-rail' : ''}`}>
             {card(featured, 'lead')}
             {front.rail.length > 0 && (
               <section
@@ -256,7 +256,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
           </div>
 
           {front.cluster && (
-            <section className="db-cluster" aria-labelledby="db-cluster-heading">
+            <section data-cdr="db-cluster" className="db-cluster" aria-labelledby="db-cluster-heading">
               <div className="db-section-title">
                 <h2 id="db-cluster-heading">{front.cluster.tag}</h2>
                 <button type="button" className="db-see-all" onClick={() => {
@@ -276,7 +276,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
           )}
 
           {front.latest.length > 0 && (
-            <section aria-labelledby="db-latest-heading">
+            <section data-cdr="db-latest" aria-labelledby="db-latest-heading">
               <div className="db-section-title">
                 <h2 id="db-latest-heading">{combinedFeed ? 'Latest' : activeChip?.[0] || activeTopic}</h2>
                 {loading && <FiRefreshCw className="spin" aria-label="Refreshing" />}

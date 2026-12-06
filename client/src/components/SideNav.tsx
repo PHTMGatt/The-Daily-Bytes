@@ -22,7 +22,7 @@ const SideNav = () => {
   };
 
   return (
-    <aside className="sidenav" aria-label="Primary navigation">
+    <aside data-cdr="db-side" className="sidenav" aria-label="Primary navigation">
       <nav className="sidenav-links">
         {navItems.map((item) => {
           const Icon = item.icon;

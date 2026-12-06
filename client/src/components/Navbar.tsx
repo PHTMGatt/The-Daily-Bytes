@@ -59,7 +59,7 @@ const Navbar = () => {
   };
 
   return (
-    <header className={`navbar${hidden ? ' navbar-hidden' : ''}`} onFocusCapture={() => setHidden(false)}>
+    <header data-cdr="db-nav" className={`navbar${hidden ? ' navbar-hidden' : ''}`} onFocusCapture={() => setHidden(false)}>
       <div className="navbar-inner">
         <Link className="brand-lockup" to="/" aria-label="Daily Bytes home">
           <span className="brand-name">Daily <strong>Bytes</strong></span>

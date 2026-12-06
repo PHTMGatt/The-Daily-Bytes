@@ -7,10 +7,9 @@ import App from './App';
 import ErrorPage from './pages/ErrorPage';
 import DailyByte from './pages/DailyByte';
 import KeepSearchRedirect from './components/KeepSearchRedirect';
-import { applyRemix, readRemix } from './remix/remixState';
-
-// Sample branch: set the new-look switches before the first paint, so nothing flashes.
-applyRemix(readRemix());
+// Creative-Design-Reviewer looks: every rule hangs off an html[data-cdr-db-*] switch the reviewer sets.
+// Nothing sets them in the app, so the page renders exactly as today.
+import './remix/remix.css';
 
 // Home (the gaming and tech hubs) ships in the first bundle; other pages load with their route.
 const lazyPage = (load: () => Promise<{ default: ComponentType }>) => async () => ({
