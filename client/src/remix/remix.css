@@ -1,0 +1,404 @@
+/* GO CRAZY sample (sample branch only). Every rule hangs off one html[data-remix-*] switch, so
+   switching an element off gives back today's look exactly. Colours stay the approved navy + red;
+   red stays rare (active tab underline only). */
+@import '@fontsource-variable/saira/wdth.css';
+
+:root {
+  --remix-display: 'Saira Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---- 1. Lead story: photo uncovered, headline under it ---- */
+html[data-remix-cover] .story-lead {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+html[data-remix-cover] .story-lead:has(.story-link:focus-visible) {
+  outline-offset: 6px;
+}
+
+html[data-remix-cover] .story-lead .story-media,
+html[data-remix-cover] .story-lead .story-body {
+  grid-area: auto;
+}
+
+html[data-remix-cover] .story-lead .story-media {
+  aspect-ratio: 2 / 1;
+  min-height: 0;
+  border-radius: 10px;
+  border: 1px solid var(--db-border);
+}
+
+html[data-remix-cover] .story-lead .story-media > img {
+  position: absolute;
+  inset: 0;
+}
+
+html[data-remix-cover] .story-lead .story-body {
+  align-self: auto;
+  padding: 16px 2px 4px;
+  gap: 10px;
+  background: none;
+}
+
+html[data-remix-cover] .story-lead .story-title {
+  color: var(--db-text);
+  text-shadow: none;
+}
+
+html[data-remix-cover] .story-lead .story-summary {
+  color: var(--db-muted);
+}
+
+html[data-remix-cover] .story-lead .story-meta {
+  color: var(--db-muted);
+}
+
+html[data-remix-cover] .story-lead .story-tag {
+  background: var(--db-panel-raised);
+  border-color: var(--db-border-strong);
+  color: var(--db-text);
+}
+
+@media (max-width: 760px), (max-height: 480px) {
+  html[data-remix-cover] .story-lead .story-media {
+    aspect-ratio: 16 / 10;
+  }
+
+  html[data-remix-cover] .story-lead .story-body {
+    padding: 12px 2px 2px;
+  }
+}
+
+/* ---- 2. Headline type: Saira, condensed ---- */
+html[data-remix-type] .story-title,
+html[data-remix-type] .db-section-title h2 {
+  font-family: var(--remix-display);
+  font-stretch: 84%;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+html[data-remix-type] .story-lead .story-title {
+  font-size: clamp(2.1rem, 1.3rem + 2vw, 3.25rem);
+  font-stretch: 70%;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.005em;
+}
+
+html[data-remix-type] .story-standard .story-title {
+  font-size: 1.3rem;
+  line-height: 1.08;
+}
+
+html[data-remix-type] .story-compact .story-title {
+  font-size: 1.12rem;
+  font-stretch: 88%;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+html[data-remix-type] .db-section-title h2 {
+  font-size: 2rem;
+  font-stretch: 72%;
+  font-weight: 800;
+  line-height: 1;
+}
+
+@media (max-width: 760px), (max-height: 480px) {
+  html[data-remix-type] .story-lead .story-title {
+    font-size: 2.15rem;
+  }
+
+  html[data-remix-type] .db-section-title h2 {
+    font-size: 1.75rem;
+  }
+}
+
+/* ---- 3. Topic tabs: flat, active one underlined in red ---- */
+html[data-remix-tabs] .chip-strip-bar {
+  border-bottom: 1px solid var(--db-border);
+}
+
+html[data-remix-tabs] .chip:not(.chip-topics) {
+  position: relative;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--db-muted);
+}
+
+html[data-remix-tabs] .chip:not(.chip-topics):hover {
+  background: transparent;
+  color: var(--db-text);
+}
+
+html[data-remix-tabs] .chip.active:not(.chip-topics) {
+  background: transparent;
+  color: var(--db-text);
+}
+
+html[data-remix-tabs] .chip.active:not(.chip-topics)::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--db-accent);
+}
+
+html[data-remix-tabs][data-remix-type] .chip:not(.chip-topics) {
+  font-family: var(--remix-display);
+  font-size: 1.02rem;
+  font-stretch: 86%;
+  font-weight: 700;
+}
+
+/* ---- 4. Game section: a shelf of tiles (photo, then headline) ---- */
+html[data-remix-shelf] .db-cluster-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+html[data-remix-shelf] .db-cluster-list {
+  display: contents;
+}
+
+html[data-remix-shelf] .db-cluster .story {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+html[data-remix-shelf] .db-cluster .story:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+html[data-remix-shelf] .db-cluster .story-media {
+  order: -1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  border: 1px solid var(--db-border);
+}
+
+html[data-remix-shelf] .db-cluster .story-body {
+  min-height: 0;
+  padding: 10px 2px 0;
+  gap: 6px;
+}
+
+/* The section title already names the game, so tiles drop the tag and share one headline size. */
+html[data-remix-shelf] .db-cluster .story-summary,
+html[data-remix-shelf] .db-cluster .story-tag {
+  display: none;
+}
+
+html[data-remix-shelf] .db-cluster .story-title {
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+html[data-remix-shelf][data-remix-type] .db-cluster .story-title {
+  font-size: 1.2rem;
+  font-stretch: 86%;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+html[data-remix-shelf] .db-cluster .story-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+html[data-remix-shelf] .db-cluster .story-meta {
+  min-height: 0;
+  padding-right: 0;
+}
+
+html[data-remix-shelf] .db-cluster .story-save {
+  top: 8px;
+  right: 8px;
+  bottom: auto;
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(2, 8, 18, 0.72);
+}
+
+/* Phones: one sideways row; the next tile peeks in so the row reads as scrollable. */
+@media (max-width: 760px), (max-height: 480px) {
+  html[data-remix-shelf] .db-cluster-body {
+    display: flex;
+    gap: 12px;
+    margin: 0 -12px;
+    padding: 4px 12px 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 12px;
+    scrollbar-width: none;
+  }
+
+  html[data-remix-shelf] .db-cluster-body::-webkit-scrollbar {
+    display: none;
+  }
+
+  html[data-remix-shelf] .db-cluster .story {
+    flex: 0 0 76%;
+    scroll-snap-align: start;
+    margin: 0;
+    border-bottom: 0;
+  }
+}
+
+/* ---- 5. Top stories: leaderboard numbers ---- */
+html[data-remix-ranks] .db-rail-heading {
+  font-family: var(--remix-display);
+  font-size: 1.35rem;
+  font-stretch: 78%;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-remix-ranks] .db-top-rail .story-ranked.story-text-only {
+  grid-template-columns: 48px minmax(0, 1fr);
+}
+
+html[data-remix-ranks] .db-top-rail .story-rank {
+  font-family: var(--remix-display);
+  font-size: 3rem;
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 0.82;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--db-border-strong);
+}
+
+/* #1 is solid; red stays for the live dot. */
+html[data-remix-ranks] .db-top-rail article:first-of-type .story-rank {
+  color: var(--db-text);
+  -webkit-text-stroke: 0;
+}
+
+/* ---- Review panel ---- */
+.remix-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.remix-toggle {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--db-border-strong);
+  border-radius: 999px;
+  background: #f7f9fc;
+  color: #071421;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.remix-sheet {
+  width: min(330px, calc(100vw - 32px));
+  padding: 14px;
+  display: grid;
+  gap: 4px;
+  background: var(--db-panel);
+  border: 1px solid var(--db-border-strong);
+  border-radius: 12px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+  color: var(--db-text);
+}
+
+.remix-sheet-title {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.remix-row {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.remix-row:hover {
+  background: var(--db-panel-raised);
+}
+
+.remix-row input {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  accent-color: var(--db-accent);
+}
+
+.remix-row-text {
+  display: grid;
+  gap: 1px;
+}
+
+.remix-row-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.remix-row-detail {
+  color: var(--db-muted);
+  font-size: 0.78rem;
+}
+
+.remix-sheet-actions {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+}
+
+.remix-sheet-actions button {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid var(--db-border-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--db-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Phones: clear of the bottom tab bar. */
+@media (max-width: 760px) {
+  .remix-panel {
+    right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}

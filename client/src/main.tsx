@@ -7,6 +7,10 @@ import App from './App';
 import ErrorPage from './pages/ErrorPage';
 import DailyByte from './pages/DailyByte';
 import KeepSearchRedirect from './components/KeepSearchRedirect';
+import { applyRemix, readRemix } from './remix/remixState';
+
+// Sample branch: set the new-look switches before the first paint, so nothing flashes.
+applyRemix(readRemix());
 
 // Home (the gaming and tech hubs) ships in the first bundle; other pages load with their route.
 const lazyPage = (load: () => Promise<{ default: ComponentType }>) => async () => ({
