@@ -9,7 +9,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: linear-gradient(180deg, rgba(7, 20, 33, 0.98), rgba(4, 13, 23, 0.98));
+  /* Fully opaque: at 98% white headlines scrolling under the phone tab bar showed through. */
+  background: linear-gradient(180deg, rgb(7, 20, 33), rgb(4, 13, 23));
   border-right: 1px solid var(--db-border);
 }
 
