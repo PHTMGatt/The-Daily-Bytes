@@ -195,3 +195,38 @@ body.light .error-actions a:not(.error-primary) {
     width: 100%;
   }
 }
+
+.error-page .error-card {
+  background: var(--db-panel);
+  border-radius: 0;
+  border-top: 4px solid var(--db-accent);
+  color: var(--db-text);
+}
+
+.error-page .error-copy h1 {
+  font-family: Georgia,serif;
+  color: var(--db-text);
+}
+
+.error-page .error-copy p {
+  color: var(--db-muted);
+}
+
+.error-page {
+  background: var(--db-bg);
+}
+
+.error-page .error-actions a {
+  background: var(--db-panel);
+  color: var(--db-text);
+  border-radius: 2px;
+}
+
+.error-page .error-actions a.error-primary {
+  background: var(--db-text);
+  color: var(--db-bg);
+}
+
+.error-page .error-code {
+  color: var(--db-accent);
+}

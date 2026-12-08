@@ -41,9 +41,8 @@ class AuthService {
     }
   }
 
-  login(token: string) {
+  storeToken(token: string) {
     localStorage.setItem(TOKEN_KEY, token);
-    window.location.assign('/');
   }
 
   clearToken() {

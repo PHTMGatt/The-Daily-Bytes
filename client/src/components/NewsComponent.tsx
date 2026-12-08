@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiRefreshCw, FiZap } from 'react-icons/fi';
+import { FiRefreshCw } from 'react-icons/fi';
 import { retrieveNews } from '../api/mainNewsAPI';
 import { getSavedArticles, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
 import auth from '../utils/auth';
@@ -100,7 +100,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords, ranked = false }
 
   const toggleSaved = async (article: Article) => {
     if (!auth.loggedIn()) {
-      navigate('/login');
+      navigate('/login', { state: { pendingArticle: buildSavedPayload(article, category || keywords || 'Latest') } });
       return;
     }
 
@@ -146,7 +146,6 @@ const NewsComponent = ({ category, heading, subtitle, keywords, ranked = false }
   return (
     <section className="news-container">
       <header className="news-header">
-        <span className="news-kicker"><FiZap /> DAILY BYTES FEED</span>
         <h1 className="news-heading">{resolvedHeading}</h1>
         <p>{resolvedSubtitle}</p>
       </header>

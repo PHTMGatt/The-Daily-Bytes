@@ -12,6 +12,7 @@ import { getArticleSource } from '../utils/articleSource.js';
 import { createLatestRequestGuard } from '../utils/latestRequest.js';
 import { isStaleFeed } from '../utils/newsViewState.js';
 import { hasMoreStories, mergeArticlePages } from '../utils/feedPaging.js';
+import { buildSavedPayload } from '../utils/savedPayload';
 import { cleanSummary, matchStoryTag } from '../utils/storyText.js';
 import { feedVariant } from '../utils/feedLayout.js';
 import { buildFrontPage } from '../utils/frontPage.js';
@@ -20,9 +21,6 @@ import './DailyByte.css';
 import './Bookmarks.css';
 
 type SearchArticle = StoryArticle;
-
-/** Height of the Top stories rail's bottom fade (DailyByte.css), plus a little air. */
-const RAIL_FADE = 44;
 
 const PAGE_SIZE = 12;
 
@@ -120,7 +118,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
 
   const toggleSaved = async (article: SearchArticle) => {
     if (!auth.loggedIn()) {
-      navigate('/login');
+      navigate('/login', { state: { pendingArticle: { ...buildSavedPayload(article, activeTopic), description: cleanSummary(article.description) } } });
       return;
     }
 
@@ -177,7 +175,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
   const card = (
     article: SearchArticle,
     variant: StoryVariant,
-    extra?: { rank?: number; showImage?: boolean; onToggleSave?: undefined },
+    extra?: { rank?: number; showImage?: boolean },
   ) => (
     <StoryCard
       key={article.url}
@@ -237,23 +235,11 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
               <section
                 className="db-top-rail"
                 aria-labelledby="db-top-heading"
-                onFocus={(event) => {
-                  // Keyboard focus brings the whole story into view, clear of the bottom fade.
-                  const rail = event.currentTarget;
-                  const story = (event.target as HTMLElement).closest('.story');
-                  if (!story) return;
-                  const box = story.getBoundingClientRect();
-                  const frame = rail.getBoundingClientRect();
-                  const below = box.bottom + RAIL_FADE - frame.bottom;
-                  if (box.top < frame.top) rail.scrollTop -= frame.top - box.top;
-                  else if (below > 0) rail.scrollTop += below;
-                }}
               >
                 <h2 id="db-top-heading" className="db-rail-heading">
-                  {!stale && <span className="db-live-dot" aria-hidden="true" />}
                   Top stories
                 </h2>
-                {front.rail.map((article, index) => card(article, 'compact', { rank: index + 1, showImage: false, onToggleSave: undefined }))}
+                {front.rail.map((article, index) => card(article, 'compact', { rank: index + 1, showImage: false, }))}
               </section>
             )}
           </div>

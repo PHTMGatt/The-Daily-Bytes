@@ -137,3 +137,7 @@ body.light .chip.active {
   background: var(--db-text);
   color: #fff;
 }
+
+body.light .dailybyte-page .chip:not(.active) {
+  background: transparent;
+}
