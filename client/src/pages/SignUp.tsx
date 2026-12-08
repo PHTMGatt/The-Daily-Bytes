@@ -1,7 +1,7 @@
 import { useState, FormEvent, ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 
-import Auth from '../utils/auth';
+import useReaderLogin from '../utils/useReaderLogin';
 import { signUp } from '../api/authAPI';
 import { UserLogin } from '../interfaces/UserLogin';
 import './Auth.css';
@@ -12,6 +12,7 @@ const SignUp = () => {
     password: '',
     email: '',
   });
+  const { finish, pending, state } = useReaderLogin();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -29,7 +30,7 @@ const SignUp = () => {
     try {
       const data = await signUp(signUpData);
       if (!data?.token) throw new Error('Unable to create a session.');
-      Auth.login(data.token);
+      await finish(data.token);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to create your account.');
       setLoading(false);
@@ -42,6 +43,7 @@ const SignUp = () => {
         <div className="auth-heading">
           <span className="auth-eyebrow">READER ACCOUNT</span>
           <h1>Create your account</h1>
+          {pending && <p className="auth-story">Save “{pending.title}” with your account.</p>}
           <p>
             Create one secure Daily Bytes account and keep your saved gaming and hardware stories across browsers.
           </p>
@@ -100,7 +102,7 @@ const SignUp = () => {
         </form>
 
         <p className="auth-footer">
-          Already registered? <Link to="/login">Sign in</Link>
+          Already registered? <Link to="/login" state={state}>Sign in</Link>
         </p>
       </div>
     </section>

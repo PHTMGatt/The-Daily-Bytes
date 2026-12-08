@@ -1,9 +1,9 @@
 import { formatSourceName } from '../utils/articleSource.js';
 import { useEffect, useRef, useState } from 'react';
 import { FiArrowUpRight, FiBookmark, FiSearch, FiTrash2 } from 'react-icons/fi';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import ArticleImage from '../components/ArticleImage';
-import { getSavedArticles, removeSavedArticle, SavedArticlePayload } from '../api/savedArticlesAPI';
+import { getSavedArticles, removeSavedArticle, saveArticle, SavedArticlePayload } from '../api/savedArticlesAPI';
 import auth from '../utils/auth';
 import { getNewsViewState } from '../utils/newsViewState';
 import './Saved.css';
@@ -16,6 +16,9 @@ const formatDate = (value?: string) => {
 };
 
 export default function Saved() {
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const [retrying, setRetrying] = useState(false);
   const [articles, setArticles] = useState<SavedArticlePayload[]>([]);
   const [loading, setLoading] = useState(auth.loggedIn());
   const [loadError, setLoadError] = useState('');
@@ -63,7 +66,7 @@ export default function Saved() {
         <span className="saved-kicker">YOUR READING LIST</span>
         <h1>Save the stories you want to come back to.</h1>
         <p>Sign in (or browse as a guest) and tap Save on any story to keep it here.</p>
-        <Link to="/login">Sign in to save stories</Link>
+        <Link to="/login" state={{ readingList: true }}>Sign in to save stories</Link>
       </section>
     );
   }
@@ -105,7 +108,25 @@ export default function Saved() {
         </div>
       )}
 
-      {error && <div className="saved-message error" role="alert">{error}</div>}
+      {state?.pendingArticle && (
+        <div className="saved-message error" role="alert">
+          Couldn’t save “{state.pendingArticle.title}”. {error || state.saveError}
+          <button type="button" disabled={retrying} className="saved-retry" onClick={async () => {
+            setRetrying(true);
+            try {
+              await saveArticle(state.pendingArticle);
+              setError('');
+              setAttempt((n) => n + 1);
+              navigate('/saved', { replace: true, state: null });
+            } catch (err) {
+              setError(err instanceof Error ? err.message : 'Unable to save this story.');
+            } finally {
+              setRetrying(false);
+            }
+          }}>Retry save</button>
+        </div>
+      )}
+      {error && !state?.pendingArticle && <div className="saved-message error" role="alert">{error}</div>}
       {viewState === 'loading' ? (
         <div className="saved-message" role="status">Loading saved stories...</div>
       ) : viewState === 'error' ? (

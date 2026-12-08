@@ -348,3 +348,77 @@ body.light .saved-empty-state > a.saved-secondary {
   border-color: #aabfd1;
   color: #142033;
 }
+
+.saved-page .saved-grid {
+  display: block;
+  max-width: 58rem;
+}
+
+.saved-page .saved-card {
+  display: grid;
+  grid-template-columns: clamp(95px,21vw,235px) minmax(0,1fr);
+  gap: clamp(.85rem,2vw,2rem);
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--db-border);
+  padding: 1.1rem 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.saved-page .saved-card-body {
+  padding: 0;
+}
+
+.saved-card .saved-card-media {
+  aspect-ratio: 4/3;
+  height: auto;
+  align-self: start;
+}
+
+.saved-page .saved-card h2 {
+  font: 700 clamp(1.25rem,2.2vw,2rem)/1.08 Georgia,serif;
+  color: var(--db-text);
+}
+
+.saved-card .saved-card-actions {
+  flex-wrap: wrap;
+}
+
+.saved-page.saved-empty-state, .saved-page .saved-empty-state {
+  background: var(--db-panel);
+  border: 0;
+  border-top: 4px solid var(--db-accent);
+  border-radius: 0;
+  color: var(--db-text);
+}
+
+.saved-page.saved-empty-state h1, .saved-page .saved-empty-state h2 {
+  font-family: Georgia,serif;
+  color: var(--db-text);
+}
+
+.saved-page.saved-empty-state p, .saved-page .saved-card p, .saved-page .saved-card-meta {
+  color: var(--db-muted);
+}
+
+.saved-page .saved-header>a, .saved-page.saved-empty-state>a, .saved-page .saved-empty-state>a {
+  background: var(--db-text);
+  color: var(--db-bg);
+  border-radius: 2px;
+}
+
+.saved-page .saved-card-actions button, .saved-page .saved-card-actions a {
+  border: 1px solid var(--db-border-strong);
+  background: transparent;
+  color: var(--db-text);
+  border-radius: 2px;
+}
+
+.saved-page .saved-card-media {
+  border-radius: 2px;
+}
+
+.saved-page .saved-kicker {
+  color: var(--db-accent);
+}

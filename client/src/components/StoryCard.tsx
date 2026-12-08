@@ -1,4 +1,5 @@
-import { FiBookmark } from 'react-icons/fi';
+import { useId, useRef } from 'react';
+import { FiBookmark, FiX } from 'react-icons/fi';
 import ArticleImage from './ArticleImage';
 import { formatPublishedLabel } from '../utils/articleTime';
 import { getArticleSource } from '../utils/articleSource.js';
@@ -36,8 +37,8 @@ interface StoryCardProps {
 }
 
 /**
- * One story, three sizes. The headline link is stretched over the whole card (one link, one tab
- * stop); the Save button sits above it so it stays its own 44px target.
+ * The headline and artwork open the publisher. The adjacent controls open
+ * the summary dialog or toggle the reader’s saved copy.
  */
 const StoryCard = ({
   article,
@@ -49,9 +50,12 @@ const StoryCard = ({
   rank,
   showImage = true,
 }: StoryCardProps) => {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   const source = getArticleSource(article);
-  const age = formatPublishedLabel(article.publishedAt || article.published_at);
-  const summary = variant === 'compact' ? '' : cleanSummary(article.description);
+  const published = article.publishedAt || article.published_at;
+  const age = published ? formatPublishedLabel(published) : undefined;
+  const summary = cleanSummary(article.description);
   const Heading = variant === 'lead' ? 'h2' : 'h3';
   // Compact rows keep the tag inline with source and age, so a row stays one tight block.
   const inlineTag = variant === 'compact';
@@ -67,6 +71,7 @@ const StoryCard = ({
       title={saved ? 'Saved' : 'Save'}
     >
       <FiBookmark aria-hidden="true" className={saved ? 'filled' : ''} />
+      {variant === 'lead' && (saved ? 'Saved' : 'Save')}
     </button>
   );
 
@@ -98,7 +103,7 @@ const StoryCard = ({
             {article.title}
           </a>
         </Heading>
-        {summary && <p className="story-summary">{summary}</p>}
+        {summary && variant !== 'compact' && <p className="story-summary">{summary}</p>}
         <div className="story-meta">
           {tag && inlineTag && <span className="story-tag">{tag}</span>}
           <span className="story-byline">
@@ -107,8 +112,24 @@ const StoryCard = ({
             {age && <span>{age}</span>}
           </span>
         </div>
+        <div className="story-actions">
+          {summary && <button type="button" className="story-brief" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>Quick read</button>}
+          {saveButton}
+        </div>
       </div>
-      {saveButton}
+      {summary && (
+        <dialog ref={dialog} className="reader-panel" aria-labelledby={titleId}>
+          <div className="reader-tools"><span className="reader-source">{source}</span>
+            <button type="button" aria-label="Close quick read" onClick={() => dialog.current?.close()}><FiX /></button>
+          </div>
+          <h2 id={titleId}>{article.title}</h2>
+          <p className="reader-summary">{summary}</p>
+          <div className="reader-footer">
+            <a href={article.url} target="_blank" rel="noopener noreferrer">Read at {source}</a>
+            {saveButton}
+          </div>
+        </dialog>
+      )}
     </article>
   );
 };

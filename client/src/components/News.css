@@ -243,3 +243,24 @@
 .pagination button {
   min-height: 44px;
 }
+
+.news-container .news-header {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-bottom: 2px solid var(--db-text);
+  border-radius: 0;
+  padding: .5rem 0 1rem;
+  margin-bottom: .5rem;
+}
+
+.news-container .news-header p {
+  color: var(--db-muted);
+}
+
+.news-container .news-rank-list {
+  max-width: 62rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

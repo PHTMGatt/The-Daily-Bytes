@@ -1,7 +1,7 @@
 import { useState, FormEvent, ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 
-import Auth from '../utils/auth';
+import useReaderLogin from '../utils/useReaderLogin';
 import { demoLogin, login } from '../api/authAPI';
 import { UserLogin } from '../interfaces/UserLogin';
 import './Auth.css';
@@ -11,6 +11,7 @@ const Login = () => {
     username: '',
     password: '',
   });
+  const { finish, pending, state } = useReaderLogin();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -20,17 +21,12 @@ const Login = () => {
     setError('');
   };
 
-  const completeLogin = (token?: string) => {
-    if (!token) throw new Error('Unable to create a session.');
-    Auth.login(token);
-  };
-
   const authenticate = async (credentials: UserLogin) => {
     setLoading(true);
     setError('');
     try {
       const data = await login(credentials);
-      completeLogin(data?.token);
+      await finish(data?.token);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in.');
       setLoading(false);
@@ -47,7 +43,7 @@ const Login = () => {
     setError('');
     try {
       const data = await demoLogin();
-      completeLogin(data?.token);
+      await finish(data?.token);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not start a guest session. Try again.');
       setLoading(false);
@@ -59,7 +55,8 @@ const Login = () => {
       <div className="auth-card">
         <div className="auth-heading">
           <span className="auth-eyebrow">READER ACCESS</span>
-          <h1>Welcome back</h1>
+          <h1>{pending ? 'Save this story' : 'Welcome back'}</h1>
+          {pending && <p className="auth-story">{pending.title}</p>}
           <p>
             Sign in to keep your saved stories on every device. Or just browse as a guest: it's private to you and clears after a day.
           </p>
@@ -111,7 +108,7 @@ const Login = () => {
         </form>
 
         <p className="auth-footer">
-          New reader? <Link to="/signup">Create an account</Link>
+          New reader? <Link to="/signup" state={state}>Create an account</Link>
         </p>
       </div>
     </section>

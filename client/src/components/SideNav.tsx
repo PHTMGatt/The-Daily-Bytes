@@ -38,6 +38,7 @@ const SideNav = () => {
             </Link>
           );
         })}
+      <span className="edition-date">{new Intl.DateTimeFormat(undefined, {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'}).format(new Date())}</span>
       </nav>
 
     </aside>
