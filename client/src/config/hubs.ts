@@ -19,7 +19,7 @@ export const HUBS: Record<'gaming' | 'tech', HubConfig> = {
   gaming: {
     path: '/',
     fallbackTag: 'Gaming',
-    title: 'Your gaming pulse.',
+    title: 'Games',
     defaultTopic: 'my games',
     mineLabel: 'My games',
     allLabel: 'All my games',
@@ -56,7 +56,7 @@ export const HUBS: Record<'gaming' | 'tech', HubConfig> = {
   tech: {
     path: '/tech',
     fallbackTag: 'Tech',
-    title: 'Your gear and hardware pulse.',
+    title: 'Tech',
     defaultTopic: 'my gear',
     mineLabel: 'My gear',
     allLabel: 'All my gear',

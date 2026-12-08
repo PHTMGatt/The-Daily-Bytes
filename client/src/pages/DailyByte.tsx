@@ -193,7 +193,10 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
 
   return (
     <div className="dailybyte-page">
-      <h1 className="sr-only">{hub.title}</h1>
+      <header className="db-feed-heading">
+        <h1>{hub.title}</h1>
+        {!combinedFeed && <p>{activeChip?.[0] ?? `Results for “${activeTopic}”`}</p>}
+      </header>
       <ChipStrip
         label={hub.mineLabel}
         allQuery={DEFAULT_TOPIC}
@@ -278,7 +281,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
           {front.latest.length > 0 && (
             <section aria-labelledby="db-latest-heading">
               <div className="db-section-title">
-                <h2 id="db-latest-heading">{combinedFeed ? 'Latest' : activeChip?.[0] || activeTopic}</h2>
+                <h2 id="db-latest-heading">Latest stories</h2>
                 {loading && <FiRefreshCw className="spin" aria-label="Refreshing" />}
               </div>
               <div className="db-news-grid">
