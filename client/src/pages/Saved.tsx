@@ -1,6 +1,6 @@
 import { formatSourceName } from '../utils/articleSource.js';
-import { useEffect, useState } from 'react';
-import { FiArrowUpRight, FiBookmark, FiTrash2 } from 'react-icons/fi';
+import { useEffect, useRef, useState } from 'react';
+import { FiArrowUpRight, FiBookmark, FiSearch, FiTrash2 } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import ArticleImage from '../components/ArticleImage';
 import { getSavedArticles, removeSavedArticle, SavedArticlePayload } from '../api/savedArticlesAPI';
@@ -21,6 +21,8 @@ export default function Saved() {
   const [loadError, setLoadError] = useState('');
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const [filter, setFilter] = useState('');
+  const filterInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!auth.loggedIn()) return;
@@ -38,6 +40,12 @@ export default function Saved() {
   }, [attempt]);
 
   const viewState = getNewsViewState({ loading, error: loadError, articleCount: articles.length });
+
+  const words = filter.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = words.length ? articles.filter((article) => {
+    const searchable = [article.title, article.topic, formatSourceName(article.source)].join(' ').toLowerCase();
+    return words.every((word) => searchable.includes(word));
+  }) : articles;
 
   const remove = async (url: string) => {
     try {
@@ -63,13 +71,39 @@ export default function Saved() {
   return (
     <section className="saved-page">
       <header className="saved-header">
-        <div>
-          <span className="saved-kicker"><FiBookmark /> SAVED ARTICLES</span>
-          <h1>Your reading list.</h1>
-          <p>Gaming, hardware, pricing, and anything else you wanted to keep.</p>
-        </div>
+        <h1>Your reading list</h1>
         <Link to="/">Back to the feed</Link>
       </header>
+
+      {viewState === 'ready' && (
+        <div className="saved-tools">
+          <div className="saved-filter">
+            <FiSearch aria-hidden="true" />
+            <input
+              ref={filterInput}
+              type="search"
+              aria-label="Filter saved stories"
+              aria-controls="saved-results"
+              placeholder="Filter by title, topic or source"
+              value={filter}
+              onChange={(event) => setFilter(event.target.value)}
+            />
+            {filter && (
+              <button type="button" onClick={() => {
+                setFilter('');
+                filterInput.current?.focus();
+              }}>
+                Clear<span className="sr-only"> filter</span>
+              </button>
+            )}
+          </div>
+          <p className="saved-count" role="status">
+            {words.length
+              ? matches.length === 0 ? 'No matching stories' : `${matches.length} of ${articles.length} saved`
+              : `${articles.length} saved ${articles.length === 1 ? 'story' : 'stories'}`}
+          </p>
+        </div>
+      )}
 
       {error && <div className="saved-message error" role="alert">{error}</div>}
       {viewState === 'loading' ? (
@@ -87,8 +121,8 @@ export default function Saved() {
           <Link to="/trending" className="saved-secondary">See what's trending</Link>
         </div>
       ) : (
-        <div className="saved-grid">
-          {articles.map((article) => (
+        <div className="saved-grid" id="saved-results">
+          {matches.map((article) => (
             <article className="saved-card" key={article.url}>
               <div className="saved-card-media">
                 <ArticleImage src={article.image} fallbackLabel={formatSourceName(article.source)} fallbackClassName="saved-image-fallback" />
