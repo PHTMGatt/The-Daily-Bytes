@@ -88,6 +88,7 @@ const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect }: ChipStri
   }, [topicsOpen]);
 
   const pick = (query: string) => {
+    if (topicsOpen) topicsButtonRef.current?.focus();
     setTopicsOpen(false);
     onSelect(query);
   };

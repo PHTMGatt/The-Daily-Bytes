@@ -108,18 +108,13 @@
   text-overflow: ellipsis;
 }
 
-/* Phones: Topics is a 44px icon so the row keeps room for chips. */
 @media (max-width: 760px), (max-height: 480px) {
-  .chip-topics {
-    width: 44px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .chip-topics-label,
-  .chip-topics-chevron {
-    display: none;
-  }
+  .chip-topics { gap: .35rem; padding-inline: .65rem; }
+  .chip-topics-chevron { display: none; }
+}
+.chip-topics[aria-expanded="true"] {
+  border-color: var(--db-border-strong);
+  color: var(--db-text);
 }
 
 .chip-sheet {

@@ -22,8 +22,8 @@ const SideNav = () => {
   };
 
   return (
-    <aside className="sidenav" aria-label="Primary navigation">
-      <nav className="sidenav-links">
+    <aside className="sidenav">
+      <nav className="sidenav-links" aria-label="Primary navigation">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -40,10 +40,6 @@ const SideNav = () => {
         })}
       </nav>
 
-      <div className="sidenav-note">
-        <span />
-        <p>Games. Gear.<br />Zero filler.</p>
-      </div>
     </aside>
   );
 };
