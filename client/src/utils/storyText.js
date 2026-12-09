@@ -49,6 +49,10 @@ const GENERIC_LABELS = new Set(['gaming', 'game releases', 'industry', 'esports'
 // Stock phrases that contain a game name and are never about the game.
 const IDIOMS = /\bdoom\s*(?:and|&)\s*gloom\b/gi;
 
+// "GTA 6's", "Elden Ring’s": drop the possessive so the bare name matches. Kept as a second
+// haystack because names that carry an apostrophe ("Assassin's Creed") match the plain form.
+const POSSESSIVE = /(?<=[A-Za-z0-9])['’]s(?![A-Za-z0-9])/g;
+
 const titleCase = (text) => text.replace(/\b([A-Z])([A-Z]+)\b/g, (_, first, rest) => first + rest.toLowerCase());
 
 const needlesFor = ([label, query]) => {
@@ -86,8 +90,10 @@ const firstIndex = (haystacks, needles) => {
       const colon = raw.search(new RegExp(`(?<![A-Za-z0-9])${needle.text}\\s*:`));
       index = atStart ? 0 : colon;
     } else {
-      const haystack = needle.cased ? haystacks.cased : haystacks.lower;
-      index = haystack.indexOf(` ${needle.text} `);
+      const plain = needle.cased ? haystacks.cased : haystacks.lower;
+      const bare = needle.cased ? haystacks.casedBare : haystacks.lowerBare;
+      const found = [plain.indexOf(` ${needle.text} `), bare.indexOf(` ${needle.text} `)].filter((i) => i !== -1);
+      index = found.length ? Math.min(...found) : -1;
     }
     if (index !== -1 && (best === -1 || index < best)) best = index;
   }
@@ -105,7 +111,14 @@ const firstIndex = (haystacks, needles) => {
 export const matchStoryTag = (article, chips, fallback) => {
   for (const source of [article?.title, article?.description]) {
     const text = String(source ?? '').replace(IDIOMS, ' ');
-    const haystacks = { lower: normalize(text), cased: normalizeCased(text), raw: text };
+    const bare = text.replace(POSSESSIVE, '');
+    const haystacks = {
+      lower: normalize(text),
+      cased: normalizeCased(text),
+      lowerBare: normalize(bare),
+      casedBare: normalizeCased(bare),
+      raw: text,
+    };
     let best = null;
     let generic = null;
     for (const chip of chips || []) {

@@ -25,8 +25,8 @@ test('header search stays in the current hub', async () => {
   const { getSearchTargetPath } = await import('../src/utils/navigationSearch.js');
   assert.equal(getSearchTargetPath('/tech'), '/tech');
   assert.equal(getSearchTargetPath('/tech/'), '/tech');
-  assert.equal(getSearchTargetPath('/technology'), '/dailybyte');
-  assert.equal(getSearchTargetPath('/'), '/dailybyte');
-  assert.equal(getSearchTargetPath('/trending'), '/dailybyte');
-  assert.equal(getSearchTargetPath(undefined), '/dailybyte');
+  assert.equal(getSearchTargetPath('/technology'), '/');
+  assert.equal(getSearchTargetPath('/'), '/');
+  assert.equal(getSearchTargetPath('/trending'), '/');
+  assert.equal(getSearchTargetPath(undefined), '/');
 });

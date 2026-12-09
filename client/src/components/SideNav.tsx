@@ -1,15 +1,15 @@
 import { Link, useLocation } from 'react-router-dom';
 import { FaGamepad } from 'react-icons/fa';
-import { FiBookmark, FiCpu, FiHome, FiTrendingUp } from 'react-icons/fi';
+import { FiBookmark, FiCpu, FiTrendingUp } from 'react-icons/fi';
 import './SideNav.css';
 
+// Games is the home page. Each hub opens on its combined "mine" feed; single games / parts are
+// chips inside the hub, so the hub's tab stays lit for every chip.
 const navItems = [
-  { label: 'Home', to: '/', icon: FiHome },
-  // Each hub opens on its combined "mine" feed; single games / parts are chips inside the hub.
-  { label: 'Gaming', to: '/dailybyte', hub: '/dailybyte', icon: FaGamepad },
+  { label: 'Games', to: '/', hub: '/', icon: FaGamepad },
   { label: 'Tech', to: '/tech', hub: '/tech', icon: FiCpu },
-  { label: 'Saved', to: '/saved', icon: FiBookmark },
   { label: 'Trending', to: '/trending', icon: FiTrendingUp },
+  { label: 'Saved', to: '/saved', icon: FiBookmark },
 ];
 
 const SideNav = () => {

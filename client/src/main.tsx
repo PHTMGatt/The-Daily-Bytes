@@ -6,6 +6,7 @@ import './index.css';
 import App from './App';
 import ErrorPage from './pages/ErrorPage';
 import DailyByte from './pages/DailyByte';
+import KeepSearchRedirect from './components/KeepSearchRedirect';
 
 // Home (the gaming and tech hubs) ships in the first bundle; other pages load with their route.
 const lazyPage = (load: () => Promise<{ default: ComponentType }>) => async () => ({
@@ -23,7 +24,8 @@ const router = createBrowserRouter([
       { index: true, element: <DailyByte /> },
       { path: 'login', lazy: lazyPage(() => import('./pages/Login')) },
       { path: 'signup', lazy: lazyPage(() => import('./pages/SignUp')) },
-      { path: 'dailybyte', element: <DailyByte /> },
+      // Gaming used to live at /dailybyte; it is the home page now. Old links keep their search.
+      { path: 'dailybyte', element: <KeepSearchRedirect to="/" /> },
       { path: 'saved', lazy: lazyPage(() => import('./pages/Saved')) },
       // Old general-news pages from the original class project: Daily Bytes is gaming + tech now.
       { path: 'entertainment', element: <Navigate to="/" replace /> },

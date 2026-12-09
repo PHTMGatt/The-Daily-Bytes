@@ -18,6 +18,8 @@
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
+  /* Snap points sit clear of the 24px edge fade, so a snapped chip is never washed out. */
+  scroll-padding-inline: 32px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }

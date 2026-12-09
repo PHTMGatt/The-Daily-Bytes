@@ -61,7 +61,8 @@ const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect }: ChipStri
     if (!row || !chip) return;
     const left = chip.offsetLeft - row.offsetLeft;
     if (left < row.scrollLeft || left + chip.offsetWidth > row.scrollLeft + row.clientWidth) {
-      row.scrollLeft = Math.max(0, left - 16);
+      // Clear the 24px edge fade (ChipStrip.css) so the active chip is never washed out.
+      row.scrollLeft = Math.max(0, left - 32);
     }
   }, [active]);
 

@@ -94,3 +94,11 @@ test('the idiom "doom and gloom" never earns the DOOM tag, in any case', () => {
   }
   assert.equal(matchStoryTag({ title: 'Doom and gloom aside, DOOM sales are up' }, chips, 'Gaming'), 'DOOM');
 });
+
+test('matchStoryTag sees a game name in its possessive form ("GTA 6\'s", "Elden Ring’s")', () => {
+  const games = [['GTA 6', 'GTA 6'], ['Elden Ring', 'Elden Ring'], ['AC Black Flag', 'Assassins Creed Black Flag'], ['Gaming', 'gaming']];
+  assert.equal(matchStoryTag({ title: "Rockstar's past is key to understanding GTA 6's present" }, games, 'Gaming'), 'GTA 6');
+  assert.equal(matchStoryTag({ title: 'Elden Ring’s next patch nerfs the big sword' }, games, 'Gaming'), 'Elden Ring');
+  // The plain apostrophe-free form still matches names that carry one.
+  assert.equal(matchStoryTag({ title: "Assassin's Creed Black Flag remake rated" }, games, 'Gaming'), 'AC Black Flag');
+});
