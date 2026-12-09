@@ -21,10 +21,10 @@ const ErrorPage = () => {
           <Link className="error-primary" to="/">
             <FiArrowLeft /> Back to gaming
           </Link>
-          <Link to="/dailybyte?q=The%20Witcher%203">
+          <Link to="/?q=The%20Witcher%203">
             <FiSearch /> Witcher 3
           </Link>
-          <Link to="/dailybyte?q=NVIDIA%20GPU">
+          <Link to="/tech?q=NVIDIA%20GPU">
             <FiCpu /> NVIDIA + RTX
           </Link>
         </div>

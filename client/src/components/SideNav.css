@@ -9,7 +9,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: linear-gradient(180deg, rgba(7, 20, 33, 0.98), rgba(4, 13, 23, 0.98));
+  /* Fully opaque: at 98% white headlines scrolling under the phone tab bar showed through. */
+  background: linear-gradient(180deg, rgb(7, 20, 33), rgb(4, 13, 23));
   border-right: 1px solid var(--db-border);
 }
 
@@ -117,14 +118,14 @@ body.light .sidenav-icon {
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 480px) {
   .sidenav {
     top: auto;
     right: 0;
     bottom: 0;
     width: 100%;
-    height: 70px;
-    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     border-right: 0;
     border-top: 1px solid var(--db-border);
   }
@@ -132,7 +133,9 @@ body.light .sidenav-icon {
   .sidenav-links {
     height: 100%;
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    /* One equal column per tab, however many tabs there are. */
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     gap: 4px;
   }
 
@@ -142,7 +145,7 @@ body.light .sidenav-icon {
   }
 
   .sidenav-link.active::before {
-    inset: auto 9px -7px 9px;
+    inset: auto 9px -6px 9px;
     width: auto;
     height: 3px;
   }
@@ -153,15 +156,8 @@ body.light .sidenav-icon {
   }
 }
 
-@media (max-width: 500px) {
-  /* Five items (Home, Gaming, Tech, Saved, Trending) all fit, so none are hidden on phones. */
-  .sidenav-links {
-    grid-template-columns: repeat(5, 1fr);
-  }
-}
-
 /* Phones: show a short label under each tab icon so the bar is self-explanatory. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 480px) {
   .sidenav-link {
     flex-direction: column;
     justify-content: center;
