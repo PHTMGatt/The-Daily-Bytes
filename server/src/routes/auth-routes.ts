@@ -1,8 +1,11 @@
 import bcrypt from 'bcrypt';
+import { randomBytes } from 'crypto';
 import { Router, Request, Response } from 'express';
 import { DailyBytesUser, getDb } from '../config/mongo.js';
+import { asyncRoute } from '../lib/asyncRoute.js';
 import {
   isValidEmail,
+  isValidNewPassword,
   normalizeAccountKey,
   normalizeAccountText,
   readPassword,
@@ -38,6 +41,9 @@ const getJwtSecret = () => {
   return secret;
 };
 
+// Checked when the username is unknown, so both kinds of wrong login take the same time.
+const unknownUserHash = bcrypt.hash(randomBytes(24).toString('base64url'), 12);
+
 const createToken = (username: string) => createSessionToken(username, getJwtSecret());
 
 router.post('/demo', async (_req: Request, res: Response) => {
@@ -50,7 +56,7 @@ router.post('/demo', async (_req: Request, res: Response) => {
   }
 });
 
-router.post('/login', async (req: Request, res: Response) => {
+router.post('/login', asyncRoute(async (req: Request, res: Response) => {
   const username = normalizeAccountText(req.body?.username);
   const password = readPassword(req.body?.password);
 
@@ -66,7 +72,8 @@ router.post('/login', async (req: Request, res: Response) => {
     const users = getDb().collection<DailyBytesUser>('users');
     const user = await users.findOne({ usernameNormalized: normalizeAccountKey(username) });
 
-    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    const matches = await bcrypt.compare(password, user?.passwordHash ?? (await unknownUserHash));
+    if (!user || !matches) {
       return res.status(401).json({ message: 'Invalid username or password.' });
     }
 
@@ -75,9 +82,9 @@ router.post('/login', async (req: Request, res: Response) => {
     console.error('Daily Bytes login failed:', error instanceof Error ? error.message : 'unknown error');
     return res.status(500).json({ message: 'Unable to sign in right now.' });
   }
-});
+}));
 
-router.post('/register', async (req: Request, res: Response) => {
+router.post('/register', asyncRoute(async (req: Request, res: Response) => {
   const username = normalizeAccountText(req.body?.username);
   const email = normalizeAccountText(req.body?.email);
   const password = readPassword(req.body?.password);
@@ -89,12 +96,11 @@ router.post('/register', async (req: Request, res: Response) => {
   if (
     username.length < 3 ||
     username.length > 40 ||
-    password.length < 8 ||
-    password.length > 128 ||
+    !isValidNewPassword(password) ||
     !isValidEmail(email)
   ) {
     return res.status(400).json({
-      message: 'Use a 3–40 character username, a valid email, and an 8–128 character password.',
+      message: 'Use a 3–40 character username, a valid email, and a password of at least 8 characters and at most 72.',
     });
   }
 
@@ -122,6 +128,6 @@ router.post('/register', async (req: Request, res: Response) => {
     console.error('Daily Bytes registration failed:', error instanceof Error ? error.message : 'unknown error');
     return res.status(500).json({ message: 'Unable to create your account right now.' });
   }
-});
+}));
 
 export default router;

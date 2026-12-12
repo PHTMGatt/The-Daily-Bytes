@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { InflightRequests } from './inflightRequests.js';
 import { normalizeHeadline, getQueryTerms } from './newsQuality.js';
 import { cleanProviderText } from './textCleanup.js';
 import { TimedCache } from './timedCache.js';
@@ -32,6 +33,7 @@ export interface RssArticle {
 
 const POOL_TTL_MS = 15 * 60 * 1000;
 const pool = new TimedCache<RssArticle[]>(POOL_TTL_MS, 2);
+const refresh = new InflightRequests<RssArticle[]>();
 
 const tag = (block: string, name: string) => {
   const match = block.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, 'i'));
@@ -82,6 +84,11 @@ export const parseFeed = (xml: string, source: string): RssArticle[] => {
 const fetchPool = async (): Promise<RssArticle[]> => {
   const cached = pool.get('all');
   if (cached) return cached;
+  // Visitors who arrive while the feeds are loading share that one load.
+  return refresh.run('all', loadFeeds);
+};
+
+const loadFeeds = async (): Promise<RssArticle[]> => {
   const results = await Promise.allSettled(
     RSS_FEEDS.map(async (feed) => {
       const response = await axios.get<string>(feed.url, {

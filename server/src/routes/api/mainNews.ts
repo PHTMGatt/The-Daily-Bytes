@@ -1,5 +1,7 @@
 import express, { Request, Response } from 'express';
 import axios from 'axios';
+import { asyncRoute } from '../../lib/asyncRoute.js';
+import { CallBudget } from '../../lib/callBudget.js';
 import { getNewsWindow } from '../../lib/newsPagination.js';
 import { getRankingQuery, rankAndDedupeArticles } from '../../lib/newsQuality.js';
 import { parseNewsCategory } from '../../lib/newsCategory.js';
@@ -30,6 +32,9 @@ const inflightFetches = new InflightRequests<{ block: NewsBlock; stale: boolean 
 const providerCooldown = new ProviderCooldown(30 * 1000, 10 * 60 * 1000);
 const PROVIDER_COOLDOWN_MESSAGE = 'News provider is temporarily unavailable.';
 
+// Different searches each cost a call. Past this the site uses saved results and RSS until tomorrow.
+const providerBudget = new CallBudget(Number(process.env.NEWS_DAILY_CALLS) || 300, 24 * 60 * 60 * 1000);
+
 class ProviderCooldownError extends Error {}
 
 // Every uncached query costs Mediastack quota, so cap requests per client.
@@ -41,7 +46,7 @@ router.use(
   })
 );
 
-router.get('/:category?', async (req: Request, res: Response) => {
+router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
   if (!MEDIASTACK_API_KEY) {
     return res.status(503).json({ message: 'News service is not configured.' });
   }
@@ -92,7 +97,7 @@ router.get('/:category?', async (req: Request, res: Response) => {
       let reportedTotal = 0;
       let providerError: unknown;
 
-      if (providerCooldown.isOpen()) {
+      if (providerCooldown.isOpen() || !providerBudget.spend()) {
         providerError = new ProviderCooldownError(PROVIDER_COOLDOWN_MESSAGE);
       } else {
         try {
@@ -147,6 +152,6 @@ router.get('/:category?', async (req: Request, res: Response) => {
       message: PROVIDER_COOLDOWN_MESSAGE,
     });
   }
-});
+}));
 
 export default router;

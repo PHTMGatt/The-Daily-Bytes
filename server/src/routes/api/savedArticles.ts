@@ -1,12 +1,22 @@
 import { Router, Request, Response } from 'express';
 import { DailyBytesSavedArticle, getDb } from '../../config/mongo.js';
 import { GUEST_SESSION_SECONDS, isGuestUsername, verifySessionToken } from '../../lib/authSession.js';
+import { asyncRoute } from '../../lib/asyncRoute.js';
+import { createRateLimitMiddleware } from '../../lib/rateLimit.js';
 import { normalizeSavedArticle } from '../../lib/savedArticles.js';
 
 const router = Router();
 
 const MAX_SAVED_GUEST = 50;
 const MAX_SAVED_ACCOUNT = 500;
+
+router.use(
+  createRateLimitMiddleware({
+    windowMs: 10 * 60 * 1000,
+    max: 300,
+    message: 'Too many saved article requests. Please wait a few minutes and try again.',
+  })
+);
 
 const getJwtSecret = () => {
   const secret = process.env.JWT_SECRET_KEY;
@@ -35,7 +45,7 @@ const handleAuthError = (error: unknown, res: Response) => {
   return false;
 };
 
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', asyncRoute(async (req: Request, res: Response) => {
   try {
     const usernameNormalized = getUsernameFromRequest(req);
     const articles = await getDb()
@@ -51,9 +61,9 @@ router.get('/', async (req: Request, res: Response) => {
     console.error('Failed to load saved Daily Bytes articles:', error);
     return res.status(500).json({ message: 'Unable to load saved articles right now.' });
   }
-});
+}));
 
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', asyncRoute(async (req: Request, res: Response) => {
   try {
     const usernameNormalized = getUsernameFromRequest(req);
     const article = normalizeSavedArticle(req.body || {});
@@ -79,6 +89,12 @@ router.post('/', async (req: Request, res: Response) => {
       { upsert: true }
     );
 
+    // Saves sent at the same moment can all pass the check above, so count again and undo the extra ones.
+    if (result.upsertedCount && (await collection.countDocuments({ usernameNormalized }, { limit: cap + 1 })) > cap) {
+      await collection.deleteOne({ usernameNormalized, url: article.url });
+      return res.status(400).json({ message: `You can save up to ${cap} articles. Remove some to save more.` });
+    }
+
     const saved = await collection.findOne(
       { usernameNormalized, url: article.url },
       { projection: { _id: 0, usernameNormalized: 0, expiresAt: 0 } }
@@ -93,9 +109,9 @@ router.post('/', async (req: Request, res: Response) => {
     console.error('Failed to save Daily Bytes article:', error);
     return res.status(500).json({ message: 'Unable to save that article right now.' });
   }
-});
+}));
 
-router.delete('/', async (req: Request, res: Response) => {
+router.delete('/', asyncRoute(async (req: Request, res: Response) => {
   try {
     const usernameNormalized = getUsernameFromRequest(req);
     const url = String(req.query.url || '').trim();
@@ -121,6 +137,6 @@ router.delete('/', async (req: Request, res: Response) => {
     console.error('Failed to remove saved Daily Bytes article:', error);
     return res.status(500).json({ message: 'Unable to remove that saved article right now.' });
   }
-});
+}));
 
 export default router;

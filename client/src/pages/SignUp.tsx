@@ -85,9 +85,9 @@ const SignUp = () => {
               value={signUpData.password ?? ''}
               onChange={handleChange}
               autoComplete="new-password"
-              placeholder="8–128 characters"
+              placeholder="8–72 characters"
               minLength={8}
-              maxLength={128}
+              maxLength={72}
               required
             />
           </label>

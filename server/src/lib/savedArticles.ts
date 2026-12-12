@@ -18,11 +18,15 @@ export interface SavedArticleSnapshot {
   topic: string;
 }
 
-const clean = (value: unknown) => String(value ?? '').trim();
+// Far above any real story, so one visitor cannot fill the database with huge saves.
+const clean = (value: unknown, max = 500) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+
+const URL_MAX_LENGTH = 2048;
 
 const cleanHttpUrl = (value: unknown, field: string, required = false) => {
-  const text = clean(value);
+  const text = clean(value, URL_MAX_LENGTH + 1);
   if (!text && !required) return '';
+  if (text.length > URL_MAX_LENGTH) throw new Error(`${field} is too long.`);
 
   try {
     const url = new URL(text);
@@ -40,7 +44,7 @@ export const normalizeSavedArticle = (input: SavedArticleInput): SavedArticleSna
   return {
     title,
     url: cleanHttpUrl(input.url, 'Article URL', true),
-    description: clean(input.description),
+    description: clean(input.description, 2000),
     image: cleanHttpUrl(input.image, 'Article image'),
     source: clean(input.source),
     publishedAt: clean(input.publishedAt),
