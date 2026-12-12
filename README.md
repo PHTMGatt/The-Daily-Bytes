@@ -29,6 +29,7 @@ The app runs on Render's free plan, so the first visit after a quiet spell can t
 - **Sessions:** signed JWTs with an expiry (12 hours for readers) sent as a bearer token. There are no cookies, so no CSRF surface.
 - **Secrets:** every provider key and the JWT secret are server-side environment variables. `.env` is gitignored and CI fails if a secret file is tracked.
 - **Abuse limits:** rate limiting on login, register, demo and news routes. Request bodies are capped at 100 KB.
+- **News allowance:** at most 300 Mediastack calls a day (`NEWS_DAILY_CALLS`). Half is kept for the three feeds the site opens with (gaming, tech, trending), so one visitor's searches cannot use it all. When a share runs out, stories come from saved results and the free RSS feeds. The count lives in the server's memory, so every restart, deploy or Render wake-up starts it again, and a second server instance would count separately. It limits the damage; it is not an exact daily cap.
 - **Headers:** a restrictive set (frame-ancestors none, nosniff, referrer and permissions policies, HSTS on secure requests). There is no CORS middleware, so the API is same-origin only.
 - **Data access:** saved articles are keyed by the username from the verified token. Queries use fixed fields with normalized input.
 - **Automated checks:** gitleaks secret scan, `npm audit` on production dependencies, and a config check on every pull request. The full checklist, including what was not verified, is in [SECURITY_REPORT.md](SECURITY_REPORT.md).
@@ -117,6 +118,7 @@ Requires **Node.js 20+** and a MongoDB database (Atlas or local).
 | `MONGODB_DB` | no | Defaults to `daily-bytes` |
 | `JWT_SECRET_KEY` | yes | Signs reader sessions |
 | `MEDIASTACK_API_KEY` | yes, for news | Without it `/api/news` answers `503 News service is not configured` (RSS is only a fallback when Mediastack fails) |
+| `NEWS_DAILY_CALLS` | no | Most Mediastack calls per day. Defaults to `300`; `0` turns Mediastack off and leaves the RSS feeds |
 | `API_NINJAS_KEY` | no | Without it `/api/horoscope` answers `503` |
 | `DEMO_PASSWORD` | no | Production generates a random one when unset; local dev uses a built-in default |
 | `PORT` | no | Defaults to `3001` |

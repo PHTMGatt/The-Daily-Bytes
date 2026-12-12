@@ -1,11 +1,11 @@
 import express, { Request, Response } from 'express';
 import axios from 'axios';
 import { asyncRoute } from '../../lib/asyncRoute.js';
-import { CallBudget } from '../../lib/callBudget.js';
+import { CallBudget, readCallLimit } from '../../lib/callBudget.js';
 import { getNewsWindow } from '../../lib/newsPagination.js';
 import { getRankingQuery, rankAndDedupeArticles } from '../../lib/newsQuality.js';
 import { parseNewsCategory } from '../../lib/newsCategory.js';
-import { buildProviderKeywords } from '../../lib/providerKeywords.js';
+import { buildProviderKeywords, DEFAULT_FEEDS } from '../../lib/providerKeywords.js';
 import { InflightRequests } from '../../lib/inflightRequests.js';
 import { TimedCache } from '../../lib/timedCache.js';
 import { resolveFetchedBlock } from '../../lib/feedBlock.js';
@@ -25,7 +25,9 @@ interface NewsBlock {
   totalResults: number;
 }
 
-const newsCache = new TimedCache<NewsBlock>(NEWS_CACHE_TTL_MS, 100);
+const searchCache = new TimedCache<NewsBlock>(NEWS_CACHE_TTL_MS, 100);
+// Kept apart so a flood of searches cannot push the opening feeds out and make them cost a call again.
+const defaultFeedCache = new TimedCache<NewsBlock>(NEWS_CACHE_TTL_MS, DEFAULT_FEEDS.size);
 const inflightFetches = new InflightRequests<{ block: NewsBlock; stale: boolean }>();
 // After a provider failure (e.g. Mediastack rate limiting) stop calling it for a while
 // and serve stale cache instead of retrying on every request.
@@ -33,7 +35,12 @@ const providerCooldown = new ProviderCooldown(30 * 1000, 10 * 60 * 1000);
 const PROVIDER_COOLDOWN_MESSAGE = 'News provider is temporarily unavailable.';
 
 // Different searches each cost a call. Past this the site uses saved results and RSS until tomorrow.
-const providerBudget = new CallBudget(Number(process.env.NEWS_DAILY_CALLS) || 300, 24 * 60 * 60 * 1000);
+// Half is kept for the opening feeds, so nobody's searches can use it all.
+const DAILY_CALLS = readCallLimit(process.env.NEWS_DAILY_CALLS, 300);
+const providerBudget = new CallBudget(DAILY_CALLS, 24 * 60 * 60 * 1000, Math.ceil(DAILY_CALLS / 2));
+
+// Exactly the block the site loads first. Other page sizes and pages count as searches.
+const DEFAULT_FEED_WINDOW = getNewsWindow(1, 12);
 
 class ProviderCooldownError extends Error {}
 
@@ -52,6 +59,7 @@ router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
   }
 
   let cacheKey = '';
+  let newsCache = searchCache;
   let respond: ((block: NewsBlock, extra: Record<string, boolean>) => Response) | undefined;
 
   try {
@@ -68,6 +76,12 @@ router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
     const pageSize = Math.min(24, Math.max(1, parseInt(req.query.pageSize as string, 10) || 12));
     const { fetchLimit, offset, sliceStart } = getNewsWindow(page, pageSize);
     cacheKey = `${category}|${keywords.toLowerCase()}|${offset}|${fetchLimit}`;
+    const defaultFeed =
+      !category &&
+      DEFAULT_FEEDS.has(keywords.toLowerCase()) &&
+      offset === DEFAULT_FEED_WINDOW.offset &&
+      fetchLimit === DEFAULT_FEED_WINDOW.fetchLimit;
+    if (defaultFeed) newsCache = defaultFeedCache;
     respond = (block: NewsBlock, extra: Record<string, boolean>) => res.status(200).json({
       articles: block.articles.slice(sliceStart, sliceStart + pageSize),
       page,
@@ -97,7 +111,7 @@ router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
       let reportedTotal = 0;
       let providerError: unknown;
 
-      if (providerCooldown.isOpen() || !providerBudget.spend()) {
+      if (providerCooldown.isOpen() || !providerBudget.spend(Date.now(), defaultFeed)) {
         providerError = new ProviderCooldownError(PROVIDER_COOLDOWN_MESSAGE);
       } else {
         try {
