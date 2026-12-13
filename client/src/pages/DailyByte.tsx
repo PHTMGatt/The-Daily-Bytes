@@ -5,6 +5,7 @@ import ArticleImage from '../components/ArticleImage';
 import { retrieveNews } from '../api/mainNewsAPI';
 import { getSavedUrls, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
 import auth from '../utils/auth';
+import { followSavedMarks } from '../utils/savedMarks.js';
 import { formatPublishedLabel } from '../utils/articleTime';
 import { getArticleSource } from '../utils/articleSource.js';
 import { createLatestRequestGuard } from '../utils/latestRequest.js';
@@ -238,12 +239,12 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search, hubKey]);
 
-  useEffect(() => {
-    if (!auth.loggedIn()) return;
-    getSavedUrls()
-      .then((saved) => setSavedUrls(new Set(saved)))
-      .catch(() => setSavedUrls(new Set()));
-  }, []);
+  useEffect(() => followSavedMarks({
+    account: auth,
+    load: getSavedUrls,
+    show: setSavedUrls,
+    onAccountChange: () => setSaveNotice(''),
+  }), []);
 
   const openTopic = (query: string) => {
     navigate(`${hub.path}?q=${encodeURIComponent(query)}`);
@@ -261,12 +262,15 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
       return;
     }
 
+    // Another tab can change the account before the answer comes; it then says nothing about the new reader.
+    const reader = auth.getToken();
     setSavingUrl(article.url);
     setSaveNotice('');
 
     try {
       if (savedUrls.has(article.url)) {
         await removeSavedArticle(article.url);
+        if (auth.getToken() !== reader) return;
         setSavedUrls((current) => {
           const next = new Set(current);
           next.delete(article.url);
@@ -283,10 +287,12 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
           publishedAt: getPublishedAt(article),
           topic: activeTopic,
         });
+        if (auth.getToken() !== reader) return;
         setSavedUrls((current) => new Set(current).add(saved?.url || article.url));
         setSaveNotice('Saved to your reading list.');
       }
     } catch (err) {
+      if (auth.getToken() !== reader) return;
       setSaveNotice(err instanceof Error ? err.message : 'Unable to update saved articles.');
     } finally {
       setSavingUrl('');

@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { FiBookmark, FiLogOut, FiMoon, FiSearch, FiSun, FiUser } from 'react-icons/fi';
+import { watchAccount } from '../utils/accountWatch.js';
 import auth from '../utils/auth';
 import { getNavigationSearchValue } from '../utils/navigationSearch';
 import './Navbar.css';
@@ -19,6 +20,9 @@ const Navbar = () => {
     setLoginCheck(auth.loggedIn());
     setSearch(getNavigationSearchValue(location.search));
   }, [location.pathname, location.search]);
+
+  // Another tab can sign in or out.
+  useEffect(() => watchAccount(() => auth.getToken(), () => setLoginCheck(auth.loggedIn())), []);
 
   useEffect(() => {
     document.body.classList.toggle('dark', theme === 'dark');
