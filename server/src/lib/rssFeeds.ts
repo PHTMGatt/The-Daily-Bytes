@@ -2,6 +2,7 @@ import axios from 'axios';
 import { InflightRequests } from './inflightRequests.js';
 import { normalizeHeadline, getQueryTerms } from './newsQuality.js';
 import { cleanProviderText } from './textCleanup.js';
+import { ProviderCooldown } from './providerCooldown.js';
 import { TimedCache } from './timedCache.js';
 
 // Free gaming + tech RSS feeds: no API key and no request quota. Used when Mediastack is
@@ -34,6 +35,8 @@ export interface RssArticle {
 const POOL_TTL_MS = 15 * 60 * 1000;
 const pool = new TimedCache<RssArticle[]>(POOL_TTL_MS, 2);
 const refresh = new InflightRequests<RssArticle[]>();
+// When every feed fails, wait before loading them all again.
+const outage = new ProviderCooldown(30 * 1000, 5 * 60 * 1000);
 
 const tag = (block: string, name: string) => {
   const match = block.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, 'i'));
@@ -84,6 +87,7 @@ export const parseFeed = (xml: string, source: string): RssArticle[] => {
 const fetchPool = async (): Promise<RssArticle[]> => {
   const cached = pool.get('all');
   if (cached) return cached;
+  if (outage.isOpen()) return [];
   // Visitors who arrive while the feeds are loading share that one load.
   return refresh.run('all', loadFeeds);
 };
@@ -100,7 +104,12 @@ const loadFeeds = async (): Promise<RssArticle[]> => {
     }),
   );
   const articles = results.flatMap((result) => (result.status === 'fulfilled' ? result.value : []));
-  if (articles.length) pool.set('all', articles);
+  if (articles.length) {
+    pool.set('all', articles);
+    outage.recordSuccess();
+  } else {
+    outage.recordFailure();
+  }
   return articles;
 };
 

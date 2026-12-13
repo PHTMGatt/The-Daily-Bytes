@@ -100,7 +100,7 @@ router.post('/register', asyncRoute(async (req: Request, res: Response) => {
     !isValidEmail(email)
   ) {
     return res.status(400).json({
-      message: 'Use a 3–40 character username, a valid email, and a password of at least 8 characters and at most 72.',
+      message: 'Use a 3–40 character username, a valid email, and a password of 8 to 72 characters. Accents and emoji count as more than one.',
     });
   }
 

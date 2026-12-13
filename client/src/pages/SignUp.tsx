@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 
 import Auth from '../utils/auth';
 import { signUp } from '../api/authAPI';
+import { isPasswordTooLong } from '../utils/newPassword';
 import { UserLogin } from '../interfaces/UserLogin';
 import './Auth.css';
 
@@ -23,6 +24,10 @@ const SignUp = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isPasswordTooLong(signUpData.password ?? '')) {
+      setError('That password is too long. Accents and emoji count as more than one of the 72 characters.');
+      return;
+    }
     setLoading(true);
     setError('');
 

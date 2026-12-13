@@ -1,5 +1,5 @@
-import dotenv from 'dotenv';
-dotenv.config();
+// First, because the files below read their settings while they load.
+import 'dotenv/config';
 
 import express from 'express';
 import path from 'path';
