@@ -18,10 +18,10 @@ What I changed in the fork:
 
 - Turned it into a gaming and tech dashboard, with hubs and shortcuts for the topics I follow.
 - Moved accounts from PostgreSQL to MongoDB and added saved articles, guest sessions and the one-click demo.
-- Put the news provider behind the server, with caching, a daily call allowance, ranking and de-duplication, and free RSS feeds as the fallback.
+- Moved all news calls behind the server, with caching, a daily call allowance, ranking and de-duplication, and free RSS feeds as the fallback.
 - Added the security work described below, the test suites (the original had none) and the CI and security pipelines.
 
-I use AI coding assistants for much of this work; their commits carry a `Co-Authored-By` line, and I review and decide what ships. The MIT licence keeps Nicholas Dear's copyright line.
+I use AI coding assistants for much of this work. Recent commits made with them carry a `Co-Authored-By` line; some older ones don't. I review and decide what ships. The MIT licence keeps Nicholas Dear's copyright line.
 
 ## Live App
 
