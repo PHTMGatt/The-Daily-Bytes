@@ -10,6 +10,19 @@ Daily Bytes is a gaming- and tech-first news dashboard built around the topics I
 
 The app is a React + Express project with a server-side news proxy, MongoDB-backed reader accounts and saved articles, and a one-click demo session for portfolio visitors.
 
+## Where it came from, and what I did
+
+Daily Bytes began in spring 2025 as a class team project in my teammate Nicholas Dear's repository, [n6dd/The-Daily-Bytes](https://github.com/n6dd/The-Daily-Bytes): a general news site (sports, health, entertainment, a daily horoscope) on Express, PostgreSQL and Sequelize. I was one of its developers. This repository is my fork, and I have maintained it on my own since.
+
+What I changed in the fork:
+
+- Turned it into a gaming and tech dashboard, with hubs and shortcuts for the topics I follow.
+- Moved accounts from PostgreSQL to MongoDB and added saved articles, guest sessions and the one-click demo.
+- Put the news provider behind the server, with caching, a daily call allowance, ranking and de-duplication, and free RSS feeds as the fallback.
+- Added the security work described below, the test suites (the original had none) and the CI and security pipelines.
+
+I use AI coding assistants for much of this work; their commits carry a `Co-Authored-By` line, and I review and decide what ships. The MIT licence keeps Nicholas Dear's copyright line.
+
 ## Live App
 
 **https://the-daily-bytes-o4jo.onrender.com**
