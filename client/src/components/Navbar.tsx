@@ -77,6 +77,7 @@ const Navbar = () => {
             <button
               className="account-button"
               type="button"
+              aria-label="Log out"
               onClick={() => {
                 auth.logout();
                 setLoginCheck(false);
@@ -86,7 +87,7 @@ const Navbar = () => {
               <span>Logout</span>
             </button>
           ) : (
-            <Link className="account-button" to="/login">
+            <Link className="account-button" to="/login" aria-label="Sign in">
               <FiUser />
               <span>Sign in</span>
             </Link>

@@ -36,3 +36,17 @@ test('header search stays in Tech and uses Gaming from other pages', () => {
   assert.deepEqual(destinations, ['/tech', '/tech', '/tech', '/dailybyte', '/dailybyte', '/dailybyte']
     .map((path) => path + '?q=GPU%20%26%20RAM'));
 });
+
+test('the account button has a name on phones, where only its icon shows', () => {
+  const router = { ...require('react-router-dom'), useLocation: () => ({ pathname: '/', search: '' }), useNavigate: () => () => {} };
+  for (const [signedIn, name] of [[false, 'Sign in'], [true, 'Log out']]) {
+    const react = {
+      ...require('react'),
+      useEffect() {},
+      useState: (initial) => [initial === false ? signedIn : typeof initial === 'function' ? initial() : initial, () => {}],
+    };
+    const Navbar = loadComponent('components/Navbar', { react, 'react-router-dom': router });
+    const account = [...elements(Navbar())].find(({ props }) => props.className === 'account-button');
+    assert.equal(account.props['aria-label'], name);
+  }
+});
