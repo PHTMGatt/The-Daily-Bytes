@@ -37,6 +37,15 @@ const pool = new TimedCache<RssArticle[]>(POOL_TTL_MS, 2);
 const refresh = new InflightRequests<RssArticle[]>();
 // When every feed fails, wait before loading them all again.
 const outage = new ProviderCooldown(30 * 1000, 5 * 60 * 1000);
+// True when the last load reached no feed at all, as opposed to feeds that answered with no stories.
+let unreachable = false;
+
+/** No feed could be reached, so "no stories" would not be true. */
+export class RssOutageError extends Error {
+  constructor() {
+    super('Every news feed is unreachable.');
+  }
+}
 
 const tag = (block: string, name: string) => {
   const match = block.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, 'i'));
@@ -87,7 +96,10 @@ export const parseFeed = (xml: string, source: string): RssArticle[] => {
 const fetchPool = async (): Promise<RssArticle[]> => {
   const cached = pool.get('all');
   if (cached) return cached;
-  if (outage.isOpen()) return [];
+  if (outage.isOpen()) {
+    if (unreachable) throw new RssOutageError();
+    return [];
+  }
   // Visitors who arrive while the feeds are loading share that one load.
   return refresh.run('all', loadFeeds);
 };
@@ -109,6 +121,8 @@ const loadFeeds = async (): Promise<RssArticle[]> => {
     outage.recordSuccess();
   } else {
     outage.recordFailure();
+    unreachable = results.every((result) => result.status === 'rejected');
+    if (unreachable) throw new RssOutageError();
   }
   return articles;
 };

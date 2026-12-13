@@ -5,7 +5,7 @@ import { startTestApp } from './support/testApp.mjs';
 
 process.env.API_NINJAS_KEY = 'test-only';
 const { default: horoscopeRoutes } = await import('../dist/routes/api/horoscope.js');
-const { getRssArticles } = await import('../dist/lib/rssFeeds.js');
+const { getRssArticles, RssOutageError } = await import('../dist/lib/rssFeeds.js');
 
 let app;
 let down = true;
@@ -47,13 +47,13 @@ test('a sign the provider refuses does not switch the others off', async () => {
 test('while every news feed is down, searches do not load them all again', async () => {
   down = true;
   const start = calls();
-  assert.deepEqual(await getRssArticles('gaming'), []);
+  await assert.rejects(getRssArticles('gaming'), RssOutageError);
   const once = calls() - start;
   assert.ok(once > 1);
-  assert.deepEqual(await getRssArticles('politics'), []);
+  await assert.rejects(getRssArticles('politics'), RssOutageError);
   assert.equal(calls() - start, once);
 
   mock.timers.tick(5 * 60 * 1000);
-  await getRssArticles('gaming');
+  await assert.rejects(getRssArticles('gaming'), RssOutageError);
   assert.equal(calls() - start, once * 2);
 });
