@@ -3,7 +3,7 @@ import { before, after, beforeEach } from 'node:test';
 import { installFakeMongo } from './fakeMongo.mjs';
 import { startTestApp } from './testApp.mjs';
 
-process.env.JWT_SECRET_KEY = 'test-only-secret-0123456789-0123456789';
+process.env.JWT_SECRET_KEY = 'only-for-tests-and-long-enough-to-be-accepted';
 process.env.MONGODB_URI = 'mongodb://127.0.0.1:1';
 
 export const db = installFakeMongo();

@@ -2,7 +2,7 @@ import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
 
-process.env.JWT_SECRET_KEY = 'test-only-secret-0123456789-0123456789';
+process.env.JWT_SECRET_KEY = 'only-for-tests-and-long-enough-to-be-accepted';
 process.env.API_NINJAS_KEY = 'test-only';
 
 const { default: axios } = await import('axios');
