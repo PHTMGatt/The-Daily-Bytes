@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { elements, loadComponent } from './component.mjs';
 import { followSavedMarks } from '../src/utils/savedMarks.js';
 
 const soon = () => new Promise((resolve) => { setImmediate(resolve); });
@@ -62,4 +63,25 @@ test('a late answer for the last reader is ignored, and so is any answer after l
   assert.deepEqual(feed.marks, []);
   feed.becomes('reader D');
   assert.equal(feed.answers.length, 3);
+});
+
+test('both feeds show Saved for accented story addresses returned encoded by the server', () => {
+  const stories = ['café', 'résumé'].map((title) => ({ title, url: 'https://example.com/' + title }));
+  const saved = new Set(stories.map(({ url }) => new URL(url).href));
+  const react = {
+    useEffect() {},
+    useRef: (current) => ({ current }),
+    useState(initial) {
+      if (Array.isArray(initial)) return [stories];
+      if (initial instanceof Set) return [saved];
+      return [initial === true ? false : initial];
+    },
+  };
+  const router = { useLocation: () => ({ search: '' }), useNavigate: () => () => {} };
+  for (const name of ['components/NewsComponent', 'pages/DailyByte']) {
+    const Feed = loadComponent(name, { react, 'react-router-dom': router });
+    const labels = [...elements(Feed({}))].filter(({ type }) => type === 'button')
+      .flatMap(({ props }) => props.children).filter((label) => label === 'Save' || label === 'Saved');
+    assert.deepEqual(labels, ['Saved', 'Saved'], name);
+  }
 });

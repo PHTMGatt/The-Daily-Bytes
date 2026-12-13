@@ -5,7 +5,7 @@ import ArticleImage from '../components/ArticleImage';
 import { retrieveNews } from '../api/mainNewsAPI';
 import { getSavedUrls, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
 import auth from '../utils/auth';
-import { followSavedMarks } from '../utils/savedMarks.js';
+import { followSavedMarks, savedUrlKey } from '../utils/savedMarks.js';
 import { formatPublishedLabel } from '../utils/articleTime';
 import { getArticleSource } from '../utils/articleSource.js';
 import { createLatestRequestGuard } from '../utils/latestRequest.js';
@@ -256,6 +256,8 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
     if (query) openTopic(query);
   };
 
+  const isSaved = (url: string) => savedUrls.has(savedUrlKey(url));
+
   const toggleSaved = async (article: SearchArticle) => {
     if (!auth.loggedIn()) {
       navigate('/login');
@@ -264,16 +266,17 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
 
     // Another tab can change the account before the answer comes; it then says nothing about the new reader.
     const reader = auth.getToken();
+    const key = savedUrlKey(article.url);
     setSavingUrl(article.url);
     setSaveNotice('');
 
     try {
-      if (savedUrls.has(article.url)) {
+      if (savedUrls.has(key)) {
         await removeSavedArticle(article.url);
         if (auth.getToken() !== reader) return;
         setSavedUrls((current) => {
           const next = new Set(current);
-          next.delete(article.url);
+          next.delete(key);
           return next;
         });
         setSaveNotice('Removed from saved articles.');
@@ -288,7 +291,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
           topic: activeTopic,
         });
         if (auth.getToken() !== reader) return;
-        setSavedUrls((current) => new Set(current).add(saved?.url || article.url));
+        setSavedUrls((current) => new Set(current).add(savedUrlKey(saved?.url || article.url)));
         setSaveNotice('Saved to your reading list.');
       }
     } catch (err) {
@@ -410,12 +413,12 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
                     </a>
                     <button
                       type="button"
-                      className={savedUrls.has(featured.url) ? 'saved' : ''}
+                      className={isSaved(featured.url) ? 'saved' : ''}
                       disabled={savingUrl === featured.url}
                       onClick={() => toggleSaved(featured)}
                     >
-                      {savedUrls.has(featured.url) ? <FiCheck /> : <FiBookmark />}
-                      {savedUrls.has(featured.url) ? 'Saved' : 'Save'}
+                      {isSaved(featured.url) ? <FiCheck /> : <FiBookmark />}
+                      {isSaved(featured.url) ? 'Saved' : 'Save'}
                     </button>
                   </div>
                 </div>
@@ -450,13 +453,13 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
                         </a>
                         <button
                           type="button"
-                          className={savedUrls.has(article.url) ? 'saved' : ''}
+                          className={isSaved(article.url) ? 'saved' : ''}
                           disabled={savingUrl === article.url}
                           onClick={() => toggleSaved(article)}
-                          aria-label={`${savedUrls.has(article.url) ? 'Remove' : 'Save'} ${article.title}`}
+                          aria-label={`${isSaved(article.url) ? 'Remove' : 'Save'} ${article.title}`}
                         >
-                          {savedUrls.has(article.url) ? <FiCheck /> : <FiBookmark />}
-                          {savedUrls.has(article.url) ? 'Saved' : 'Save'}
+                          {isSaved(article.url) ? <FiCheck /> : <FiBookmark />}
+                          {isSaved(article.url) ? 'Saved' : 'Save'}
                         </button>
                       </div>
                     </div>
