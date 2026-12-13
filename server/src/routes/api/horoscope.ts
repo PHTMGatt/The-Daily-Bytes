@@ -54,7 +54,9 @@ router.get('/', asyncRoute(async (req, res) => {
         throw error;
       });
       outage.recordSuccess();
-      readings.set(zodiacSign, response.data);
+      if (typeof response.data?.horoscope === 'string' && response.data.horoscope.trim()) {
+        readings.set(zodiacSign, response.data);
+      }
       return response.data as unknown;
     });
 

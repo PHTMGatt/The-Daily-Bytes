@@ -90,3 +90,17 @@ test('many visitors asking for one sign cost one provider call', async (t) => {
   for (const answer of answers) assert.equal((await answer.json()).horoscope, 'A good day.');
   assert.equal(calls, 1);
 });
+
+test('an empty horoscope can be retried immediately and a usable reading is cached', async (t) => {
+  const usable = { horoscope: 'A good day.' };
+  for (const [sign, empty] of [['aries', {}], ['virgo', { horoscope: '  ' }], ['libra', { horoscope: 17 }]]) {
+    const get = t.mock.method(axios, 'get', async () => ({ data: usable }));
+    get.mock.mockImplementationOnce(async () => ({ data: empty }));
+    const ask = () => send('GET', '/api/horoscope?zodiacSign=' + sign);
+    await ask();
+    assert.deepEqual(await (await ask()).json(), usable);
+    assert.deepEqual(await (await ask()).json(), usable);
+    assert.equal(get.mock.callCount(), 2);
+    get.mock.restore();
+  }
+});
