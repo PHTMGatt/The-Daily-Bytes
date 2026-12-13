@@ -29,6 +29,7 @@ const SideNav = () => {
           return (
             <Link
               to={item.to}
+              aria-label={item.label}
               aria-current={isActive(item.to, item.hub) ? 'page' : undefined}
               key={item.label}
               className={`sidenav-link ${isActive(item.to, item.hub) ? 'active' : ''}`}
