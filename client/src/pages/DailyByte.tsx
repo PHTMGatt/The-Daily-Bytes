@@ -189,6 +189,8 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
     setActiveTopic(query);
     // Drop the previous topic's stories so they are never shown under the new topic's heading.
     setArticles([]);
+    // The older-stories notice belonged to the previous topic too.
+    setStale(false);
     setPage(1);
     setHasMore(false);
 
