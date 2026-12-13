@@ -7,6 +7,9 @@ export const getNewsViewState = ({ loading, error, articleCount }) => {
 
 export const isStaleFeed = (payload) => payload?.stale === true;
 
+// "Load more" adds to what is on screen, so the notice stays once any shown page was older saved stories.
+export const showsOlderStories = (alreadyShown, payload) => alreadyShown || isStaleFeed(payload);
+
 // Pagination state is tied to the feed it was set for. Reading it through this
 // helper makes a category/search change land on page 1 in the same render, so
 // the feed is never requested for the new category at the old page number.

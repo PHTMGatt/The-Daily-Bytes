@@ -9,7 +9,7 @@ import { followSavedMarks, savedUrlKey } from '../utils/savedMarks.js';
 import { formatPublishedLabel } from '../utils/articleTime';
 import { getArticleSource } from '../utils/articleSource.js';
 import { createLatestRequestGuard } from '../utils/latestRequest.js';
-import { isStaleFeed } from '../utils/newsViewState.js';
+import { isStaleFeed, showsOlderStories } from '../utils/newsViewState.js';
 import { hasMoreStories, mergeArticlePages } from '../utils/feedPaging.js';
 import './DailyByte.css';
 import './Bookmarks.css';
@@ -222,6 +222,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
       const { articles: merged, added } = mergeArticlePages(articles, data.articles);
       setArticles(merged);
       setPage(nextPage);
+      setStale((shown) => showsOlderStories(shown, data));
       setHasMore(hasMoreStories({ page: nextPage, pageSize: PAGE_SIZE, totalResults: data.totalResults, added }));
     } catch (err) {
       if (!requestGuard.isCurrent(token)) return;

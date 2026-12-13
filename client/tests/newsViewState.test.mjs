@@ -50,3 +50,10 @@ test('an empty later page offers a way back to page 1, the first page does not',
   assert.equal(first.canReset, false);
   assert.equal(first.title, 'No stories found');
 });
+
+test('the older-stories notice appears when a later page is older saved stories, and then stays', async () => {
+  const { showsOlderStories } = await import('../src/utils/newsViewState.js');
+  assert.equal(showsOlderStories(false, { stale: true }), true);
+  assert.equal(showsOlderStories(true, { cached: false }), true);
+  assert.equal(showsOlderStories(false, { cached: true }), false);
+});

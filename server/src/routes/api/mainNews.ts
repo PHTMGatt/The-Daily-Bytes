@@ -116,8 +116,13 @@ router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
       } else {
         try {
           const response = await axios.get(BASE_URL, { params, timeout: 12000 });
+          // Mediastack can report an error, such as a used-up plan, inside an ordinary reply.
+          if (!Array.isArray(response.data?.data)) {
+            providerCooldown.recordFailure();
+            throw Object.assign(new Error('Mediastack answered without a story list'), { response });
+          }
           providerCooldown.recordSuccess();
-          raw = Array.isArray(response.data?.data) ? response.data.data : [];
+          raw = response.data.data;
           reportedTotal = Number(response.data?.pagination?.total) || raw.length;
         } catch (fetchError) {
           if (shouldCooldownOnError(fetchError)) providerCooldown.recordFailure();
@@ -158,7 +163,8 @@ router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
     }
 
     const stale = cacheKey ? newsCache.getStale(cacheKey, NEWS_STALE_MAX_MS) : undefined;
-    if (stale && respond) {
+    // Only saved stories are worth showing instead of the error; a saved "nothing found" is not.
+    if (stale?.articles.length && respond) {
       return respond(stale, { cached: true, stale: true });
     }
 

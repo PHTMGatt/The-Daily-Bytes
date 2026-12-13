@@ -112,7 +112,10 @@ const loadFeeds = async (): Promise<RssArticle[]> => {
         responseType: 'text',
         headers: { 'User-Agent': 'TheDailyBytes/1.0 (+https://the-daily-bytes-o4jo.onrender.com)', Accept: 'application/rss+xml, application/xml, text/xml' },
       });
-      return parseFeed(String(response.data), feed.name);
+      const reply = String(response.data);
+      // A maintenance or block page answers 200 too. Only a real feed counts as the feed working.
+      if (!/<(rss|feed|rdf:RDF)\b/i.test(reply)) throw new Error(`${feed.name} did not answer with a feed`);
+      return parseFeed(reply, feed.name);
     }),
   );
   const articles = results.flatMap((result) => (result.status === 'fulfilled' ? result.value : []));
