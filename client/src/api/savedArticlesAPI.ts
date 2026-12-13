@@ -36,9 +36,9 @@ const request = async (url: string, options: RequestInit = {}, token = auth.getT
 export const getSavedArticles = async (): Promise<SavedArticlePayload[]> => {
   // One account for every page, even if somebody signs in as another reader in a second tab meanwhile.
   const token = auth.getToken();
-  return loadSavedPages(async (offset: number) => {
-    const data = await request(`/api/saved?offset=${offset}`, {}, token);
-    return { articles: Array.isArray(data?.articles) ? data.articles : [], hasMore: data?.hasMore === true };
+  return loadSavedPages(async (offset: number, before?: number) => {
+    const data = await request(`/api/saved?offset=${offset}${before ? `&before=${before}` : ''}`, {}, token);
+    return { articles: Array.isArray(data?.articles) ? data.articles : [], hasMore: data?.hasMore === true, nextBefore: data?.nextBefore };
   });
 };
 

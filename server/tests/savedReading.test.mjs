@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { loadSavedPages } from '../../client/src/utils/savedPages.js';
 import { addOldSaves, call, db, oldSave, owned, saves } from './support/savedHarness.mjs';
 
 test('a huge old reading list loads in small pages and nothing in it is changed', async () => {
@@ -60,4 +61,29 @@ test('bookmark marks need only the addresses', async () => {
   assert.deepEqual(json, { urls: Array.from({ length: 100 }, (_, i) => `https://example.com/old/${99 - i}`) });
   assert.ok(db.charactersSent < 20_000, `the database sent ${db.charactersSent} characters`);
   assert.equal((await call('GET', '/api/saved/urls', { user: null })).status, 401);
+});
+
+test('a story removed or saved in another tab between pages hides none of the others', async () => {
+  for (const sameTime of [false, true]) {
+    saves.docs.length = 0;
+    addOldSaves(130, sameTime ? { savedAt: new Date(1_700_000_000_000) } : {});
+    const everything = (await Promise.all([0, 50, 100].map((offset) => call('GET', `/api/saved?offset=${offset}`))))
+      .flatMap(({ json }) => json.articles.map(({ id }) => id));
+    assert.equal(new Set(everything).size, 130, 'an older open tab still gets every page');
+
+    let pages = 0;
+    const loaded = await loadSavedPages(async (offset, before) => {
+      const { status, json } = await call('GET', `/api/saved?offset=${offset}${before ? `&before=${before}` : ''}`);
+      assert.equal(status, 200);
+      pages += 1;
+      if (pages === 1 && !sameTime) {
+        for (const { id } of [json.articles[0], json.articles.at(-1)]) {
+          assert.equal((await call('DELETE', `/api/saved?id=${id}`)).status, 204);
+        }
+        saves.add(oldSave(999));
+      }
+      return json;
+    });
+    assert.deepEqual(loaded.map(({ id }) => id), everything);
+  }
 });

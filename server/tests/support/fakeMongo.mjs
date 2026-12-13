@@ -9,6 +9,7 @@ const matchesField = (value, rule) => {
   const isOperator = rule && typeof rule === 'object' && !(rule instanceof ObjectId) && !(rule instanceof Date);
   if (!isOperator) return same(value, rule);
   return Object.entries(rule).every(([operator, operand]) => {
+    if (operator === '$lte') return value <= operand;
     if (operator === '$exists') return (value !== undefined) === operand;
     throw new Error(`fake mongo: unknown query operator ${operator}`);
   });

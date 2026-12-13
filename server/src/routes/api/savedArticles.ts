@@ -53,9 +53,15 @@ router.get('/', asyncRoute(async (req: Request, res: Response) => {
   try {
     const usernameNormalized = getUsernameFromRequest(req);
     const offset = Math.min(10_000, Math.max(0, Number.parseInt(String(req.query.offset), 10) || 0));
-    const articles = await readStories(savedStories(), { usernameNormalized }, offset, STORIES_PER_PAGE + 1);
+    // `before` is the saving time a page starts at. Tabs opened before it existed send only an offset.
+    const before = new Date(Number(req.query.before ?? NaN));
+    const since = Number.isNaN(before.getTime()) ? {} : { savedAt: { $lte: before } };
+    const found = await readStories(savedStories(), { usernameNormalized, ...since }, offset, STORIES_PER_PAGE + 1);
+    const articles = found.slice(0, STORIES_PER_PAGE);
+    const hasMore = found.length > STORIES_PER_PAGE;
+    const last = articles[articles.length - 1]?.savedAt;
 
-    return res.json({ articles: articles.slice(0, STORIES_PER_PAGE), hasMore: articles.length > STORIES_PER_PAGE });
+    return res.json({ articles, hasMore, ...(hasMore && last instanceof Date ? { nextBefore: last.getTime() } : {}) });
   } catch (error) {
     if (handleAuthError(error, res)) return;
     console.error('Failed to load saved Daily Bytes articles:', error);

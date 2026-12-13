@@ -39,6 +39,7 @@ export const readStories = async (stories: Stories, match: Filter<DailyBytesSave
   return found.map(({ _id, ...story }) => ({
     ...story,
     id: String(_id),
+    savedAt: story.savedAt as unknown,
     url: wholeAddress(story.url),
     image: wholeAddress(story.image),
   }));
