@@ -4,6 +4,7 @@ import { FiArrowUpRight, FiBookmark, FiTrash2 } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import ArticleImage from '../components/ArticleImage';
 import { getSavedArticles, removeSavedArticleById, SavedArticlePayload } from '../api/savedArticlesAPI';
+import { watchAccount } from '../utils/accountWatch.js';
 import auth from '../utils/auth';
 import { getNewsViewState } from '../utils/newsViewState';
 import './Saved.css';
@@ -36,6 +37,15 @@ export default function Saved() {
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [attempt]);
+
+  // Another tab can sign out or sign in as somebody else: never leave the last reader's stories on screen.
+  useEffect(() => watchAccount(() => auth.getToken(), () => {
+    setArticles([]);
+    setError('');
+    setLoadError('');
+    setLoading(auth.loggedIn());
+    setAttempt((n) => n + 1);
+  }), []);
 
   const viewState = getNewsViewState({ loading, error: loadError, articleCount: articles.length });
 
