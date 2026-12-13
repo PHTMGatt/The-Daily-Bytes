@@ -13,8 +13,7 @@ export interface SavedArticlePayload {
   savedAt?: string;
 }
 
-const request = async (url: string, options: RequestInit = {}) => {
-  const token = auth.getToken();
+const request = async (url: string, options: RequestInit = {}, token = auth.getToken()) => {
   const response = await fetch(url, {
     ...options,
     headers: {
@@ -34,11 +33,14 @@ const request = async (url: string, options: RequestInit = {}) => {
   return data;
 };
 
-export const getSavedArticles = async (): Promise<SavedArticlePayload[]> =>
-  loadSavedPages(async (offset: number) => {
-    const data = await request(`/api/saved?offset=${offset}`);
+export const getSavedArticles = async (): Promise<SavedArticlePayload[]> => {
+  // One account for every page, even if somebody signs in as another reader in a second tab meanwhile.
+  const token = auth.getToken();
+  return loadSavedPages(async (offset: number) => {
+    const data = await request(`/api/saved?offset=${offset}`, {}, token);
     return { articles: Array.isArray(data?.articles) ? data.articles : [], hasMore: data?.hasMore === true };
   });
+};
 
 /** Only the addresses, to mark the stories in the feed that are already saved. */
 export const getSavedUrls = async (): Promise<string[]> => {

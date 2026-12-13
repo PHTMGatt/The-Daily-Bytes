@@ -60,7 +60,7 @@ const isDuplicate = (error: unknown) => (error as { code?: unknown } | null)?.co
 /**
  * Saves a story in one of the reader's numbered places. The database lets a place be taken once, so saves that arrive
  * together can never push the list past the cap, and the last free place always goes to exactly one of them.
- * Stories from before places had numbers each use up one place too.
+ * Stories without a number, saved by a version from before places had them, each use up one of the last places.
  */
 export const saveStory = async (stories: Stories, cap: number, story: DailyBytesSavedArticle) => {
   const { usernameNormalized, url } = story;
@@ -70,12 +70,13 @@ export const saveStory = async (stories: Stories, cap: number, story: DailyBytes
 
     const saved = await stories.find({ usernameNormalized }).limit(cap).project<{ slot?: number }>({ _id: 0, slot: 1 }).toArray();
     const taken = new Set(saved.map(({ slot }) => slot));
-    const numbered = cap - saved.filter(({ slot }) => slot === undefined).length;
-    const free = Array.from({ length: numbered }, (_, slot) => slot).filter((slot) => !taken.has(slot));
-    if (saved.length >= cap || !free.length) return 'full';
+    const unused = Array.from({ length: cap }, (_, slot) => slot).filter((slot) => !taken.has(slot));
+    // Offering only as many as there is room for, lowest first, keeps every save that is racing within the cap.
+    const free = unused.slice(0, cap - saved.length);
+    if (!free.length) return 'full';
 
     try {
-      // Any free place will do. A random one keeps saves that arrive together out of each other's way.
+      // Any of them will do. A random one keeps saves that arrive together out of each other's way.
       await stories.insertOne({ ...story, slot: free[Math.floor(Math.random() * free.length)] });
       return 'saved';
     } catch (error) {

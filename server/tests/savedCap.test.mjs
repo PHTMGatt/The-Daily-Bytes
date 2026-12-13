@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addOldSaves, call, db, owned, startRound } from './support/savedHarness.mjs';
+import { addOldSaves, call, db, oldSave, owned, saves, startRound } from './support/savedHarness.mjs';
 
 const CAP = 500;
 const save = (url, user) => call('POST', '/api/saved', { body: { title: 'Story', url }, user });
@@ -22,6 +22,17 @@ test('ten saves for three free places: exactly three win', async () => {
   assert.equal(answers.filter((answer) => answer.status === 201).length, 3);
   assert.equal(answers.filter((answer) => answer.status === 400).length, 7);
   assert.equal(owned(), CAP);
+});
+
+test('stories saved by the old version after a rollback still count toward the limit', async () => {
+  for (let round = 0; round < 12; round += 1) {
+    startRound();
+    addOldSaves(CAP - 2);
+    saves.add(oldSave(CAP, { slot: CAP - 1 }));
+    const answers = await Promise.all([save('https://example.com/a'), save('https://example.com/b')]);
+    assert.deepEqual(statuses(answers), [201, 400]);
+    assert.equal(owned(), CAP);
+  }
 });
 
 test('a lost connection at any moment never leaves an account over its limit', async () => {

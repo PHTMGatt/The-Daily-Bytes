@@ -36,11 +36,11 @@ export class ProviderCooldown {
 
 /**
  * Whether an upstream error means the provider itself is unhealthy (network failure,
- * timeout, rate limit, 5xx). Other 4xx responses are caused by one request's input
+ * timeout, rate limit, refused key, 5xx). Other 4xx responses are caused by one request's input
  * (e.g. an unsupported search query) and must not pause the feed for everyone.
  */
 export const shouldCooldownOnError = (error: any): boolean => {
   const status = Number(error?.response?.status);
   if (!Number.isFinite(status) || status === 0) return true;
-  return status === 429 || status >= 500;
+  return [401, 403, 429].includes(status) || status >= 500;
 };
