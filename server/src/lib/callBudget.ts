@@ -1,7 +1,7 @@
 /** Reads a call limit from the environment. An explicit 0 means no calls; blank or broken text means the default. */
 export const readCallLimit = (value: string | undefined, fallback: number) => {
   const limit = value?.trim() ? Math.floor(Number(value)) : NaN;
-  return limit >= 0 ? limit : fallback;
+  return Number.isFinite(limit) && limit >= 0 ? limit : fallback;
 };
 
 /**

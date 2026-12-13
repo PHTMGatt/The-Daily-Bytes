@@ -20,3 +20,8 @@ test('a configured limit keeps an explicit 0 and ignores blank or broken values'
   assert.deepEqual(['0', ' 0 ', '25', '10.9'].map((value) => readCallLimit(value, 300)), [0, 0, 25, 10]);
   assert.deepEqual([undefined, '', '  ', 'lots', '-1'].map((value) => readCallLimit(value, 300)), [300, 300, 300, 300, 300]);
 });
+
+test('an overflowing call limit uses the fallback', async () => {
+  const { readCallLimit } = await import('../dist/lib/callBudget.js');
+  assert.equal(readCallLimit('1e309', 300), 300);
+});
