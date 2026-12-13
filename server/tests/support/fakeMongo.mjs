@@ -1,0 +1,174 @@
+import { MongoClient, ObjectId } from 'mongodb';
+
+// A small in-memory stand-in for the few MongoDB features this server uses. It only enforces the
+// unique indexes the server itself creates, and throws on anything it does not know.
+
+const same = (a, b) => (a instanceof ObjectId || b instanceof ObjectId ? String(a) === String(b) : a === b);
+
+const matchesField = (value, rule) => {
+  const isOperator = rule && typeof rule === 'object' && !(rule instanceof ObjectId) && !(rule instanceof Date);
+  if (!isOperator) return same(value, rule);
+  return Object.entries(rule).every(([operator, operand]) => {
+    if (operator === '$exists') return (value !== undefined) === operand;
+    throw new Error(`fake mongo: unknown query operator ${operator}`);
+  });
+};
+
+const matches = (doc, filter = {}) => Object.entries(filter).every(([field, rule]) => matchesField(doc[field], rule));
+
+const typeName = (value) => {
+  if (value === undefined) return 'missing';
+  if (value === null) return 'null';
+  if (Array.isArray(value)) return 'array';
+  return typeof value === 'number' ? 'int' : typeof value;
+};
+
+const evaluate = (expression, doc) => {
+  if (typeof expression === 'string' && expression.startsWith('$')) return doc[expression.slice(1)];
+  if (!expression || typeof expression !== 'object') return expression;
+  const [[operator, operand]] = Object.entries(expression);
+  if (operator === '$type') return typeName(evaluate(operand, doc));
+  if (operator === '$eq') return evaluate(operand[0], doc) === evaluate(operand[1], doc);
+  if (operator === '$cond') return evaluate(operand[0], doc) ? evaluate(operand[1], doc) : evaluate(operand[2], doc);
+  if (operator === '$substrCP') {
+    const [text, start, length] = operand.map((part) => evaluate(part, doc));
+    if (typeof text !== 'string') throw new Error('fake mongo: $substrCP needs text');
+    return Array.from(text).slice(start, start + length).join('');
+  }
+  throw new Error(`fake mongo: unknown expression ${operator}`);
+};
+
+const project = (doc, spec) => {
+  if (!spec) return { ...doc };
+  const rules = Object.entries(spec);
+  if (rules.every(([, rule]) => rule === 0)) {
+    return Object.fromEntries(Object.entries(doc).filter(([field]) => !(field in spec)));
+  }
+  const result = spec._id === 0 ? {} : { _id: doc._id };
+  for (const [field, rule] of rules) {
+    if (rule === 0) continue;
+    const value = rule === 1 ? doc[field] : evaluate(rule, doc);
+    if (value !== undefined) result[field] = value;
+  }
+  return result;
+};
+
+const sortBy = (docs, spec) => {
+  const [[field, direction]] = Object.entries(spec);
+  return [...docs].sort((a, b) => (a[field] - b[field]) * direction);
+};
+
+class FakeCollection {
+  docs = [];
+  indexes = [];
+
+  constructor(db) { this.db = db; }
+
+  async createIndex(key, options = {}) {
+    this.indexes.push({ fields: Object.keys(key), ...options });
+  }
+
+  add(doc) {
+    for (const { fields, unique, partialFilterExpression } of this.indexes) {
+      if (!unique || !matches(doc, partialFilterExpression)) continue;
+      const clash = this.docs.some((other) =>
+        matches(other, partialFilterExpression) && fields.every((field) => same(other[field], doc[field])));
+      if (clash) throw Object.assign(new Error(`E11000 duplicate key on saved_articles ${fields}`), { code: 11000 });
+    }
+    this.docs.push({ _id: new ObjectId(), ...doc });
+  }
+
+  insertOne(doc) { return this.db.run('insertOne', () => { this.add(doc); return { acknowledged: true }; }); }
+
+  updateOne(filter, update, options) {
+    return this.db.run('updateOne', () => {
+      if (Object.keys(update).join() !== '$setOnInsert' || !options?.upsert) throw new Error('fake mongo: unknown update');
+      if (this.docs.some((doc) => matches(doc, filter))) return { upsertedCount: 0 };
+      this.add(update.$setOnInsert);
+      return { upsertedCount: 1 };
+    });
+  }
+
+  deleteOne(filter) {
+    return this.db.run('deleteOne', () => {
+      const index = this.docs.findIndex((doc) => matches(doc, filter));
+      if (index >= 0) this.docs.splice(index, 1);
+      return { deletedCount: index >= 0 ? 1 : 0 };
+    });
+  }
+
+  countDocuments(filter, { limit = Infinity } = {}) {
+    return this.db.run('countDocuments', () => Math.min(limit, this.docs.filter((doc) => matches(doc, filter)).length));
+  }
+
+  findOne(filter, { projection } = {}) {
+    return this.db.run('findOne', () => {
+      const doc = this.docs.find((candidate) => matches(candidate, filter));
+      return doc ? this.db.sent(project(doc, projection)) : null;
+    });
+  }
+
+  find(filter) {
+    const steps = [{ $match: filter }];
+    const cursor = {
+      sort: (spec) => { steps.push({ $sort: spec }); return cursor; },
+      limit: (count) => { steps.push({ $limit: count }); return cursor; },
+      project: (spec) => { steps.push({ $project: spec }); return cursor; },
+      toArray: () => this.db.run('find', () => this.pipeline(steps)),
+    };
+    return cursor;
+  }
+
+  aggregate(steps) { return { toArray: () => this.db.run('aggregate', () => this.pipeline(steps)) }; }
+
+  pipeline(steps) {
+    const docs = steps.reduce((current, step) => {
+      const [[name, value]] = Object.entries(step);
+      if (name === '$match') return current.filter((doc) => matches(doc, value));
+      if (name === '$sort') return sortBy(current, value);
+      if (name === '$skip') return current.slice(value);
+      if (name === '$limit') return current.slice(0, value);
+      if (name === '$project') return current.map((doc) => project(doc, value));
+      throw new Error(`fake mongo: unknown step ${name}`);
+    }, this.docs);
+    return docs.map((doc) => this.db.sent(doc));
+  }
+}
+
+export class FakeDb {
+  collections = new Map();
+  /** Characters sent to the server, to show how much one request loads. */
+  charactersSent = 0;
+  /** Connection loss: from one operation on, each fails before it is applied, or after (the answer is lost). */
+  fault = null;
+
+  collection(name) {
+    if (!this.collections.has(name)) this.collections.set(name, new FakeCollection(this));
+    return this.collections.get(name);
+  }
+
+  sent(doc) {
+    this.charactersSent += JSON.stringify(doc).length;
+    return { ...doc };
+  }
+
+  // Every operation takes a moment each way, so requests sent together really do overlap.
+  async run(_name, operation) {
+    const wait = () => new Promise((resolve) => setTimeout(resolve, 2));
+    const fails = this.fault && this.fault.countdown-- <= 0 ? this.fault.when : null;
+    await wait();
+    if (fails === 'before') throw new Error('fake mongo: connection lost on saved_articles');
+    const result = operation();
+    await wait();
+    if (fails === 'after') throw new Error('fake mongo: connection lost on saved_articles');
+    return result;
+  }
+}
+
+/** Makes the real driver hand out an in-memory database instead of opening a connection. */
+export const installFakeMongo = (onOpen = () => {}) => {
+  const db = new FakeDb();
+  MongoClient.prototype.connect = async function connect() { return this; };
+  MongoClient.prototype.db = function open(name) { onOpen(name); return db; };
+  return db;
+};

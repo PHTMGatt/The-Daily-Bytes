@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { FiArrowUpRight, FiBookmark, FiCheck, FiRefreshCw, FiSearch, FiZap } from 'react-icons/fi';
 import ArticleImage from '../components/ArticleImage';
 import { retrieveNews } from '../api/mainNewsAPI';
-import { getSavedArticles, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
+import { getSavedUrls, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
 import auth from '../utils/auth';
 import { formatPublishedLabel } from '../utils/articleTime';
 import { getArticleSource } from '../utils/articleSource.js';
@@ -240,8 +240,8 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
 
   useEffect(() => {
     if (!auth.loggedIn()) return;
-    getSavedArticles()
-      .then((saved) => setSavedUrls(new Set(saved.map((article) => article.url))))
+    getSavedUrls()
+      .then((saved) => setSavedUrls(new Set(saved)))
       .catch(() => setSavedUrls(new Set()));
   }, []);
 

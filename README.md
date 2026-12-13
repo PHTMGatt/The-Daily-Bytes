@@ -42,7 +42,7 @@ The app runs on Render's free plan, so the first visit after a quiet spell can t
 - **Global search** with focused query routes and synchronized navigation state.
 - **MongoDB authentication** with bcrypt password hashing and 12-hour JWT sessions.
 - **Passwordless portfolio demo access** issued server-side without exposing the demo credential in React.
-- **MongoDB saved articles** with per-user unique URL protection.
+- **MongoDB saved articles** with per-user unique URL protection. Each one takes a numbered place (50 for guests, 500 for accounts), so saves sent together can never pass the limit. The list is sent in pages of 50.
 - **15-minute bounded news cache** to reduce repeat Mediastack requests, with a stale-cache fallback so a provider hiccup does not blank the page.
 - **Free RSS fallback** (IGN, PC Gamer, GameSpot, Eurogamer and others) for gaming and tech queries when Mediastack is rate limited, failing, or empty.
 - **Resilient article images** that fall back to branded card art instead of browser broken-image icons.
@@ -151,9 +151,10 @@ POST /api/auth/login
 POST /api/auth/register
 POST /api/auth/demo
 GET  /api/news/:category?
-GET  /api/saved
+GET  /api/saved?offset=0
+GET  /api/saved/urls
 POST /api/saved
-DELETE /api/saved
+DELETE /api/saved?id= or ?url=
 GET  /api/horoscope
 GET  /api/health
 ```
@@ -165,7 +166,7 @@ News provider credentials stay server-side; the React client never receives the 
 MongoDB uses the `daily-bytes` database with:
 
 - `users` — normalized reader accounts and bcrypt password hashes
-- `saved_articles` — authenticated reading-list items with a unique user + URL index
+- `saved_articles` — authenticated reading-list items with unique user + URL and user + place (`slot`) indexes
 
 The demo account is seeded during server startup and receives the same ordinary reader session shape as normal accounts.
 

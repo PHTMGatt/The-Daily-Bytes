@@ -1,6 +1,8 @@
 import auth from '../utils/auth';
+import { loadSavedPages } from '../utils/savedPages.js';
 
 export interface SavedArticlePayload {
+  id?: string;
   title: string;
   url: string;
   description?: string;
@@ -32,9 +34,16 @@ const request = async (url: string, options: RequestInit = {}) => {
   return data;
 };
 
-export const getSavedArticles = async (): Promise<SavedArticlePayload[]> => {
-  const data = await request('/api/saved');
-  return Array.isArray(data?.articles) ? data.articles : [];
+export const getSavedArticles = async (): Promise<SavedArticlePayload[]> =>
+  loadSavedPages(async (offset: number) => {
+    const data = await request(`/api/saved?offset=${offset}`);
+    return { articles: Array.isArray(data?.articles) ? data.articles : [], hasMore: data?.hasMore === true };
+  });
+
+/** Only the addresses, to mark the stories in the feed that are already saved. */
+export const getSavedUrls = async (): Promise<string[]> => {
+  const data = await request('/api/saved/urls');
+  return Array.isArray(data?.urls) ? data.urls : [];
 };
 
 export const saveArticle = async (article: SavedArticlePayload) => {
@@ -47,4 +56,8 @@ export const saveArticle = async (article: SavedArticlePayload) => {
 
 export const removeSavedArticle = async (url: string) => {
   await request(`/api/saved?url=${encodeURIComponent(url)}`, { method: 'DELETE' });
+};
+
+export const removeSavedArticleById = async (id: string) => {
+  await request(`/api/saved?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
 };

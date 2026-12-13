@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiArrowUpRight, FiBookmark, FiCheck, FiRefreshCw, FiZap } from 'react-icons/fi';
 import { retrieveNews } from '../api/mainNewsAPI';
-import { getSavedArticles, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
+import { getSavedUrls, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
 import auth from '../utils/auth';
 import { buildSavedPayload } from '../utils/savedPayload';
 import ArticleImage from './ArticleImage';
@@ -94,8 +94,8 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
 
   useEffect(() => {
     if (!auth.loggedIn()) return;
-    getSavedArticles()
-      .then((saved) => setSavedUrls(new Set(saved.map((item) => item.url))))
+    getSavedUrls()
+      .then((saved) => setSavedUrls(new Set(saved)))
       .catch(() => setSavedUrls(new Set()));
   }, []);
 
