@@ -16,7 +16,8 @@ const loadComponent = (name, hooks) => {
   });
   const module = { exports: {} };
   const load = (id) => hooks[id] ?? require(id);
-  new Function('require', 'module', 'exports', outputFiles[0].text)(load, module, module.exports);
+  const run = new Function('require', 'module', 'exports', 'localStorage', outputFiles[0].text);
+  run(load, module, module.exports, { getItem: () => null, removeItem() {} });
   return module.exports.default;
 };
 
@@ -33,4 +34,27 @@ test('all five icon-only rail links have names when their text is hidden', () =>
   assert.deepEqual(links.map(({ props }) => [props.to, props['aria-label']]), [
     ['/', 'Home'], ['/dailybyte', 'Gaming'], ['/tech', 'Tech'], ['/saved', 'Saved'], ['/trending', 'Trending'],
   ]);
+});
+
+test('header search stays in Tech and uses Gaming from other pages', () => {
+  const destinations = [];
+  const location = { pathname: '/', search: '?q=GPU+%26+RAM' };
+  const router = {
+    ...require('react-router-dom'),
+    useLocation: () => location,
+    useNavigate: () => (path) => destinations.push(path),
+  };
+  const react = {
+    ...require('react'),
+    useEffect() {},
+    useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}],
+  };
+  const Navbar = loadComponent('Navbar', { react, 'react-router-dom': router });
+  for (const path of ['/tech', '/tech/', '/Tech', '/dailybyte', '/', '/saved']) {
+    location.pathname = path;
+    const form = [...elements(Navbar())].find(({ type }) => type === 'form');
+    form.props.onSubmit({ preventDefault() {} });
+  }
+  assert.deepEqual(destinations, ['/tech', '/tech', '/tech', '/dailybyte', '/dailybyte', '/dailybyte']
+    .map((path) => path + '?q=GPU%20%26%20RAM'));
 });

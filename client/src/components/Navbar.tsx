@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { FiBookmark, FiLogOut, FiMoon, FiSearch, FiSun, FiUser } from 'react-icons/fi';
 import { watchAccount } from '../utils/accountWatch.js';
 import auth from '../utils/auth';
@@ -34,7 +34,8 @@ const Navbar = () => {
     event.preventDefault();
     const query = search.trim();
     if (!query) return;
-    navigate(`/dailybyte?q=${encodeURIComponent(query)}`);
+    const hub = matchPath('/tech', location.pathname) ? '/tech' : '/dailybyte';
+    navigate(`${hub}?q=${encodeURIComponent(query)}`);
   };
 
   return (
