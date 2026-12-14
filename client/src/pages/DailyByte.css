@@ -45,62 +45,6 @@
   line-height: 1.6;
 }
 
-.db-search {
-  height: 54px;
-  margin-top: 22px;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  overflow: hidden;
-  background: #071528;
-  border: 1px solid var(--db-border-strong);
-  border-radius: 10px;
-}
-
-body.light .db-search {
-  background: #fff;
-}
-
-.db-search > svg {
-  margin-left: 17px;
-  color: var(--db-muted);
-  font-size: 1.18rem;
-}
-
-.db-search input {
-  width: 100%;
-  margin: 0;
-  padding: 0 14px;
-  background: transparent;
-  border: 0;
-  outline: 0;
-  color: var(--db-text);
-  font-size: 0.97rem;
-}
-
-.db-search input::placeholder {
-  color: #788ea3;
-}
-
-.db-search button {
-  align-self: stretch;
-  min-width: 114px;
-  border: 0;
-  background: var(--db-accent);
-  color: #fff;
-  font-weight: 850;
-  cursor: pointer;
-}
-
-.db-search button:hover {
-  background: var(--db-accent-hover);
-}
-
-.db-search:focus-within {
-  border-color: var(--db-accent);
-  box-shadow: 0 0 0 3px rgba(255, 23, 60, 0.1);
-}
-
 .db-topic-chips {
   margin-top: 14px;
   display: flex;
@@ -645,20 +589,6 @@ body.light .db-search {
     font-size: 2.1rem;
   }
 
-  .db-search {
-    height: auto;
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .db-search input {
-    height: 50px;
-  }
-
-  .db-search button {
-    grid-column: 1 / -1;
-    min-height: 44px;
-  }
-
   .db-feature {
     min-height: 380px;
   }
@@ -714,8 +644,6 @@ body.light .db-search {
 
 /* ===== Phones: news first, chips in one swipeable row ===== */
 @media (max-width: 760px) {
-  /* The top bar already has a search box; drop the duplicate and the intro line. */
-  .db-header-panel .db-search,
   .db-heading-copy p {
     display: none;
   }

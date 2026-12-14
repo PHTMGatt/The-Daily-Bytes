@@ -1,13 +1,8 @@
 .error-page {
-  min-height: 100vh;
-  margin-top: -88px;
+  min-height: 60vh;
   padding: 32px;
   display: grid;
   place-items: center;
-  background:
-    radial-gradient(circle at 50% 12%, rgba(33, 65, 94, 0.42), transparent 34rem),
-    radial-gradient(circle at 78% 68%, rgba(255, 23, 60, 0.08), transparent 24rem),
-    #020812;
   color: var(--db-text, #f7f9fc);
 }
 
@@ -45,24 +40,13 @@
 }
 
 .error-copy,
-.error-actions,
-.error-signal {
+.error-actions {
   position: relative;
   z-index: 1;
 }
 
 .error-copy {
   max-width: 650px;
-}
-
-.error-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--db-accent, #ff173c);
-  font-size: 0.76rem;
-  font-weight: 900;
-  letter-spacing: 0.14em;
 }
 
 .error-copy h1 {
@@ -88,7 +72,8 @@
   gap: 10px;
 }
 
-.error-actions a {
+.error-actions a,
+.error-actions button {
   min-height: 44px;
   padding: 11px 15px;
   display: inline-flex;
@@ -106,10 +91,11 @@
 }
 
 .error-actions a:hover,
-.error-actions a:focus-visible {
+.error-actions button:hover,
+.error-actions a:focus-visible,
+.error-actions button:focus-visible {
   transform: translateY(-1px);
   border-color: var(--db-accent, #ff173c);
-  outline: none;
 }
 
 .error-actions .error-primary {
@@ -121,34 +107,6 @@
 .error-actions .error-primary:hover,
 .error-actions .error-primary:focus-visible {
   background: var(--db-accent-hover, #ff3657);
-}
-
-.error-signal {
-  width: 150px;
-  height: 30px;
-  margin-top: 38px;
-  display: flex;
-  align-items: flex-end;
-  gap: 5px;
-}
-
-.error-signal span {
-  width: 24px;
-  border-radius: 2px 2px 0 0;
-  background: var(--db-accent, #ff173c);
-  opacity: 0.65;
-}
-
-.error-signal span:nth-child(1) { height: 8px; }
-.error-signal span:nth-child(2) { height: 16px; }
-.error-signal span:nth-child(3) { height: 27px; }
-.error-signal span:nth-child(4) { height: 15px; }
-.error-signal span:nth-child(5) { height: 6px; opacity: 0.25; }
-
-body.light .error-page {
-  background:
-    radial-gradient(circle at 50% 12%, rgba(102, 140, 173, 0.22), transparent 34rem),
-    #edf3f8;
 }
 
 body.light .error-card {
@@ -171,9 +129,7 @@ body.light .error-actions a:not(.error-primary) {
 
 @media (max-width: 760px) {
   .error-page {
-    min-height: 100vh;
-    margin-top: -132px;
-    padding: 18px;
+    padding: 18px 0;
   }
 
   .error-card {
@@ -191,7 +147,8 @@ body.light .error-actions a:not(.error-primary) {
     flex-direction: column;
   }
 
-  .error-actions a {
+  .error-actions a,
+  .error-actions button {
     width: 100%;
   }
 }

@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import './index.css';
 
 import App from './App';
+import KeepSearchRedirect from './components/KeepSearchRedirect';
 import ErrorPage from './pages/ErrorPage';
 import Horoscope from './pages/Horoscope';
 import Login from './pages/Login';
@@ -20,7 +21,8 @@ const router = createBrowserRouter([
       { index: true, element: <DailyByte /> },
       { path: 'login', element: <Login /> },
       { path: 'signup', element: <SignUp /> },
-      { path: 'dailybyte', element: <DailyByte /> },
+      // Games used to live here as well; old links keep their search.
+      { path: 'dailybyte', element: <KeepSearchRedirect to="/" /> },
       { path: 'saved', element: <Saved /> },
       // Old general-news pages from the original class project: Daily Bytes is gaming + tech now.
       { path: 'entertainment', element: <Navigate to="/" replace /> },
@@ -30,6 +32,7 @@ const router = createBrowserRouter([
       { path: 'horoscope', element: <Horoscope /> },
       { path: 'tech', element: <DailyByte key="tech" hub="tech" /> },
       { path: 'technology', element: <Navigate to="/tech" replace /> },
+      { path: '*', element: <ErrorPage /> },
     ],
   },
 ]);

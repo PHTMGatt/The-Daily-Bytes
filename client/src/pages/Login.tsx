@@ -1,12 +1,14 @@
 import { useState, FormEvent, ChangeEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 
 import Auth from '../utils/auth';
+import { returnPath } from '../utils/returnPath.js';
 import { demoLogin, login } from '../api/authAPI';
 import { UserLogin } from '../interfaces/UserLogin';
 import './Auth.css';
 
 const Login = () => {
+  const { state } = useLocation();
   const [loginData, setLoginData] = useState<UserLogin>({
     username: '',
     password: '',
@@ -22,7 +24,7 @@ const Login = () => {
 
   const completeLogin = (token?: string) => {
     if (!token) throw new Error('Unable to create a session.');
-    Auth.login(token);
+    Auth.login(token, returnPath(state));
   };
 
   const authenticate = async (credentials: UserLogin) => {
@@ -53,6 +55,8 @@ const Login = () => {
       setLoading(false);
     }
   };
+
+  if (Auth.loggedIn()) return <Navigate to={returnPath(state)} replace />;
 
   return (
     <section className="auth-shell">
@@ -111,7 +115,7 @@ const Login = () => {
         </form>
 
         <p className="auth-footer">
-          New reader? <Link to="/signup">Create an account</Link>
+          New reader? <Link to="/signup" state={state}>Create an account</Link>
         </p>
       </div>
     </section>

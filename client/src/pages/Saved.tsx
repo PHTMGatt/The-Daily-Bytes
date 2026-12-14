@@ -65,7 +65,7 @@ export default function Saved() {
         <span className="saved-kicker">YOUR READING LIST</span>
         <h1>Save the stories you want to come back to.</h1>
         <p>Sign in (or browse as a guest) and tap Save on any story to keep it here.</p>
-        <Link to="/login">Sign in to save stories</Link>
+        <Link to="/login" state={{ from: '/saved' }}>Sign in to save stories</Link>
       </section>
     );
   }

@@ -1,13 +1,15 @@
 import { useState, FormEvent, ChangeEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 
 import Auth from '../utils/auth';
+import { returnPath } from '../utils/returnPath.js';
 import { signUp } from '../api/authAPI';
 import { isPasswordTooLong } from '../utils/newPassword';
 import { UserLogin } from '../interfaces/UserLogin';
 import './Auth.css';
 
 const SignUp = () => {
+  const { state } = useLocation();
   const [signUpData, setSignUpData] = useState<UserLogin>({
     username: '',
     password: '',
@@ -34,12 +36,14 @@ const SignUp = () => {
     try {
       const data = await signUp(signUpData);
       if (!data?.token) throw new Error('Unable to create a session.');
-      Auth.login(data.token);
+      Auth.login(data.token, returnPath(state));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to create your account.');
       setLoading(false);
     }
   };
+
+  if (Auth.loggedIn()) return <Navigate to={returnPath(state)} replace />;
 
   return (
     <section className="auth-shell">
@@ -48,7 +52,7 @@ const SignUp = () => {
           <span className="auth-eyebrow">READER ACCOUNT</span>
           <h1>Create your account</h1>
           <p>
-            Create one secure Daily Bytes account and keep your saved gaming and hardware stories across browsers.
+            Keep your saved stories on every device.
           </p>
         </div>
 
@@ -105,7 +109,7 @@ const SignUp = () => {
         </form>
 
         <p className="auth-footer">
-          Already registered? <Link to="/login">Sign in</Link>
+          Already registered? <Link to="/login" state={state}>Sign in</Link>
         </p>
       </div>
     </section>

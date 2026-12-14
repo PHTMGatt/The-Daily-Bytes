@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, matchPath, useLocation, useNavigate } from 'react-router-dom';
-import { FiBookmark, FiLogOut, FiMoon, FiSearch, FiSun, FiUser } from 'react-icons/fi';
+import { FiLogOut, FiMoon, FiSearch, FiSun, FiUser } from 'react-icons/fi';
 import { watchAccount } from '../utils/accountWatch.js';
 import auth from '../utils/auth';
 import { getNavigationSearchValue } from '../utils/navigationSearch';
@@ -34,7 +34,7 @@ const Navbar = () => {
     event.preventDefault();
     const query = search.trim();
     if (!query) return;
-    const hub = matchPath('/tech', location.pathname) ? '/tech' : '/dailybyte';
+    const hub = matchPath('/tech', location.pathname) ? '/tech' : '/';
     navigate(`${hub}?q=${encodeURIComponent(query)}`);
   };
 
@@ -58,12 +58,6 @@ const Navbar = () => {
         </form>
 
         <div className="nav-actions">
-          {loginCheck && (
-            <Link className="nav-text-link" to="/saved">
-              <FiBookmark /> Saved
-            </Link>
-          )}
-          <Link className="nav-text-link" to="/trending">Trending</Link>
           <button
             className="theme-icon-button"
             type="button"
@@ -84,10 +78,10 @@ const Navbar = () => {
               }}
             >
               <FiLogOut />
-              <span>Logout</span>
+              <span>Log out</span>
             </button>
           ) : (
-            <Link className="account-button" to="/login" aria-label="Sign in">
+            <Link className="account-button" to="/login" state={{ from: location.pathname + location.search }} aria-label="Sign in">
               <FiUser />
               <span>Sign in</span>
             </Link>

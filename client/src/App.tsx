@@ -1,9 +1,17 @@
+import { useEffect } from 'react';
 import './App.css';
 import Navbar from './components/Navbar';
 import SideNav from './components/SideNav';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
+import { pageTitle } from './utils/pageTitle.js';
 
 function App() {
+  const { pathname, search } = useLocation();
+
+  useEffect(() => {
+    document.title = pageTitle(pathname, search);
+  }, [pathname, search]);
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">Skip to main content</a>

@@ -5,16 +5,16 @@ import { elements, loadComponent } from './component.mjs';
 
 const require = createRequire(import.meta.url);
 
-test('all five icon-only rail links have names when their text is hidden', () => {
+test('each place has one tab, with a name when its text is hidden', () => {
   const router = { ...require('react-router-dom'), useLocation: () => ({ pathname: '/' }) };
   const SideNav = loadComponent('components/SideNav', { 'react-router-dom': router });
   const links = [...elements(SideNav())].filter(({ type }) => type === router.Link);
   assert.deepEqual(links.map(({ props }) => [props.to, props['aria-label']]), [
-    ['/', 'Home'], ['/dailybyte', 'Gaming'], ['/tech', 'Tech'], ['/saved', 'Saved'], ['/trending', 'Trending'],
+    ['/', 'Games'], ['/tech', 'Tech'], ['/trending', 'Latest'], ['/saved', 'Saved'],
   ]);
 });
 
-test('header search stays in Tech and uses Gaming from other pages', () => {
+test('header search stays in Tech and uses Games from other pages', () => {
   const destinations = [];
   const location = { pathname: '/', search: '?q=GPU+%26+RAM' };
   const router = {
@@ -28,12 +28,12 @@ test('header search stays in Tech and uses Gaming from other pages', () => {
     useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}],
   };
   const Navbar = loadComponent('components/Navbar', { react, 'react-router-dom': router });
-  for (const path of ['/tech', '/tech/', '/Tech', '/dailybyte', '/', '/saved']) {
+  for (const path of ['/tech', '/tech/', '/Tech', '/', '/saved']) {
     location.pathname = path;
     const form = [...elements(Navbar())].find(({ type }) => type === 'form');
     form.props.onSubmit({ preventDefault() {} });
   }
-  assert.deepEqual(destinations, ['/tech', '/tech', '/tech', '/dailybyte', '/dailybyte', '/dailybyte']
+  assert.deepEqual(destinations, ['/tech', '/tech', '/tech', '/', '/']
     .map((path) => path + '?q=GPU%20%26%20RAM'));
 });
 
@@ -49,4 +49,19 @@ test('the account button has a name on phones, where only its icon shows', () =>
     const account = [...elements(Navbar())].find(({ props }) => props.className === 'account-button');
     assert.equal(account.props['aria-label'], name);
   }
+});
+
+test('an old /dailybyte link opens Games with its search', () => {
+  const router = { ...require('react-router-dom'), useLocation: () => ({ search: '?q=GTA%206' }) };
+  const KeepSearchRedirect = loadComponent('components/KeepSearchRedirect', { 'react-router-dom': router });
+  assert.equal(KeepSearchRedirect({ to: '/' }).props.to, '/?q=GTA%206');
+});
+
+test('signing in from the header comes back to the page you were on', () => {
+  const location = { pathname: '/tech', search: '?q=NVIDIA%20GPU' };
+  const router = { ...require('react-router-dom'), useLocation: () => location, useNavigate: () => () => {} };
+  const react = { ...require('react'), useEffect() {}, useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}] };
+  const Navbar = loadComponent('components/Navbar', { react, 'react-router-dom': router });
+  const account = [...elements(Navbar())].find(({ props }) => props.className === 'account-button');
+  assert.deepEqual(account.props.state, { from: '/tech?q=NVIDIA%20GPU' });
 });

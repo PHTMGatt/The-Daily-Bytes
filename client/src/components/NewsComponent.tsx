@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { FiArrowUpRight, FiBookmark, FiCheck, FiRefreshCw, FiZap } from 'react-icons/fi';
 import { retrieveNews } from '../api/mainNewsAPI';
 import { getSavedUrls, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
 import auth from '../utils/auth';
 import { followSavedMarks, savedUrlKey } from '../utils/savedMarks.js';
 import { buildSavedPayload } from '../utils/savedPayload';
+import SaveToast from './SaveToast';
 import ArticleImage from './ArticleImage';
 import { formatPublishedLabel } from '../utils/articleTime';
 import { getArticleSource } from '../utils/articleSource.js';
@@ -59,6 +60,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
   const [savingUrl, setSavingUrl] = useState('');
   const [saveNotice, setSaveNotice] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
   const articlesPerPage = 12;
 
   useEffect(() => {
@@ -104,7 +106,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
 
   const toggleSaved = async (article: Article) => {
     if (!auth.loggedIn()) {
-      navigate('/login');
+      navigate('/login', { state: { from: location.pathname + location.search } });
       return;
     }
 
@@ -159,6 +161,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
         <h1 className="news-heading">{resolvedHeading}</h1>
         <p>{resolvedSubtitle}</p>
       </header>
+      <SaveToast message={saveNotice} onDone={() => setSaveNotice('')} />
 
       {viewState === 'loading' && (
         <div className="news-state-card" role="status">
@@ -202,7 +205,6 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
               The news provider is unreachable, so these are recently saved stories. Try again shortly for the latest.
             </p>
           )}
-          {saveNotice && <p className="news-save-notice" role="status">{saveNotice}</p>}
           <div className="news-grid">
             {articles.map((article) => (
               <article key={article.url} className="news-card">

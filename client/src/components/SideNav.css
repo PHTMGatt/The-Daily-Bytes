@@ -132,7 +132,9 @@ body.light .sidenav-icon {
   .sidenav-links {
     height: 100%;
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    /* One equal column per tab, however many tabs there are. */
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     gap: 4px;
   }
 
@@ -150,13 +152,6 @@ body.light .sidenav-icon {
   .sidenav-icon {
     width: 19px;
     height: 19px;
-  }
-}
-
-@media (max-width: 500px) {
-  /* Five items (Home, Gaming, Tech, Saved, Trending) all fit, so none are hidden on phones. */
-  .sidenav-links {
-    grid-template-columns: repeat(5, 1fr);
   }
 }
 

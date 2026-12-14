@@ -42,14 +42,14 @@ The app runs on Render's free plan, so the first visit after a quiet spell can t
 - **Sessions:** signed JWTs with an expiry (12 hours for readers) sent as a bearer token. There are no cookies, so no CSRF surface.
 - **Secrets:** every provider key and the JWT secret are server-side environment variables. `.env` is gitignored and CI fails if a secret file is tracked.
 - **Abuse limits:** rate limiting on login, register, demo and news routes. Request bodies are capped at 100 KB.
-- **News allowance:** at most 300 Mediastack calls a day (`NEWS_DAILY_CALLS`). Half is kept for the three feeds the site opens with (gaming, tech, trending), so one visitor's searches cannot use it all. When a share runs out, stories come from saved results and the free RSS feeds. The count lives in the server's memory, so every restart, deploy or Render wake-up starts it again, and a second server instance would count separately. It limits the damage; it is not an exact daily cap.
+- **News allowance:** at most 300 Mediastack calls a day (`NEWS_DAILY_CALLS`). Half is kept for the three feeds the site opens with (games, tech, latest), so one visitor's searches cannot use it all. When a share runs out, stories come from saved results and the free RSS feeds. The count lives in the server's memory, so every restart, deploy or Render wake-up starts it again, and a second server instance would count separately. It limits the damage; it is not an exact daily cap.
 - **Headers:** a restrictive set (frame-ancestors none, nosniff, referrer and permissions policies, HSTS on secure requests). There is no CORS middleware, so the API is same-origin only.
 - **Data access:** saved articles are keyed by the username from the verified token. Queries use fixed fields with normalized input.
 - **Automated checks:** gitleaks secret scan, `npm audit` on production dependencies, and a config check on every pull request. The full checklist, including what was not verified, is in [SECURITY_REPORT.md](SECURITY_REPORT.md).
 
 ## Highlights
 
-- **Gaming and Tech hubs** with quick-jump shortcuts for the games and hardware topics I follow (Witcher 3, NVIDIA/RTX, AMD/Radeon, GPU prices, RAM/SSD, PC hardware).
+- **Games and Tech hubs** with quick-jump shortcuts for the games and hardware topics I follow (Witcher 3, NVIDIA/RTX, AMD/Radeon, GPU prices, RAM/SSD, PC hardware).
 - **One-request default feed expansion** so the homepage can surface gaming and priority PC-hardware stories without multiplying provider calls.
 - **Server-side relevance ranking and deduplication** for stronger keyword matches, duplicate headlines, URL duplicates, and freshness tie-breaking.
 - **Global search** with focused query routes and synchronized navigation state.
@@ -59,7 +59,7 @@ The app runs on Render's free plan, so the first visit after a quiet spell can t
 - **15-minute bounded news cache** to reduce repeat Mediastack requests, with a stale-cache fallback so a provider hiccup does not blank the page.
 - **Free RSS fallback** (IGN, PC Gamer, GameSpot, Eurogamer and others) for gaming and tech queries when Mediastack is rate limited, failing, or empty.
 - **Resilient article images** that fall back to branded card art instead of browser broken-image icons.
-- **Trending Watch and category feeds** with real loading, error, empty, retry, and pagination states.
+- **The Latest feed** with real loading, error, empty, retry, and pagination states.
 - **Daily Horoscope extra** using a server-side API proxy with validated zodiac input and honest provider-backed fields.
 - **Responsive dark/light presentation** with a compact mobile navigation layout.
 
