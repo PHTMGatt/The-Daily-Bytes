@@ -54,10 +54,6 @@ router.use(
 );
 
 router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
-  if (!MEDIASTACK_API_KEY) {
-    return res.status(503).json({ message: 'News service is not configured.' });
-  }
-
   let cacheKey = '';
   let newsCache = searchCache;
   let respond: ((block: NewsBlock, extra: Record<string, boolean>) => Response) | undefined;
@@ -68,9 +64,13 @@ router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
       return res.status(400).json({ message: 'Unknown news category.' });
     }
     const { category } = parsedCategory;
-    const keywords = typeof req.query.keywords === 'string'
-      ? req.query.keywords.trim().slice(0, 120)
-      : '';
+    // Gaming and tech have free RSS feeds behind them; the general categories only have Mediastack.
+    if (!MEDIASTACK_API_KEY && category) {
+      return res.status(503).json({ message: 'News service is not configured.' });
+    }
+    const asked = typeof req.query.keywords === 'string' ? req.query.keywords.trim().slice(0, 120) : '';
+    // This is a gaming and tech site, so no topic at all means gaming, not general news.
+    const keywords = asked || (category ? '' : 'gaming');
     const providerKeywords = buildProviderKeywords(keywords);
     const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
     const pageSize = Math.min(24, Math.max(1, parseInt(req.query.pageSize as string, 10) || 12));
@@ -78,7 +78,7 @@ router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
     cacheKey = `${category}|${keywords.toLowerCase()}|${offset}|${fetchLimit}`;
     const defaultFeed =
       !category &&
-      DEFAULT_FEEDS.has(keywords.toLowerCase()) &&
+      DEFAULT_FEEDS.has(asked.toLowerCase()) &&
       offset === DEFAULT_FEED_WINDOW.offset &&
       fetchLimit === DEFAULT_FEED_WINDOW.fetchLimit;
     if (defaultFeed) newsCache = defaultFeedCache;
@@ -95,7 +95,7 @@ router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
     if (cached) return respond(cached, { cached: true });
 
     const params: Record<string, string | number> = {
-      access_key: MEDIASTACK_API_KEY,
+      access_key: MEDIASTACK_API_KEY ?? '',
       countries: 'us',
       languages: 'en',
       sort: 'published_desc',
@@ -111,7 +111,7 @@ router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
       let reportedTotal = 0;
       let providerError: unknown;
 
-      if (providerCooldown.isOpen() || !providerBudget.spend(Date.now(), defaultFeed)) {
+      if (!MEDIASTACK_API_KEY || providerCooldown.isOpen() || !providerBudget.spend(Date.now(), defaultFeed)) {
         providerError = new ProviderCooldownError(PROVIDER_COOLDOWN_MESSAGE);
       } else {
         try {
@@ -134,7 +134,7 @@ router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
       // failing, or simply has nothing for the query.
       if (!raw.length && !category) {
         try {
-          const rss = await getRssArticles(keywords || 'gaming');
+          const rss = await getRssArticles(keywords);
           raw = rss.slice(offset, offset + fetchLimit);
           reportedTotal = rss.length;
           // RSS answered: even zero matches is a real (empty) result, not a provider failure.
