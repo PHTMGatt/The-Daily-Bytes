@@ -127,7 +127,7 @@ body.light .error-actions a:not(.error-primary) {
   background: #f8fbfd;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 480px) {
   .error-page {
     padding: 18px 0;
   }

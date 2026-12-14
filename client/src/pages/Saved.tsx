@@ -94,15 +94,15 @@ export default function Saved() {
         <div className="saved-empty-state inline">
           <FiBookmark />
           <h2>Nothing saved yet.</h2>
-          <p>Bookmark a story from the main feed and it will show up here.</p>
-          <Link to="/">Browse gaming news</Link>
+          <p>Tap Save on any story and it will show up here.</p>
+          <Link to="/trending" className="saved-secondary">See the latest stories</Link>
         </div>
       ) : (
         <div className="saved-grid">
           {articles.map((article) => (
             <article className="saved-card" key={savedStoryKey(article)}>
               <div className="saved-card-media">
-                <ArticleImage src={article.image} fallbackClassName="saved-image-fallback" />
+                <ArticleImage src={article.image} fallbackLabel={formatSourceName(article.source)} fallbackClassName="saved-image-fallback" />
                 <span>{article.topic || 'Saved'}</span>
               </div>
               <div className="saved-card-body">

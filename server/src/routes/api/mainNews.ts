@@ -4,7 +4,7 @@ import { asyncRoute } from '../../lib/asyncRoute.js';
 import { CallBudget, readCallLimit } from '../../lib/callBudget.js';
 import { getNewsWindow } from '../../lib/newsPagination.js';
 import { getRankingQuery, rankAndDedupeArticles } from '../../lib/newsQuality.js';
-import { parseNewsCategory } from '../../lib/newsCategory.js';
+import { parseNewsCategory, resolveFeedKeywords } from '../../lib/newsCategory.js';
 import { buildProviderKeywords, DEFAULT_FEEDS } from '../../lib/providerKeywords.js';
 import { InflightRequests } from '../../lib/inflightRequests.js';
 import { TimedCache } from '../../lib/timedCache.js';
@@ -12,6 +12,7 @@ import { resolveFetchedBlock } from '../../lib/feedBlock.js';
 import { ProviderCooldown, shouldCooldownOnError } from '../../lib/providerCooldown.js';
 import { createRateLimitMiddleware } from '../../lib/rateLimit.js';
 import { getRssArticles } from '../../lib/rssFeeds.js';
+import { planNewsSource } from '../../lib/newsSource.js';
 
 const router = express.Router();
 
@@ -64,13 +65,12 @@ router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
       return res.status(400).json({ message: 'Unknown news category.' });
     }
     const { category } = parsedCategory;
-    // Gaming and tech have free RSS feeds behind them; the general categories only have Mediastack.
-    if (!MEDIASTACK_API_KEY && category) {
+    const source = planNewsSource({ hasKey: Boolean(MEDIASTACK_API_KEY), category });
+    if (source === 'unconfigured') {
       return res.status(503).json({ message: 'News service is not configured.' });
     }
     const asked = typeof req.query.keywords === 'string' ? req.query.keywords.trim().slice(0, 120) : '';
-    // This is a gaming and tech site, so no topic at all means gaming, not general news.
-    const keywords = asked || (category ? '' : 'gaming');
+    const keywords = resolveFeedKeywords(category, asked);
     const providerKeywords = buildProviderKeywords(keywords);
     const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
     const pageSize = Math.min(24, Math.max(1, parseInt(req.query.pageSize as string, 10) || 12));
@@ -111,7 +111,8 @@ router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
       let reportedTotal = 0;
       let providerError: unknown;
 
-      if (!MEDIASTACK_API_KEY || providerCooldown.isOpen() || !providerBudget.spend(Date.now(), defaultFeed)) {
+      // Without a key, go straight to the RSS feeds below, and spend nothing from the daily allowance.
+      if (source === 'rss-only' || providerCooldown.isOpen() || !providerBudget.spend(Date.now(), defaultFeed)) {
         providerError = new ProviderCooldownError(PROVIDER_COOLDOWN_MESSAGE);
       } else {
         try {

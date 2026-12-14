@@ -3,10 +3,11 @@ import { FaGamepad } from 'react-icons/fa';
 import { FiBookmark, FiClock, FiCpu } from 'react-icons/fi';
 import './SideNav.css';
 
+// Games is the home page. Each hub opens on its combined "mine" feed; single games / parts are
+// chips inside the hub, so the hub's tab stays lit for every chip.
 const navItems = [
-  // The two hubs open on their combined feed; single games and parts are chips inside them.
-  { label: 'Games', to: '/', icon: FaGamepad },
-  { label: 'Tech', to: '/tech', icon: FiCpu },
+  { label: 'Games', to: '/', hub: '/', icon: FaGamepad },
+  { label: 'Tech', to: '/tech', hub: '/tech', icon: FiCpu },
   { label: 'Latest', to: '/trending', icon: FiClock },
   { label: 'Saved', to: '/saved', icon: FiBookmark },
 ];
