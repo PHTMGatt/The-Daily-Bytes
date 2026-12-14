@@ -29,3 +29,23 @@ test('an address that only turns into another site once it is tidied up is refus
     assert.equal(returnPath({ from }), '/', JSON.stringify(from));
   }
 });
+
+test('tabs, line breaks and encoded slashes do not open a way out, whatever the result', () => {
+  const site = 'https://daily-bytes.example';
+  for (const from of [
+    '//daily.bytes/\t/evil.example/x', '//daily.bytes/\n/evil.example/x', '//daily.bytes/\r\n/evil.example/x', '/\t/daily.bytes//evil.example/x',
+    '/.\t//evil.example/x', '/a/.\n.//evil.example/x', '/\t.//evil.example/x',
+    '/%2fevil.example', '/%2F%2Fevil.example', '/%5cevil.example', '/%5C%5Cevil.example', '/.%2f/evil.example', '//daily.bytes/%2fevil.example', '//daily.bytes/%5cevil.example',
+  ]) {
+    const result = returnPath({ from });
+    assert.match(result, /^\/(?!\/)/, JSON.stringify(from));
+    // The browser opens the result from a page of this site.
+    assert.equal(new URL(result, `${site}/login`).origin, site, JSON.stringify(from));
+  }
+});
+
+test('an address that cannot be read opens Games', () => {
+  for (const from of ['//[', '//[::1', '//%', '//a b/', '//daily.bytes:99999/x', '//daily.bytes:x/', '//\\']) {
+    assert.equal(returnPath({ from }), '/', JSON.stringify(from));
+  }
+});

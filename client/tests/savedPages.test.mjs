@@ -55,3 +55,11 @@ test('a story with an id is named by it, even when its address is too long to se
   assert.equal(savedStoryKey({ id: 'abc', url: '' }), 'abc');
   assert.equal(savedStoryQuery({ id: 'abc', url: 'https://example.com/1' }), 'id=abc');
 });
+
+test('stories without ids are merged by address across pages, and removing one leaves the others', async () => {
+  const stories = Array.from({ length: 5 }, (_, n) => ({ url: `https://example.com/${n}` }));
+  const pages = [stories.slice(0, 3), stories.slice(2)];
+  const loaded = await loadSavedPages(async () => ({ articles: pages.shift(), hasMore: pages.length > 0 }));
+  assert.deepEqual(loaded, stories);
+  assert.deepEqual(loaded.filter((story) => savedStoryKey(story) !== savedStoryKey(stories[1])), [stories[0], ...stories.slice(2)]);
+});
