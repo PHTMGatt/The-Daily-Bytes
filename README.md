@@ -4,9 +4,9 @@ Games. Hardware. Tech. A gaming and tech news dashboard.
 
 [![Live demo](https://img.shields.io/badge/live%20demo-online-2ea44f)](https://the-daily-bytes-o4jo.onrender.com)
 
-![Daily Bytes gaming hub on desktop](docs/screenshot.png)
+![Daily Bytes Games page on desktop](docs/screenshot.png)
 
-<img src="docs/screenshot-phone.png" alt="Daily Bytes gaming hub on a phone" width="300">
+<img src="docs/screenshot-phone.png" alt="Daily Bytes Games page on a phone" width="300">
 
 Screenshots use sample headlines and the app's own fallback art, not live news.
 
@@ -53,7 +53,7 @@ The app runs on Render's free plan, so the first visit after a quiet spell can t
 
 ## Highlights
 
-- **Gaming and Tech hubs** with one chip strip for the games and gear I follow (Witcher 3, RTX, Ryzen, RAM prices) and a Topics button for the broader ones.
+- **Games and Tech pages** with one chip strip for the games and gear I follow (Witcher 3, RTX, Ryzen, RAM prices) and a Topics button for the broader ones.
 - **Front page built to scan:** a lead story, a ranked Top stories rail (wider screens), a topic cluster and a Latest list. "Load more" never reshuffles what is already on screen.
 - **Story cards that explain themselves:** the whole card is one link, and its tag names the game or part the story is about.
 - **Latest page** as one numbered list, two columns on wide screens.
@@ -101,7 +101,7 @@ The-Daily-Bytes/
 ├── client/                 React/Vite application
 │   ├── src/api/            Browser API clients
 │   ├── src/components/     Shared navigation/news UI
-│   ├── src/config/         Hub chips and copy (gaming, tech)
+│   ├── src/config/         Chips and copy for the Games and Tech pages
 │   ├── src/pages/          Hubs, latest, saved, auth
 │   ├── src/utils/          Small testable client utilities
 │   └── tests/              Native Node regression tests
