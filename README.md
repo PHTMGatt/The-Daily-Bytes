@@ -57,7 +57,7 @@ The app runs on Render's free plan, so the first visit after a quiet spell can t
 - **Passwordless portfolio demo access** issued server-side without exposing the demo credential in React.
 - **MongoDB saved articles** with per-user unique URL protection. Each one takes a numbered place (50 for guests, 500 for accounts), so saves sent together can never pass the limit. The list is sent in pages of 50.
 - **15-minute bounded news cache** to reduce repeat Mediastack requests, with a stale-cache fallback so a provider hiccup does not blank the page.
-- **Free RSS fallback** (IGN, PC Gamer, GameSpot, Eurogamer and others) for gaming and tech queries when Mediastack is rate limited, failing, or empty.
+- **Free RSS fallback** (IGN, PC Gamer, GameSpot, Eurogamer and others) for gaming and tech queries when Mediastack has no key, is rate limited, failing, or empty.
 - **Resilient article images** that fall back to branded card art instead of browser broken-image icons.
 - **The Latest feed** with real loading, error, empty, retry, and pagination states.
 - **Daily Horoscope extra** using a server-side API proxy with validated zodiac input and honest provider-backed fields.
@@ -93,7 +93,7 @@ The-Daily-Bytes/
 ├── client/                 React/Vite application
 │   ├── src/api/            Browser API clients
 │   ├── src/components/     Shared navigation/news UI
-│   ├── src/pages/          Feed, auth, saved, horoscope, category pages
+│   ├── src/pages/          Feeds, sign-in, saved stories, horoscope
 │   ├── src/utils/          Small testable client utilities
 │   └── tests/              Native Node regression tests
 ├── server/                 Express API and production server
@@ -130,13 +130,13 @@ Requires **Node.js 20+** and a MongoDB database (Atlas or local).
 | `MONGODB_URI` | yes | Server exits with `MONGODB_URI is required` without it |
 | `MONGODB_DB` | no | Defaults to `daily-bytes` |
 | `JWT_SECRET_KEY` | yes | Signs reader sessions |
-| `MEDIASTACK_API_KEY` | yes, for news | Without it `/api/news` answers `503 News service is not configured` (RSS is only a fallback when Mediastack fails) |
+| `MEDIASTACK_API_KEY` | no | Without it gaming and tech stories come from the free RSS feeds |
 | `NEWS_DAILY_CALLS` | no | Most Mediastack calls per day. Defaults to `300`; `0` turns Mediastack off and leaves the RSS feeds |
 | `API_NINJAS_KEY` | no | Without it `/api/horoscope` answers `503` |
 | `DEMO_PASSWORD` | no | Production generates a random one when unset; local dev uses a built-in default |
 | `PORT` | no | Defaults to `3001` |
 
-Set `MONGODB_URI`, `MONGODB_DB` and `MEDIASTACK_API_KEY` as real environment variables (in your shell, or in the Render dashboard). The server reads those three while its modules load, before `dotenv` loads `server/.env`, so values for them in that file are ignored. `JWT_SECRET_KEY`, `API_NINJAS_KEY`, `DEMO_PASSWORD` and `PORT` can live in `server/.env`.
+Put them in `server/.env`, or set them as real environment variables (in your shell, or in the Render dashboard). A real environment variable wins over the file.
 
 Do not commit real credentials.
 
