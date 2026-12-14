@@ -1,6 +1,8 @@
 import axios from 'axios';
+import { InflightRequests } from './inflightRequests.js';
 import { normalizeHeadline, getQueryTerms } from './newsQuality.js';
 import { cleanProviderText } from './textCleanup.js';
+import { ProviderCooldown } from './providerCooldown.js';
 import { TimedCache } from './timedCache.js';
 
 // Free gaming + tech RSS feeds: no API key and no request quota. Used when Mediastack is
@@ -32,6 +34,18 @@ export interface RssArticle {
 
 const POOL_TTL_MS = 15 * 60 * 1000;
 const pool = new TimedCache<RssArticle[]>(POOL_TTL_MS, 2);
+const refresh = new InflightRequests<RssArticle[]>();
+// When every feed fails, wait before loading them all again.
+const outage = new ProviderCooldown(30 * 1000, 5 * 60 * 1000);
+// True when the last load reached no feed at all, as opposed to feeds that answered with no stories.
+let unreachable = false;
+
+/** No feed could be reached, so "no stories" would not be true. */
+export class RssOutageError extends Error {
+  constructor() {
+    super('Every news feed is unreachable.');
+  }
+}
 
 const tag = (block: string, name: string) => {
   const match = block.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, 'i'));
@@ -82,6 +96,15 @@ export const parseFeed = (xml: string, source: string): RssArticle[] => {
 const fetchPool = async (): Promise<RssArticle[]> => {
   const cached = pool.get('all');
   if (cached) return cached;
+  if (outage.isOpen()) {
+    if (unreachable) throw new RssOutageError();
+    return [];
+  }
+  // Visitors who arrive while the feeds are loading share that one load.
+  return refresh.run('all', loadFeeds);
+};
+
+const loadFeeds = async (): Promise<RssArticle[]> => {
   const results = await Promise.allSettled(
     RSS_FEEDS.map(async (feed) => {
       const response = await axios.get<string>(feed.url, {
@@ -89,11 +112,21 @@ const fetchPool = async (): Promise<RssArticle[]> => {
         responseType: 'text',
         headers: { 'User-Agent': 'TheDailyBytes/1.0 (+https://the-daily-bytes-o4jo.onrender.com)', Accept: 'application/rss+xml, application/xml, text/xml' },
       });
-      return parseFeed(String(response.data), feed.name);
+      const reply = String(response.data);
+      // A maintenance or block page answers 200 too. Only a real feed counts as the feed working.
+      if (!/<(rss|feed|rdf:RDF)\b/i.test(reply)) throw new Error(`${feed.name} did not answer with a feed`);
+      return parseFeed(reply, feed.name);
     }),
   );
   const articles = results.flatMap((result) => (result.status === 'fulfilled' ? result.value : []));
-  if (articles.length) pool.set('all', articles);
+  if (articles.length) {
+    pool.set('all', articles);
+    outage.recordSuccess();
+  } else {
+    outage.recordFailure();
+    unreachable = results.every((result) => result.status === 'rejected');
+    if (unreachable) throw new RssOutageError();
+  }
   return articles;
 };
 

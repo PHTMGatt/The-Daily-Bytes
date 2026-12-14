@@ -1,25 +1,18 @@
 import { Link, useLocation } from 'react-router-dom';
 import { FaGamepad } from 'react-icons/fa';
-import { FiBookmark, FiCpu, FiHome, FiTrendingUp } from 'react-icons/fi';
+import { FiBookmark, FiClock, FiCpu } from 'react-icons/fi';
 import './SideNav.css';
 
 const navItems = [
-  { label: 'Home', to: '/', icon: FiHome },
-  // Each hub opens on its combined "mine" feed; single games / parts are chips inside the hub.
-  { label: 'Gaming', to: '/dailybyte', hub: '/dailybyte', icon: FaGamepad },
-  { label: 'Tech', to: '/tech', hub: '/tech', icon: FiCpu },
+  // The two hubs open on their combined feed; single games and parts are chips inside them.
+  { label: 'Games', to: '/', icon: FaGamepad },
+  { label: 'Tech', to: '/tech', icon: FiCpu },
+  { label: 'Latest', to: '/trending', icon: FiClock },
   { label: 'Saved', to: '/saved', icon: FiBookmark },
-  { label: 'Trending', to: '/trending', icon: FiTrendingUp },
 ];
 
 const SideNav = () => {
-  const location = useLocation();
-
-  // A hub stays highlighted for its combined feed and for every chip opened inside it.
-  const isActive = (to: string, hub?: string) => {
-    if (hub) return location.pathname === hub;
-    return location.pathname === to;
-  };
+  const { pathname } = useLocation();
 
   return (
     <aside className="sidenav" aria-label="Primary navigation">
@@ -29,9 +22,10 @@ const SideNav = () => {
           return (
             <Link
               to={item.to}
-              aria-current={isActive(item.to, item.hub) ? 'page' : undefined}
+              aria-label={item.label}
+              aria-current={pathname === item.to ? 'page' : undefined}
               key={item.label}
-              className={`sidenav-link ${isActive(item.to, item.hub) ? 'active' : ''}`}
+              className={`sidenav-link ${pathname === item.to ? 'active' : ''}`}
             >
               <Icon className="sidenav-icon" aria-hidden="true" />
               <span>{item.label}</span>

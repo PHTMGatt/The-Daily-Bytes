@@ -1,9 +1,11 @@
 import express, { Request, Response } from 'express';
 import axios from 'axios';
+import { asyncRoute } from '../../lib/asyncRoute.js';
+import { CallBudget, readCallLimit } from '../../lib/callBudget.js';
 import { getNewsWindow } from '../../lib/newsPagination.js';
 import { getRankingQuery, rankAndDedupeArticles } from '../../lib/newsQuality.js';
 import { parseNewsCategory } from '../../lib/newsCategory.js';
-import { buildProviderKeywords } from '../../lib/providerKeywords.js';
+import { buildProviderKeywords, DEFAULT_FEEDS } from '../../lib/providerKeywords.js';
 import { InflightRequests } from '../../lib/inflightRequests.js';
 import { TimedCache } from '../../lib/timedCache.js';
 import { resolveFetchedBlock } from '../../lib/feedBlock.js';
@@ -23,12 +25,22 @@ interface NewsBlock {
   totalResults: number;
 }
 
-const newsCache = new TimedCache<NewsBlock>(NEWS_CACHE_TTL_MS, 100);
+const searchCache = new TimedCache<NewsBlock>(NEWS_CACHE_TTL_MS, 100);
+// Kept apart so a flood of searches cannot push the opening feeds out and make them cost a call again.
+const defaultFeedCache = new TimedCache<NewsBlock>(NEWS_CACHE_TTL_MS, DEFAULT_FEEDS.size);
 const inflightFetches = new InflightRequests<{ block: NewsBlock; stale: boolean }>();
 // After a provider failure (e.g. Mediastack rate limiting) stop calling it for a while
 // and serve stale cache instead of retrying on every request.
 const providerCooldown = new ProviderCooldown(30 * 1000, 10 * 60 * 1000);
 const PROVIDER_COOLDOWN_MESSAGE = 'News provider is temporarily unavailable.';
+
+// Different searches each cost a call. Past this the site uses saved results and RSS until tomorrow.
+// Half is kept for the opening feeds, so nobody's searches can use it all.
+const DAILY_CALLS = readCallLimit(process.env.NEWS_DAILY_CALLS, 300);
+const providerBudget = new CallBudget(DAILY_CALLS, 24 * 60 * 60 * 1000, Math.ceil(DAILY_CALLS / 2));
+
+// Exactly the block the site loads first. Other page sizes and pages count as searches.
+const DEFAULT_FEED_WINDOW = getNewsWindow(1, 12);
 
 class ProviderCooldownError extends Error {}
 
@@ -41,12 +53,9 @@ router.use(
   })
 );
 
-router.get('/:category?', async (req: Request, res: Response) => {
-  if (!MEDIASTACK_API_KEY) {
-    return res.status(503).json({ message: 'News service is not configured.' });
-  }
-
+router.get('/:category?', asyncRoute(async (req: Request, res: Response) => {
   let cacheKey = '';
+  let newsCache = searchCache;
   let respond: ((block: NewsBlock, extra: Record<string, boolean>) => Response) | undefined;
 
   try {
@@ -55,14 +64,24 @@ router.get('/:category?', async (req: Request, res: Response) => {
       return res.status(400).json({ message: 'Unknown news category.' });
     }
     const { category } = parsedCategory;
-    const keywords = typeof req.query.keywords === 'string'
-      ? req.query.keywords.trim().slice(0, 120)
-      : '';
+    // Gaming and tech have free RSS feeds behind them; the general categories only have Mediastack.
+    if (!MEDIASTACK_API_KEY && category) {
+      return res.status(503).json({ message: 'News service is not configured.' });
+    }
+    const asked = typeof req.query.keywords === 'string' ? req.query.keywords.trim().slice(0, 120) : '';
+    // This is a gaming and tech site, so no topic at all means gaming, not general news.
+    const keywords = asked || (category ? '' : 'gaming');
     const providerKeywords = buildProviderKeywords(keywords);
     const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
     const pageSize = Math.min(24, Math.max(1, parseInt(req.query.pageSize as string, 10) || 12));
     const { fetchLimit, offset, sliceStart } = getNewsWindow(page, pageSize);
     cacheKey = `${category}|${keywords.toLowerCase()}|${offset}|${fetchLimit}`;
+    const defaultFeed =
+      !category &&
+      DEFAULT_FEEDS.has(asked.toLowerCase()) &&
+      offset === DEFAULT_FEED_WINDOW.offset &&
+      fetchLimit === DEFAULT_FEED_WINDOW.fetchLimit;
+    if (defaultFeed) newsCache = defaultFeedCache;
     respond = (block: NewsBlock, extra: Record<string, boolean>) => res.status(200).json({
       articles: block.articles.slice(sliceStart, sliceStart + pageSize),
       page,
@@ -76,7 +95,7 @@ router.get('/:category?', async (req: Request, res: Response) => {
     if (cached) return respond(cached, { cached: true });
 
     const params: Record<string, string | number> = {
-      access_key: MEDIASTACK_API_KEY,
+      access_key: MEDIASTACK_API_KEY ?? '',
       countries: 'us',
       languages: 'en',
       sort: 'published_desc',
@@ -92,13 +111,18 @@ router.get('/:category?', async (req: Request, res: Response) => {
       let reportedTotal = 0;
       let providerError: unknown;
 
-      if (providerCooldown.isOpen()) {
+      if (!MEDIASTACK_API_KEY || providerCooldown.isOpen() || !providerBudget.spend(Date.now(), defaultFeed)) {
         providerError = new ProviderCooldownError(PROVIDER_COOLDOWN_MESSAGE);
       } else {
         try {
           const response = await axios.get(BASE_URL, { params, timeout: 12000 });
+          // Mediastack can report an error, such as a used-up plan, inside an ordinary reply.
+          if (!Array.isArray(response.data?.data)) {
+            providerCooldown.recordFailure();
+            throw Object.assign(new Error('Mediastack answered without a story list'), { response });
+          }
           providerCooldown.recordSuccess();
-          raw = Array.isArray(response.data?.data) ? response.data.data : [];
+          raw = response.data.data;
           reportedTotal = Number(response.data?.pagination?.total) || raw.length;
         } catch (fetchError) {
           if (shouldCooldownOnError(fetchError)) providerCooldown.recordFailure();
@@ -110,7 +134,7 @@ router.get('/:category?', async (req: Request, res: Response) => {
       // failing, or simply has nothing for the query.
       if (!raw.length && !category) {
         try {
-          const rss = await getRssArticles(keywords || 'gaming');
+          const rss = await getRssArticles(keywords);
           raw = rss.slice(offset, offset + fetchLimit);
           reportedTotal = rss.length;
           // RSS answered: even zero matches is a real (empty) result, not a provider failure.
@@ -139,7 +163,8 @@ router.get('/:category?', async (req: Request, res: Response) => {
     }
 
     const stale = cacheKey ? newsCache.getStale(cacheKey, NEWS_STALE_MAX_MS) : undefined;
-    if (stale && respond) {
+    // Only saved stories are worth showing instead of the error; a saved "nothing found" is not.
+    if (stale?.articles.length && respond) {
       return respond(stale, { cached: true, stale: true });
     }
 
@@ -147,6 +172,6 @@ router.get('/:category?', async (req: Request, res: Response) => {
       message: PROVIDER_COOLDOWN_MESSAGE,
     });
   }
-});
+}));
 
 export default router;

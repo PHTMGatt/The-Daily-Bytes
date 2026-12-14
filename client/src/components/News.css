@@ -344,9 +344,3 @@ body.light .news-image-fallback {
   opacity: 0.6;
   cursor: wait;
 }
-
-.news-save-notice {
-  margin: 0 0 14px;
-  color: var(--db-muted);
-  font-size: 0.82rem;
-}

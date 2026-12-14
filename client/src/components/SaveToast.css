@@ -1,0 +1,30 @@
+/* Stays in view however far down the feed the story was saved. */
+.save-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 950;
+  max-width: min(440px, calc(100vw - 24px));
+  margin: 0;
+  padding: 12px 18px;
+  transform: translateX(-50%);
+  border: 1px solid var(--db-border-strong);
+  border-radius: 8px;
+  background: var(--db-panel);
+  color: var(--db-text);
+  box-shadow: var(--db-shadow);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.save-toast:empty {
+  padding: 0;
+  border: 0;
+}
+
+@media (max-width: 760px) {
+  .save-toast {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    width: max-content;
+  }
+}

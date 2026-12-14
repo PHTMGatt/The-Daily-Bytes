@@ -59,11 +59,14 @@ const MY_GEAR_PROVIDER_KEYWORDS = [
   'logitech',
 ].join(',');
 
+// The feeds the site itself opens with: Trending, the gaming hub and the tech hub.
+export const DEFAULT_FEEDS = new Map([
+  ['gaming', DEFAULT_GAMING_PROVIDER_KEYWORDS],
+  ['my games', MY_GAMES_PROVIDER_KEYWORDS],
+  ['my gear', MY_GEAR_PROVIDER_KEYWORDS],
+]);
+
 export const buildProviderKeywords = (keywords: string) => {
   const trimmed = keywords.trim();
-  const lower = trimmed.toLowerCase();
-  if (lower === 'gaming') return DEFAULT_GAMING_PROVIDER_KEYWORDS;
-  if (lower === 'my games') return MY_GAMES_PROVIDER_KEYWORDS;
-  if (lower === 'my gear') return MY_GEAR_PROVIDER_KEYWORDS;
-  return trimmed;
+  return DEFAULT_FEEDS.get(trimmed.toLowerCase()) ?? trimmed;
 };

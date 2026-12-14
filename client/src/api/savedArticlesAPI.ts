@@ -1,6 +1,8 @@
 import auth from '../utils/auth';
+import { loadSavedPages, savedStoryQuery } from '../utils/savedPages.js';
 
 export interface SavedArticlePayload {
+  id?: string;
   title: string;
   url: string;
   description?: string;
@@ -11,8 +13,7 @@ export interface SavedArticlePayload {
   savedAt?: string;
 }
 
-const request = async (url: string, options: RequestInit = {}) => {
-  const token = auth.getToken();
+const request = async (url: string, options: RequestInit = {}, token = auth.getToken()) => {
   const response = await fetch(url, {
     ...options,
     headers: {
@@ -33,8 +34,24 @@ const request = async (url: string, options: RequestInit = {}) => {
 };
 
 export const getSavedArticles = async (): Promise<SavedArticlePayload[]> => {
-  const data = await request('/api/saved');
-  return Array.isArray(data?.articles) ? data.articles : [];
+  // One account for every page, even if somebody signs in as another reader in a second tab meanwhile.
+  const token = auth.getToken();
+  return loadSavedPages(async (offset: number, before?: number, after?: string) => {
+    const start = `${before ? `&before=${before}` : ''}${after ? `&after=${after}` : ''}`;
+    const data = await request(`/api/saved?offset=${offset}${start}`, {}, token);
+    return {
+      articles: Array.isArray(data?.articles) ? data.articles : [],
+      hasMore: data?.hasMore === true,
+      nextBefore: data?.nextBefore,
+      nextAfter: data?.nextAfter,
+    };
+  });
+};
+
+/** Only the addresses, to mark the stories in the feed that are already saved. */
+export const getSavedUrls = async (): Promise<string[]> => {
+  const data = await request('/api/saved/urls');
+  return Array.isArray(data?.urls) ? data.urls : [];
 };
 
 export const saveArticle = async (article: SavedArticlePayload) => {
@@ -47,4 +64,9 @@ export const saveArticle = async (article: SavedArticlePayload) => {
 
 export const removeSavedArticle = async (url: string) => {
   await request(`/api/saved?url=${encodeURIComponent(url)}`, { method: 'DELETE' });
+};
+
+/** Removes a story from the saved list itself, where an address can be missing. */
+export const removeSavedStory = async (story: SavedArticlePayload) => {
+  await request(`/api/saved?${savedStoryQuery(story)}`, { method: 'DELETE' });
 };

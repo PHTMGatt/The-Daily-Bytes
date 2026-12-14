@@ -1,0 +1,26 @@
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { Children, isValidElement } from 'react';
+import { buildSync } from 'esbuild';
+
+const require = createRequire(import.meta.url);
+
+// Run the component with test hooks and its real JSX, without a browser.
+export const loadComponent = (name, hooks) => {
+  const entry = new URL('../src/' + name + '.tsx', import.meta.url);
+  const { outputFiles } = buildSync({
+    entryPoints: [fileURLToPath(entry)], bundle: true, write: false, platform: 'node',
+    format: 'cjs', packages: 'external', jsx: 'automatic', loader: { '.css': 'empty' },
+  });
+  const module = { exports: {} };
+  const load = (id) => hooks[id] ?? require(id);
+  const run = new Function('require', 'module', 'exports', 'localStorage', outputFiles[0].text);
+  run(load, module, module.exports, { getItem: () => null, removeItem() {} });
+  return module.exports.default;
+};
+
+export function* elements(element) {
+  if (!isValidElement(element)) return;
+  yield element;
+  for (const child of Children.toArray(element.props.children)) yield* elements(child);
+}

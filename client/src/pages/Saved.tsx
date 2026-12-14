@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react';
 import { FiArrowUpRight, FiBookmark, FiTrash2 } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import ArticleImage from '../components/ArticleImage';
-import { getSavedArticles, removeSavedArticle, SavedArticlePayload } from '../api/savedArticlesAPI';
+import { getSavedArticles, removeSavedStory, SavedArticlePayload } from '../api/savedArticlesAPI';
+import { watchAccount } from '../utils/accountWatch.js';
 import auth from '../utils/auth';
 import { getNewsViewState } from '../utils/newsViewState';
+import { savedStoryKey } from '../utils/savedPages.js';
 import './Saved.css';
 
 const formatDate = (value?: string) => {
@@ -37,12 +39,21 @@ export default function Saved() {
     return () => { cancelled = true; };
   }, [attempt]);
 
+  // Another tab can sign out or sign in as somebody else: never leave the last reader's stories on screen.
+  useEffect(() => watchAccount(() => auth.getToken(), () => {
+    setArticles([]);
+    setError('');
+    setLoadError('');
+    setLoading(auth.loggedIn());
+    setAttempt((n) => n + 1);
+  }), []);
+
   const viewState = getNewsViewState({ loading, error: loadError, articleCount: articles.length });
 
-  const remove = async (url: string) => {
+  const remove = async (story: SavedArticlePayload) => {
     try {
-      await removeSavedArticle(url);
-      setArticles((current) => current.filter((article) => article.url !== url));
+      await removeSavedStory(story);
+      setArticles((current) => current.filter((article) => savedStoryKey(article) !== savedStoryKey(story)));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to remove that story.');
     }
@@ -55,7 +66,7 @@ export default function Saved() {
         <span className="saved-kicker">YOUR READING LIST</span>
         <h1>Save the stories you want to come back to.</h1>
         <p>Sign in (or browse as a guest) and tap Save on any story to keep it here.</p>
-        <Link to="/login">Sign in to save stories</Link>
+        <Link to="/login" state={{ from: '/saved' }}>Sign in to save stories</Link>
       </section>
     );
   }
@@ -89,7 +100,7 @@ export default function Saved() {
       ) : (
         <div className="saved-grid">
           {articles.map((article) => (
-            <article className="saved-card" key={article.url}>
+            <article className="saved-card" key={savedStoryKey(article)}>
               <div className="saved-card-media">
                 <ArticleImage src={article.image} fallbackClassName="saved-image-fallback" />
                 <span>{article.topic || 'Saved'}</span>
@@ -103,10 +114,12 @@ export default function Saved() {
                 <h2>{article.title}</h2>
                 <p>{article.description || 'Open the original story for the full details.'}</p>
                 <div className="saved-card-actions">
-                  <a href={article.url} target="_blank" rel="noopener noreferrer">
-                    Open story <FiArrowUpRight />
-                  </a>
-                  <button type="button" onClick={() => remove(article.url)} aria-label={`Remove ${article.title} from saved articles`}>
+                  {article.url && (
+                    <a href={article.url} target="_blank" rel="noopener noreferrer">
+                      Open story <FiArrowUpRight />
+                    </a>
+                  )}
+                  <button type="button" onClick={() => remove(article)} aria-label={`Remove ${article.title} from saved articles`}>
                     <FiTrash2 /> Remove
                   </button>
                 </div>

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { FiArrowUpRight, FiBookmark, FiCheck, FiRefreshCw, FiZap } from 'react-icons/fi';
 import { retrieveNews } from '../api/mainNewsAPI';
-import { getSavedArticles, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
+import { getSavedUrls, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
 import auth from '../utils/auth';
+import { followSavedMarks, savedUrlKey } from '../utils/savedMarks.js';
 import { buildSavedPayload } from '../utils/savedPayload';
+import SaveToast from './SaveToast';
 import ArticleImage from './ArticleImage';
 import { formatPublishedLabel } from '../utils/articleTime';
 import { getArticleSource } from '../utils/articleSource.js';
@@ -58,6 +60,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
   const [savingUrl, setSavingUrl] = useState('');
   const [saveNotice, setSaveNotice] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
   const articlesPerPage = 12;
 
   useEffect(() => {
@@ -92,37 +95,45 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
     };
   }, [category, keywords, page, retryKey]);
 
-  useEffect(() => {
-    if (!auth.loggedIn()) return;
-    getSavedArticles()
-      .then((saved) => setSavedUrls(new Set(saved.map((item) => item.url))))
-      .catch(() => setSavedUrls(new Set()));
-  }, []);
+  useEffect(() => followSavedMarks({
+    account: auth,
+    load: getSavedUrls,
+    show: setSavedUrls,
+    onAccountChange: () => setSaveNotice(''),
+  }), []);
+
+  const isSaved = (url: string) => savedUrls.has(savedUrlKey(url));
 
   const toggleSaved = async (article: Article) => {
     if (!auth.loggedIn()) {
-      navigate('/login');
+      navigate('/login', { state: { from: location.pathname + location.search } });
       return;
     }
 
+    // Another tab can change the account before the answer comes; it then says nothing about the new reader.
+    const reader = auth.getToken();
+    const key = savedUrlKey(article.url);
     setSavingUrl(article.url);
     setSaveNotice('');
 
     try {
-      if (savedUrls.has(article.url)) {
+      if (savedUrls.has(key)) {
         await removeSavedArticle(article.url);
+        if (auth.getToken() !== reader) return;
         setSavedUrls((current) => {
           const next = new Set(current);
-          next.delete(article.url);
+          next.delete(key);
           return next;
         });
         setSaveNotice('Removed from saved articles.');
       } else {
         const saved = await saveArticle(buildSavedPayload(article, category || keywords || 'Latest'));
-        setSavedUrls((current) => new Set(current).add(saved?.url || article.url));
+        if (auth.getToken() !== reader) return;
+        setSavedUrls((current) => new Set(current).add(savedUrlKey(saved?.url || article.url)));
         setSaveNotice('Saved to your reading list.');
       }
     } catch (saveError) {
+      if (auth.getToken() !== reader) return;
       setSaveNotice(saveError instanceof Error ? saveError.message : 'Unable to update saved articles.');
     } finally {
       setSavingUrl('');
@@ -150,6 +161,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
         <h1 className="news-heading">{resolvedHeading}</h1>
         <p>{resolvedSubtitle}</p>
       </header>
+      <SaveToast message={saveNotice} onDone={() => setSaveNotice('')} />
 
       {viewState === 'loading' && (
         <div className="news-state-card" role="status">
@@ -193,7 +205,6 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
               The news provider is unreachable, so these are recently saved stories. Try again shortly for the latest.
             </p>
           )}
-          {saveNotice && <p className="news-save-notice" role="status">{saveNotice}</p>}
           <div className="news-grid">
             {articles.map((article) => (
               <article key={article.url} className="news-card">
@@ -227,14 +238,14 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
                     </a>
                     <button
                       type="button"
-                      className={`news-save${savedUrls.has(article.url) ? ' saved' : ''}`}
+                      className={`news-save${isSaved(article.url) ? ' saved' : ''}`}
                       disabled={savingUrl === article.url}
                       onClick={() => toggleSaved(article)}
-                      aria-pressed={savedUrls.has(article.url)}
-                      aria-label={`${savedUrls.has(article.url) ? 'Remove' : 'Save'} ${article.title}`}
+                      aria-pressed={isSaved(article.url)}
+                      aria-label={`${isSaved(article.url) ? 'Remove' : 'Save'} ${article.title}`}
                     >
-                      {savedUrls.has(article.url) ? <FiCheck /> : <FiBookmark />}
-                      {savedUrls.has(article.url) ? 'Saved' : 'Save'}
+                      {isSaved(article.url) ? <FiCheck /> : <FiBookmark />}
+                      {isSaved(article.url) ? 'Saved' : 'Save'}
                     </button>
                   </div>
                 </div>

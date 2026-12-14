@@ -1,10 +1,11 @@
-import dotenv from 'dotenv';
-dotenv.config();
+// First, because the files below read their settings while they load.
+import 'dotenv/config';
 
 import express from 'express';
 import path from 'path';
 import { connectMongo } from './config/mongo.js';
 import apiRoutes from './routes/api/index.js';
+import { errorHandler } from './lib/asyncRoute.js';
 import { assertJwtSecret } from './lib/jwtSecret.js';
 import { securityHeaders } from './lib/securityHeaders.js';
 
@@ -23,6 +24,8 @@ app.use('/api', apiRoutes);
 app.get('*', (_req, res) => {
   res.sendFile(path.join(clientDistPath, 'index.html'));
 });
+
+app.use(errorHandler);
 
 const start = async () => {
   try {

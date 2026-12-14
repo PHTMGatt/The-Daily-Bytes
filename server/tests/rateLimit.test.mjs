@@ -34,8 +34,8 @@ test('middleware responds 429 with Retry-After once the limit is exceeded', () =
     status(code) { this.code = code; return this; },
     json(body) { this.body = body; return this; },
   };
-  middleware({ ip: '1.2.3.4' }, res, () => { nextCalls += 1; });
-  middleware({ ip: '1.2.3.4' }, res, () => { nextCalls += 1; });
+  middleware({ ip: '1.2.3.4', headers: {} }, res, () => { nextCalls += 1; });
+  middleware({ ip: '1.2.3.4', headers: {} }, res, () => { nextCalls += 1; });
   assert.equal(nextCalls, 1);
   assert.equal(res.code, 429);
   assert.ok(Number(res.headers['Retry-After']) >= 1);

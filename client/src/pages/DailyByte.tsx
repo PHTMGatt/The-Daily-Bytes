@@ -1,14 +1,16 @@
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { FiArrowUpRight, FiBookmark, FiCheck, FiRefreshCw, FiSearch, FiZap } from 'react-icons/fi';
+import { FiArrowUpRight, FiBookmark, FiCheck, FiRefreshCw, FiZap } from 'react-icons/fi';
+import SaveToast from '../components/SaveToast';
 import ArticleImage from '../components/ArticleImage';
 import { retrieveNews } from '../api/mainNewsAPI';
-import { getSavedArticles, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
+import { getSavedUrls, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
 import auth from '../utils/auth';
+import { followSavedMarks, savedUrlKey } from '../utils/savedMarks.js';
 import { formatPublishedLabel } from '../utils/articleTime';
 import { getArticleSource } from '../utils/articleSource.js';
 import { createLatestRequestGuard } from '../utils/latestRequest.js';
-import { isStaleFeed } from '../utils/newsViewState.js';
+import { isStaleFeed, showsOlderStories } from '../utils/newsViewState.js';
 import { hasMoreStories, mergeArticlePages } from '../utils/feedPaging.js';
 import './DailyByte.css';
 import './Bookmarks.css';
@@ -34,8 +36,6 @@ interface HubConfig {
   kicker: string;
   title: string;
   intro: string;
-  placeholder: string;
-  searchLabel: string;
   // The hub opens on one combined feed of everything in the "mine" row.
   defaultTopic: string;
   mineLabel: string;
@@ -48,12 +48,10 @@ interface HubConfig {
 
 const HUBS: Record<'gaming' | 'tech', HubConfig> = {
   gaming: {
-    path: '/dailybyte',
+    path: '/',
     kicker: 'GAMING',
     title: 'Your gaming pulse.',
-    intro: 'Every game you play in one feed. Tap a game to zoom in, or search anything.',
-    placeholder: 'Try Witcher 3, Crimson Desert, Apex...',
-    searchLabel: 'Search gaming news',
+    intro: 'News on all of these games in one feed. Tap a game to see only that one, or search for any other.',
     defaultTopic: 'my games',
     mineLabel: 'My games',
     allLabel: 'All my games',
@@ -93,15 +91,13 @@ const HUBS: Record<'gaming' | 'tech', HubConfig> = {
       { label: 'Apex Legends', query: 'Apex Legends', copy: 'Seasons, ranked, legends, and Respawn updates.' },
       { label: 'Game Releases', query: 'video game releases', copy: 'What is launching and what just dropped.' },
     ],
-    note: 'Your games load first. Pick one to focus, or tap All my games to see everything again.',
+    note: 'Tap All my games to see everything again.',
   },
   tech: {
     path: '/tech',
     kicker: 'TECH + PC HARDWARE',
     title: 'Your gear and hardware pulse.',
-    intro: 'Everything in your setup in one feed. Tap a part to zoom in, or search anything.',
-    placeholder: 'Try RTX 5090, Dominator Titanium, Corsair...',
-    searchLabel: 'Search tech and hardware news',
+    intro: 'News on all of this gear in one feed. Tap a part to see only that one, or search for any other.',
     defaultTopic: 'my gear',
     mineLabel: 'My gear',
     allLabel: 'All my gear',
@@ -145,7 +141,7 @@ const HUBS: Record<'gaming' | 'tech', HubConfig> = {
       { label: 'Corsair', query: 'Corsair', copy: 'Dominator, XENEON, cases, iCUE, and the rest of your build.' },
       { label: 'PC Hardware', query: 'PC hardware', copy: 'CPUs, cooling, cases, displays, builds, and enthusiast hardware.' },
     ],
-    note: 'Your gear loads first. Pick a part to focus, or tap All my gear to see everything again.',
+    note: 'Tap All my gear to see everything again.',
   },
 };
 
@@ -164,7 +160,6 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
   const location = useLocation();
   const navigate = useNavigate();
   const urlTopic = new URLSearchParams(location.search).get('q')?.trim() || DEFAULT_TOPIC;
-  const [topic, setTopic] = useState(urlTopic);
   const [activeTopic, setActiveTopic] = useState(urlTopic);
   const [articles, setArticles] = useState<SearchArticle[]>([]);
   const [loading, setLoading] = useState(true);
@@ -188,6 +183,8 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
     setActiveTopic(query);
     // Drop the previous topic's stories so they are never shown under the new topic's heading.
     setArticles([]);
+    // The older-stories notice belonged to the previous topic too.
+    setStale(false);
     setPage(1);
     setHasMore(false);
 
@@ -221,6 +218,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
       const { articles: merged, added } = mergeArticlePages(articles, data.articles);
       setArticles(merged);
       setPage(nextPage);
+      setStale((shown) => showsOlderStories(shown, data));
       setHasMore(hasMoreStories({ page: nextPage, pageSize: PAGE_SIZE, totalResults: data.totalResults, added }));
     } catch (err) {
       if (!requestGuard.isCurrent(token)) return;
@@ -231,45 +229,50 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
   };
 
   useEffect(() => {
-    setTopic(urlTopic);
     fetchTopic(urlTopic);
     return () => requestGuard.invalidate();
     // Intentionally keyed to the route only: fetchTopic is recreated each render and must not retrigger the load.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search, hubKey]);
 
-  useEffect(() => {
-    if (!auth.loggedIn()) return;
-    getSavedArticles()
-      .then((saved) => setSavedUrls(new Set(saved.map((article) => article.url))))
-      .catch(() => setSavedUrls(new Set()));
-  }, []);
+  useEffect(() => followSavedMarks({
+    account: auth,
+    load: getSavedUrls,
+    show: setSavedUrls,
+    onAccountChange: () => setSaveNotice(''),
+  }), []);
 
   const openTopic = (query: string) => {
-    navigate(`${hub.path}?q=${encodeURIComponent(query)}`);
+    navigate(query === DEFAULT_TOPIC ? hub.path : `${hub.path}?q=${encodeURIComponent(query)}`);
   };
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    const query = topic.trim();
-    if (query) openTopic(query);
-  };
+  const sameTopic = (query: string) => activeTopic.toLowerCase() === query.toLowerCase();
+  const onDefaultTopic = sameTopic(DEFAULT_TOPIC);
+  const topicName = onDefaultTopic
+    ? hub.mineLabel
+    : [...hub.mine, ...hub.topics].find(([, query]) => sameTopic(query))?.[0] ?? activeTopic;
+
+  const isSaved = (url: string) => savedUrls.has(savedUrlKey(url));
 
   const toggleSaved = async (article: SearchArticle) => {
     if (!auth.loggedIn()) {
-      navigate('/login');
+      navigate('/login', { state: { from: location.pathname + location.search } });
       return;
     }
 
+    // Another tab can change the account before the answer comes; it then says nothing about the new reader.
+    const reader = auth.getToken();
+    const key = savedUrlKey(article.url);
     setSavingUrl(article.url);
     setSaveNotice('');
 
     try {
-      if (savedUrls.has(article.url)) {
+      if (savedUrls.has(key)) {
         await removeSavedArticle(article.url);
+        if (auth.getToken() !== reader) return;
         setSavedUrls((current) => {
           const next = new Set(current);
-          next.delete(article.url);
+          next.delete(key);
           return next;
         });
         setSaveNotice('Removed from saved articles.');
@@ -283,10 +286,12 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
           publishedAt: getPublishedAt(article),
           topic: activeTopic,
         });
-        setSavedUrls((current) => new Set(current).add(saved?.url || article.url));
+        if (auth.getToken() !== reader) return;
+        setSavedUrls((current) => new Set(current).add(savedUrlKey(saved?.url || article.url)));
         setSaveNotice('Saved to your reading list.');
       }
     } catch (err) {
+      if (auth.getToken() !== reader) return;
       setSaveNotice(err instanceof Error ? err.message : 'Unable to update saved articles.');
     } finally {
       setSavingUrl('');
@@ -305,23 +310,12 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
           <p>{hub.intro}</p>
         </div>
 
-        <form className="db-search" onSubmit={handleSubmit} role="search">
-          <FiSearch aria-hidden="true" />
-          <input
-            value={topic}
-            onChange={(event) => setTopic(event.target.value)}
-            placeholder={hub.placeholder}
-            aria-label={hub.searchLabel}
-          />
-          <button type="submit">Search</button>
-        </form>
-
         <div className="db-chip-label-row">
           <span className="db-chip-label" id="db-my-games-label">{hub.mineLabel}</span>
           <button
             type="button"
-            className={`db-all-games ${activeTopic.toLowerCase() === DEFAULT_TOPIC ? 'active' : ''}`}
-            aria-pressed={activeTopic.toLowerCase() === DEFAULT_TOPIC}
+            className={`db-all-games ${onDefaultTopic ? 'active' : ''}`}
+            aria-pressed={onDefaultTopic}
             onClick={() => openTopic(DEFAULT_TOPIC)}
           >
             {hub.allLabel}
@@ -332,8 +326,8 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
             <button
               type="button"
               key={label}
-              className={activeTopic.toLowerCase() === query.toLowerCase() ? 'active' : ''}
-              aria-pressed={activeTopic.toLowerCase() === query.toLowerCase()}
+              className={sameTopic(query) ? 'active' : ''}
+              aria-pressed={sameTopic(query)}
               onClick={() => openTopic(query)}
             >
               {label}
@@ -347,8 +341,8 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
             <button
               type="button"
               key={label}
-              className={activeTopic.toLowerCase() === query.toLowerCase() ? 'active' : ''}
-              aria-pressed={activeTopic.toLowerCase() === query.toLowerCase()}
+              className={sameTopic(query) ? 'active' : ''}
+              aria-pressed={sameTopic(query)}
               onClick={() => openTopic(query)}
             >
               {label}
@@ -360,15 +354,15 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
             The news provider is unreachable, so these are recently saved stories. Try again shortly for the latest.
           </div>
         )}
-        {saveNotice && <div className="db-save-notice" role="status">{saveNotice}</div>}
       </section>
+      <SaveToast message={saveNotice} onDone={() => setSaveNotice('')} />
 
       <div className="db-dashboard">
         <div className="db-feed">
           {loading && !featured ? (
             <div className="db-loading-card">
               <FiRefreshCw className="spin" />
-              <span>Loading the latest {activeTopic} stories...</span>
+              <span>Loading {topicName}…</span>
             </div>
           ) : error ? (
             <div className="db-state-card">
@@ -379,7 +373,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
           ) : !featured ? (
             <div className="db-state-card">
               <h2>No stories found</h2>
-              <p>Try another priority topic or a broader search.</p>
+              <p>Nothing new on {topicName} right now. Try a broader search.</p>
               <button type="button" onClick={() => openTopic(DEFAULT_TOPIC)}>Back to {hub.allLabel.toLowerCase()}</button>
             </div>
           ) : (
@@ -390,7 +384,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
               >
                 <div className="db-feature-overlay" />
                 <div className="db-feature-content">
-                  <span className="db-article-tag">{activeTopic}</span>
+                  <span className="db-article-tag">{topicName}</span>
                   <h2>{featured.title}</h2>
                   <p>{articleSummary(featured)}</p>
                   <div className="db-article-meta">
@@ -404,12 +398,14 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
                     </a>
                     <button
                       type="button"
-                      className={savedUrls.has(featured.url) ? 'saved' : ''}
+                      className={isSaved(featured.url) ? 'saved' : ''}
                       disabled={savingUrl === featured.url}
                       onClick={() => toggleSaved(featured)}
+                      aria-pressed={isSaved(featured.url)}
+                      aria-label={`${isSaved(featured.url) ? 'Remove' : 'Save'} ${featured.title}`}
                     >
-                      {savedUrls.has(featured.url) ? <FiCheck /> : <FiBookmark />}
-                      {savedUrls.has(featured.url) ? 'Saved' : 'Save'}
+                      {isSaved(featured.url) ? <FiCheck /> : <FiBookmark />}
+                      {isSaved(featured.url) ? 'Saved' : 'Save'}
                     </button>
                   </div>
                 </div>
@@ -418,7 +414,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
               <div className="db-section-title">
                 <div>
                   <span>LATEST NEWS</span>
-                  <h2>{activeTopic}</h2>
+                  <h2>{topicName}</h2>
                 </div>
                 {loading && <FiRefreshCw className="spin" aria-label="Refreshing" />}
               </div>
@@ -428,7 +424,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
                   <article className="db-news-card" key={article.url}>
                     <div className="db-card-media">
                       <ArticleImage src={getImage(article)} fallbackLabel={getArticleSource(article) || 'Daily Bytes'} />
-                      <span>{activeTopic}</span>
+                      <span>{topicName}</span>
                     </div>
                     <div className="db-card-body">
                       <h3>{article.title}</h3>
@@ -444,13 +440,14 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
                         </a>
                         <button
                           type="button"
-                          className={savedUrls.has(article.url) ? 'saved' : ''}
+                          className={isSaved(article.url) ? 'saved' : ''}
                           disabled={savingUrl === article.url}
                           onClick={() => toggleSaved(article)}
-                          aria-label={`${savedUrls.has(article.url) ? 'Remove' : 'Save'} ${article.title}`}
+                          aria-pressed={isSaved(article.url)}
+                          aria-label={`${isSaved(article.url) ? 'Remove' : 'Save'} ${article.title}`}
                         >
-                          {savedUrls.has(article.url) ? <FiCheck /> : <FiBookmark />}
-                          {savedUrls.has(article.url) ? 'Saved' : 'Save'}
+                          {isSaved(article.url) ? <FiCheck /> : <FiBookmark />}
+                          {isSaved(article.url) ? 'Saved' : 'Save'}
                         </button>
                       </div>
                     </div>

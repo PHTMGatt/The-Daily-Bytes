@@ -29,6 +29,8 @@ export interface DailyBytesSavedArticle {
   savedAt: Date;
   /** Guest saves only: removed by the TTL index when the guest session ends. */
   expiresAt?: Date;
+  /** Which of the reader's places it takes. Missing on stories saved before places had numbers. */
+  slot?: number;
 }
 
 /** Fail in seconds instead of hanging on an unreachable cluster, and cap the connection pool. */
@@ -57,6 +59,11 @@ export const connectMongo = async () => {
     users.createIndex({ emailNormalized: 1 }, { unique: true }),
     savedArticles.createIndex({ usernameNormalized: 1, url: 1 }, { unique: true }),
     savedArticles.createIndex({ usernameNormalized: 1, savedAt: -1 }),
+    // Additive: one story per numbered place. Older stories have no number and are left alone.
+    savedArticles.createIndex(
+      { usernameNormalized: 1, slot: 1 },
+      { unique: true, partialFilterExpression: { slot: { $exists: true } } }
+    ),
     // Additive: TTL only for documents that carry expiresAt (guest saves).
     savedArticles.createIndex(
       { expiresAt: 1 },

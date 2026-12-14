@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { visitorKey } from './visitorAddress.js';
 
 export interface RateLimitOptions {
   windowMs: number;
@@ -51,7 +52,7 @@ export const createRateLimitMiddleware = ({ windowMs, max, maxKeys, message }: R
   const limiter = new RateLimiter(windowMs, max, maxKeys);
 
   return (req: Request, res: Response, next: NextFunction) => {
-    const { allowed, retryAfterSeconds } = limiter.hit(req.ip || 'unknown');
+    const { allowed, retryAfterSeconds } = limiter.hit(visitorKey(req));
     if (allowed) return next();
 
     res.setHeader('Retry-After', String(retryAfterSeconds));

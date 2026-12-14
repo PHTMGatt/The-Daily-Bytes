@@ -39,6 +39,8 @@ test('shouldCooldownOnError trips only for provider-wide failures', async () => 
   assert.equal(shouldCooldownOnError(new Error('network down')), true);
   assert.equal(shouldCooldownOnError({ response: { status: 429 } }), true);
   assert.equal(shouldCooldownOnError({ response: { status: 503 } }), true);
+  assert.equal(shouldCooldownOnError({ response: { status: 401 } }), true, 'our key is refused, whoever asks');
+  assert.equal(shouldCooldownOnError({ response: { status: 403 } }), true);
   assert.equal(shouldCooldownOnError({ response: { status: 422 } }), false, 'bad user query');
   assert.equal(shouldCooldownOnError({ response: { status: 400 } }), false);
   assert.equal(shouldCooldownOnError(undefined), true);

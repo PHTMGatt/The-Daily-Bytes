@@ -41,9 +41,10 @@ class AuthService {
     }
   }
 
-  login(token: string) {
+  /** `next` is a page of this site, from returnPath. */
+  login(token: string, next = '/') {
     localStorage.setItem(TOKEN_KEY, token);
-    window.location.assign('/');
+    window.location.assign(next);
   }
 
   clearToken() {
