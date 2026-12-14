@@ -80,8 +80,8 @@ test('both feeds show Saved for accented story addresses returned encoded by the
   const router = { useLocation: () => ({ search: '' }), useNavigate: () => () => {} };
   for (const name of ['components/NewsComponent', 'pages/DailyByte']) {
     const Feed = loadComponent(name, { react, 'react-router-dom': router });
-    const labels = [...elements(Feed({}))].filter(({ type }) => type === 'button')
-      .flatMap(({ props }) => props.children).filter((label) => label === 'Save' || label === 'Saved');
-    assert.deepEqual(labels, ['Saved', 'Saved'], name);
+    const marks = [...elements(Feed({}), ['StoryCard'])].filter(({ props }) => /^story-save/.test(props.className))
+      .map(({ props }) => [props['aria-label'], props['aria-pressed']]);
+    assert.deepEqual(marks, stories.map(({ title }) => ['Remove ' + title, true]), name);
   }
 });

@@ -8,7 +8,6 @@ const NAMES = {
   '/saved': 'Saved stories',
   '/login': 'Sign in',
   '/signup': 'Create account',
-  '/horoscope': 'Horoscope',
 };
 
 /** Names the browser tab, so tabs and history can be told apart. */

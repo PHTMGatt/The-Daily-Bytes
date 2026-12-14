@@ -16,7 +16,9 @@ test('the older-stories notice is cleared as soon as a new topic starts loading'
   // The news request never answers, so only what happens before the answer is seen.
   const realFetch = globalThis.fetch;
   globalThis.fetch = () => new Promise(() => {});
-  t.after(() => { globalThis.fetch = realFetch; });
+  // A wide screen.
+  globalThis.window = { matchMedia: () => ({ matches: false, addEventListener() {} }) };
+  t.after(() => { globalThis.fetch = realFetch; delete globalThis.window; });
 
   const set = [];
   let call = 0;
@@ -32,6 +34,8 @@ test('the older-stories notice is cleared as soon as a new topic starts loading'
   };
   const router = { ...require('react-router-dom'), useLocation: () => ({ pathname: '/dailybyte', search: '?q=Elden+Ring' }), useNavigate: () => () => {} };
   loadComponent('pages/DailyByte', { react, 'react-router-dom': router })({});
+  // The first effect follows the screen size, the second loads the topic.
   effects[0]();
+  effects[1]();
   assert.deepEqual(set.filter(([at]) => at === staleAt), [[staleAt, false]]);
 });

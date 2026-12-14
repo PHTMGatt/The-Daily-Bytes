@@ -25,6 +25,7 @@ test('header search stays in Tech and uses Games from other pages', () => {
   const react = {
     ...require('react'),
     useEffect() {},
+    useRef: (current) => ({ current }),
     useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}],
   };
   const Navbar = loadComponent('components/Navbar', { react, 'react-router-dom': router });
@@ -43,6 +44,7 @@ test('the account button has a name on phones, where only its icon shows', () =>
     const react = {
       ...require('react'),
       useEffect() {},
+      useRef: (current) => ({ current }),
       useState: (initial) => [initial === false ? signedIn : typeof initial === 'function' ? initial() : initial, () => {}],
     };
     const Navbar = loadComponent('components/Navbar', { react, 'react-router-dom': router });
@@ -60,7 +62,7 @@ test('an old /dailybyte link opens Games with its search', () => {
 test('signing in from the header comes back to the page you were on', () => {
   const location = { pathname: '/tech', search: '?q=NVIDIA%20GPU' };
   const router = { ...require('react-router-dom'), useLocation: () => location, useNavigate: () => () => {} };
-  const react = { ...require('react'), useEffect() {}, useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}] };
+  const react = { ...require('react'), useEffect() {}, useRef: (current) => ({ current }), useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}] };
   const Navbar = loadComponent('components/Navbar', { react, 'react-router-dom': router });
   const account = [...elements(Navbar())].find(({ props }) => props.className === 'account-button');
   assert.deepEqual(account.props.state, { from: '/tech?q=NVIDIA%20GPU' });

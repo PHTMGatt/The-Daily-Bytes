@@ -19,8 +19,10 @@ export const loadComponent = (name, hooks) => {
   return module.exports.default;
 };
 
-export function* elements(element) {
+// `inside` names our own parts to look into as well, such as 'StoryCard'.
+export function* elements(element, inside = []) {
   if (!isValidElement(element)) return;
   yield element;
-  for (const child of Children.toArray(element.props.children)) yield* elements(child);
+  if (inside.includes(element.type.name)) yield* elements(element.type(element.props), inside);
+  for (const child of Children.toArray(element.props.children)) yield* elements(child, inside);
 }
