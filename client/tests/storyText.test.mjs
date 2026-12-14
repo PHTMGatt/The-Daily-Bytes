@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { cleanSummary, matchStoryTag } from '../src/utils/storyText.js';
 
@@ -101,4 +102,20 @@ test('matchStoryTag sees a game name in its possessive form ("GTA 6\'s", "Elden 
   assert.equal(matchStoryTag({ title: 'Elden Ring’s next patch nerfs the big sword' }, games, 'Gaming'), 'Elden Ring');
   // The plain apostrophe-free form still matches names that carry one.
   assert.equal(matchStoryTag({ title: "Assassin's Creed Black Flag remake rated" }, games, 'Gaming'), 'AC Black Flag');
+});
+
+test('a title-case name before a colon counts mid-headline, as a whole word, at its own place', () => {
+  assert.equal(matchStoryTag({ title: 'Review: Doom: The Dark Ages' }, chips, 'Gaming'), 'DOOM');
+  assert.equal(matchStoryTag({ title: 'KingDoom: a new puzzle game' }, chips, 'Gaming'), 'Gaming');
+  assert.equal(matchStoryTag({ title: 'Why Doom: The Dark Ages beats GTA 6' }, chips, 'Gaming'), 'DOOM');
+  assert.equal(matchStoryTag({ title: 'GTA 6 or Doom: The Dark Ages' }, chips, 'Gaming'), 'GTA 6');
+});
+
+// Safari before 16.4 cannot read look-behind, and one such pattern in the start script leaves the page blank.
+test('no page code uses look-behind patterns', () => {
+  const src = new URL('../src/', import.meta.url);
+  const files = readdirSync(src, { recursive: true }).filter((file) => /\.(js|ts|tsx)$/.test(file));
+  assert.ok(files.length > 20, 'found the page code');
+  const using = files.filter((file) => /\(\?<[=!]/.test(readFileSync(new URL(file.replaceAll('\\', '/'), src), 'utf8')));
+  assert.deepEqual(using, []);
 });

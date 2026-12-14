@@ -51,7 +51,8 @@ const IDIOMS = /\bdoom\s*(?:and|&)\s*gloom\b/gi;
 
 // "GTA 6's", "Elden Ring’s": drop the possessive so the bare name matches. Kept as a second
 // haystack because names that carry an apostrophe ("Assassin's Creed") match the plain form.
-const POSSESSIVE = /(?<=[A-Za-z0-9])['’]s(?![A-Za-z0-9])/g;
+// The letter before is captured, not looked behind at: Safari before 16.4 cannot read look-behind.
+const POSSESSIVE = /([A-Za-z0-9])['’]s(?![A-Za-z0-9])/g;
 
 const titleCase = (text) => text.replace(/\b([A-Z])([A-Z]+)\b/g, (_, first, rest) => first + rest.toLowerCase());
 
@@ -87,8 +88,9 @@ const firstIndex = (haystacks, needles) => {
       // Title case ("Doom", "Ark") counts only as the headline's first word or right before a colon.
       const raw = haystacks.raw.trim();
       const atStart = new RegExp(`^${needle.text}(?![A-Za-z0-9])`).test(raw);
-      const colon = raw.search(new RegExp(`(?<![A-Za-z0-9])${needle.text}\\s*:`));
-      index = atStart ? 0 : colon;
+      const colon = raw.match(new RegExp(`(^|[^A-Za-z0-9])${needle.text}\\s*:`));
+      if (atStart) index = 0;
+      else index = colon ? colon.index + colon[1].length : -1;
     } else {
       const plain = needle.cased ? haystacks.cased : haystacks.lower;
       const bare = needle.cased ? haystacks.casedBare : haystacks.lowerBare;
@@ -111,7 +113,7 @@ const firstIndex = (haystacks, needles) => {
 export const matchStoryTag = (article, chips, fallback) => {
   for (const source of [article?.title, article?.description]) {
     const text = String(source ?? '').replace(IDIOMS, ' ');
-    const bare = text.replace(POSSESSIVE, '');
+    const bare = text.replace(POSSESSIVE, '$1');
     const haystacks = {
       lower: normalize(text),
       cased: normalizeCased(text),
