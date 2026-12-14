@@ -1,5 +1,5 @@
 import auth from '../utils/auth';
-import { loadSavedPages } from '../utils/savedPages.js';
+import { loadSavedPages, savedStoryQuery } from '../utils/savedPages.js';
 
 export interface SavedArticlePayload {
   id?: string;
@@ -66,6 +66,7 @@ export const removeSavedArticle = async (url: string) => {
   await request(`/api/saved?url=${encodeURIComponent(url)}`, { method: 'DELETE' });
 };
 
-export const removeSavedArticleById = async (id: string) => {
-  await request(`/api/saved?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+/** Removes a story from the saved list itself, where an address can be missing. */
+export const removeSavedStory = async (story: SavedArticlePayload) => {
+  await request(`/api/saved?${savedStoryQuery(story)}`, { method: 'DELETE' });
 };

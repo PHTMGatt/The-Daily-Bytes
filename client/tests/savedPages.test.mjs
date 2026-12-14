@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { loadSavedPages } from '../src/utils/savedPages.js';
+import { loadSavedPages, savedStoryKey, savedStoryQuery } from '../src/utils/savedPages.js';
 
 const server = (count, size = 50) => {
   const asked = [];
@@ -41,4 +41,17 @@ test('a list that never ends stops by itself, and a failed page is reported', as
   await loadSavedPages(async () => { calls += 1; return { articles: [{ id: calls }], hasMore: true }; });
   assert.equal(calls, 40);
   await assert.rejects(loadSavedPages(async () => { throw new Error('offline'); }), /offline/);
+});
+
+test('after a rollback the older server sends no ids: every story still shows and can be removed', async () => {
+  const stories = [1, 2, 3].map((n) => ({ url: `https://example.com/${n}?a=1&b=2`, title: `Story ${n}` }));
+  const loaded = await loadSavedPages(async () => ({ articles: stories, hasMore: false }));
+  assert.deepEqual(loaded, stories);
+  assert.equal(new Set(loaded.map(savedStoryKey)).size, 3);
+  assert.equal(savedStoryQuery(stories[0]), 'url=https%3A%2F%2Fexample.com%2F1%3Fa%3D1%26b%3D2');
+});
+
+test('a story with an id is named by it, even when its address is too long to send', () => {
+  assert.equal(savedStoryKey({ id: 'abc', url: '' }), 'abc');
+  assert.equal(savedStoryQuery({ id: 'abc', url: 'https://example.com/1' }), 'id=abc');
 });

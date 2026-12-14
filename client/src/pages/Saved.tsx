@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react';
 import { FiArrowUpRight, FiBookmark, FiTrash2 } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import ArticleImage from '../components/ArticleImage';
-import { getSavedArticles, removeSavedArticleById, SavedArticlePayload } from '../api/savedArticlesAPI';
+import { getSavedArticles, removeSavedStory, SavedArticlePayload } from '../api/savedArticlesAPI';
 import { watchAccount } from '../utils/accountWatch.js';
 import auth from '../utils/auth';
 import { getNewsViewState } from '../utils/newsViewState';
+import { savedStoryKey } from '../utils/savedPages.js';
 import './Saved.css';
 
 const formatDate = (value?: string) => {
@@ -49,10 +50,10 @@ export default function Saved() {
 
   const viewState = getNewsViewState({ loading, error: loadError, articleCount: articles.length });
 
-  const remove = async (id = '') => {
+  const remove = async (story: SavedArticlePayload) => {
     try {
-      await removeSavedArticleById(id);
-      setArticles((current) => current.filter((article) => article.id !== id));
+      await removeSavedStory(story);
+      setArticles((current) => current.filter((article) => savedStoryKey(article) !== savedStoryKey(story)));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to remove that story.');
     }
@@ -99,7 +100,7 @@ export default function Saved() {
       ) : (
         <div className="saved-grid">
           {articles.map((article) => (
-            <article className="saved-card" key={article.id}>
+            <article className="saved-card" key={savedStoryKey(article)}>
               <div className="saved-card-media">
                 <ArticleImage src={article.image} fallbackClassName="saved-image-fallback" />
                 <span>{article.topic || 'Saved'}</span>
@@ -118,7 +119,7 @@ export default function Saved() {
                       Open story <FiArrowUpRight />
                     </a>
                   )}
-                  <button type="button" onClick={() => remove(article.id)} aria-label={`Remove ${article.title} from saved articles`}>
+                  <button type="button" onClick={() => remove(article)} aria-label={`Remove ${article.title} from saved articles`}>
                     <FiTrash2 /> Remove
                   </button>
                 </div>

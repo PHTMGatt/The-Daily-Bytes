@@ -19,3 +19,13 @@ test('it never leaves this site', () => {
     assert.equal(returnPath({ from }), '/', JSON.stringify(from));
   }
 });
+
+test('an address that only turns into another site once it is tidied up is refused too', () => {
+  for (const from of [
+    '//daily.bytes//evil.example/x', '/\\daily.bytes//evil.example/x', '//daily.bytes/\\evil.example/x', '//DAILY.BYTES//evil.example/x',
+    '//daily.bytes:80//evil.example/x', '//u@daily.bytes//evil.example/x', '//u\uff20daily.bytes//evil.example/x',
+    '/.//evil.example/x', '/a/..//evil.example', '/%2e//evil.example', '//[',
+  ]) {
+    assert.equal(returnPath({ from }), '/', JSON.stringify(from));
+  }
+});

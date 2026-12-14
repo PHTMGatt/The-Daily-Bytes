@@ -3,7 +3,13 @@ export const returnPath = (state) => {
   const from = state?.from;
   if (typeof from !== 'string' || !from.startsWith('/')) return '/';
   const here = 'http://daily.bytes';
-  const url = new URL(from, here);
+  let url;
+  try {
+    url = new URL(from, here);
+  } catch {
+    return '/';
+  }
   if (url.origin !== here || /^\/(login|signup)\b/.test(url.pathname)) return '/';
-  return url.pathname + url.search;
+  // Tidying an address can leave two slashes at the front, and a browser reads `//name` as another site.
+  return url.pathname.startsWith('//') ? '/' : url.pathname + url.search;
 };
