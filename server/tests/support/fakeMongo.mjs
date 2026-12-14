@@ -3,19 +3,26 @@ import { MongoClient, ObjectId } from 'mongodb';
 // A small in-memory stand-in for the few MongoDB features this server uses. It only enforces the
 // unique indexes the server itself creates, and throws on anything it does not know.
 
-const same = (a, b) => (a instanceof ObjectId || b instanceof ObjectId ? String(a) === String(b) : a === b);
+// Ids and dates are compared by their value, like the database does.
+const plain = (value) => {
+  if (value instanceof ObjectId) return String(value);
+  return value instanceof Date ? value.getTime() : value;
+};
+const same = (a, b) => plain(a) === plain(b);
 
 const matchesField = (value, rule) => {
   const isOperator = rule && typeof rule === 'object' && !(rule instanceof ObjectId) && !(rule instanceof Date);
   if (!isOperator) return same(value, rule);
   return Object.entries(rule).every(([operator, operand]) => {
-    if (operator === '$lte') return value <= operand;
+    if (operator === '$lte') return plain(value) <= plain(operand);
+    if (operator === '$lt') return plain(value) < plain(operand);
     if (operator === '$exists') return (value !== undefined) === operand;
     throw new Error(`fake mongo: unknown query operator ${operator}`);
   });
 };
 
-const matches = (doc, filter = {}) => Object.entries(filter).every(([field, rule]) => matchesField(doc[field], rule));
+const matches = (doc, filter = {}) => Object.entries(filter).every(([field, rule]) =>
+  (field === '$or' ? rule.some((choice) => matches(doc, choice)) : matchesField(doc[field], rule)));
 
 const typeName = (value) => {
   if (value === undefined) return 'missing';
@@ -55,8 +62,12 @@ const project = (doc, spec) => {
 };
 
 const sortBy = (docs, spec) => {
-  const [[field, direction]] = Object.entries(spec);
-  return [...docs].sort((a, b) => (a[field] - b[field]) * direction);
+  const fields = Object.entries(spec);
+  return [...docs].sort((a, b) => {
+    const [field, direction] = fields.find(([name]) => !same(a[name], b[name])) ?? fields[0];
+    if (same(a[field], b[field])) return 0;
+    return plain(a[field]) < plain(b[field]) ? -direction : direction;
+  });
 };
 
 class FakeCollection {

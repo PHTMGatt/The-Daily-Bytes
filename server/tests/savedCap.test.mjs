@@ -64,6 +64,22 @@ test('saving the same story twice at once keeps one copy and tells both it is sa
   assert.equal(owned(), 1);
 });
 
+test('the same story saved twice at once in the last free place: both are told it is saved', async () => {
+  addOldSaves(CAP - 1);
+  // The first save looks for the story, then waits while the second one takes the last place.
+  let second;
+  saves.countDocuments = async (...args) => {
+    delete saves.countDocuments;
+    const found = await saves.countDocuments(...args);
+    second = await save('https://example.com/same');
+    return found;
+  };
+  const first = await save('https://example.com/same');
+  assert.deepEqual([first.status, second.status], [200, 201]);
+  assert.equal(first.json.article.id, second.json.article.id);
+  assert.equal(owned(), CAP);
+});
+
 test('a full account can still save again what it already has, and others are not affected', async () => {
   addOldSaves(CAP);
   assert.equal((await save('https://example.com/old/7')).status, 200);

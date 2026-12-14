@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { ObjectId } from 'mongodb';
+import { ObjectId, type Filter } from 'mongodb';
 import { DailyBytesSavedArticle, getDb } from '../../config/mongo.js';
 import { GUEST_SESSION_SECONDS, isGuestUsername, verifySessionToken } from '../../lib/authSession.js';
 import { asyncRoute } from '../../lib/asyncRoute.js';
@@ -53,15 +53,21 @@ router.get('/', asyncRoute(async (req: Request, res: Response) => {
   try {
     const usernameNormalized = getUsernameFromRequest(req);
     const offset = Math.min(10_000, Math.max(0, Number.parseInt(String(req.query.offset), 10) || 0));
-    // `before` is the saving time a page starts at. Tabs opened before it existed send only an offset.
+    // `before` and `after` are the saving time and id of the last story on the page before this one.
+    // Tabs opened on an older version send only the time, or neither, and count with an offset.
     const before = new Date(Number(req.query.before ?? NaN));
-    const since = Number.isNaN(before.getTime()) ? {} : { savedAt: { $lte: before } };
+    const after = /^[0-9a-f]{24}$/i.test(String(req.query.after)) ? new ObjectId(String(req.query.after)) : null;
+    let since: Filter<DailyBytesSavedArticle> = {};
+    if (!Number.isNaN(before.getTime())) {
+      since = after ? { $or: [{ savedAt: { $lt: before } }, { savedAt: before, _id: { $lt: after } }] } : { savedAt: { $lte: before } };
+    }
     const found = await readStories(savedStories(), { usernameNormalized, ...since }, offset, STORIES_PER_PAGE + 1);
     const articles = found.slice(0, STORIES_PER_PAGE);
     const hasMore = found.length > STORIES_PER_PAGE;
-    const last = articles[articles.length - 1]?.savedAt;
+    const last = articles[articles.length - 1];
+    const next = hasMore && last?.savedAt instanceof Date ? { nextBefore: last.savedAt.getTime(), nextAfter: last.id } : {};
 
-    return res.json({ articles, hasMore, ...(hasMore && last instanceof Date ? { nextBefore: last.getTime() } : {}) });
+    return res.json({ articles, hasMore, ...next });
   } catch (error) {
     if (handleAuthError(error, res)) return;
     console.error('Failed to load saved Daily Bytes articles:', error);

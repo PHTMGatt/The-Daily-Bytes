@@ -72,18 +72,42 @@ test('a story removed or saved in another tab between pages hides none of the ot
     assert.equal(new Set(everything).size, 130, 'an older open tab still gets every page');
 
     let pages = 0;
-    const loaded = await loadSavedPages(async (offset, before) => {
-      const { status, json } = await call('GET', `/api/saved?offset=${offset}${before ? `&before=${before}` : ''}`);
+    const loaded = await loadSavedPages(async (offset, before, after) => {
+      const { status, json } = await call('GET', `/api/saved?offset=${offset}${before ? `&before=${before}` : ''}${after ? `&after=${after}` : ''}`);
       assert.equal(status, 200);
       pages += 1;
-      if (pages === 1 && !sameTime) {
+      // The second page is removed from as well: that is where a place counted among equal times goes wrong.
+      if (json.hasMore) {
         for (const { id } of [json.articles[0], json.articles.at(-1)]) {
           assert.equal((await call('DELETE', `/api/saved?id=${id}`)).status, 204);
         }
-        saves.add(oldSave(999));
+        saves.add(oldSave(999 + pages));
       }
       return json;
     });
     assert.deepEqual(loaded.map(({ id }) => id), everything);
+    assert.equal(pages, 3);
   }
+});
+
+test('a tab from before this version still gets every page of stories saved at the same moment', async () => {
+  addOldSaves(130, { savedAt: new Date(1_700_000_000_000) });
+  const seen = [];
+  let before;
+  let offset = 0;
+  let answer;
+  do {
+    answer = (await call('GET', `/api/saved?offset=${offset}${before ? `&before=${before}` : ''}`)).json;
+    seen.push(...answer.articles.map(({ id }) => id));
+    if (answer.nextBefore === before) offset += answer.articles.length;
+    else { before = answer.nextBefore; offset = 0; }
+  } while (answer.hasMore);
+  assert.equal(new Set(seen).size, 130);
+});
+
+test('a page mark that is not an id is ignored', async () => {
+  addOldSaves(3);
+  const { status, json } = await call('GET', '/api/saved?before=1700000000001&after=nonsense');
+  assert.equal(status, 200);
+  assert.deepEqual(json.articles.map(({ title }) => title), ['Old 1', 'Old 0']);
 });

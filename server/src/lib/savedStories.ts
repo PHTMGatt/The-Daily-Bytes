@@ -20,9 +20,7 @@ const wholeAddress = (value: string) => (value.length > SAVED_URL_MAX ? '' : val
 export const readStories = async (stories: Stories, match: Filter<DailyBytesSavedArticle>, skip: number, limit: number) => {
   const found = await stories.aggregate([
     { $match: match },
-    { $sort: { savedAt: -1 } },
-    { $skip: skip },
-    { $limit: limit },
+    // Cut first, so sorting never has to hold huge stories in memory.
     {
       $project: {
         title: text('title'),
@@ -35,6 +33,10 @@ export const readStories = async (stories: Stories, match: Filter<DailyBytesSave
         savedAt: 1,
       },
     },
+    // The id settles the order of stories saved at the same moment, so pages always agree on it.
+    { $sort: { savedAt: -1, _id: -1 } },
+    { $skip: skip },
+    { $limit: limit },
   ]).toArray();
   return found.map(({ _id, ...story }) => ({
     ...story,
@@ -65,16 +67,18 @@ const isDuplicate = (error: unknown) => (error as { code?: unknown } | null)?.co
  */
 export const saveStory = async (stories: Stories, cap: number, story: DailyBytesSavedArticle) => {
   const { usernameNormalized, url } = story;
+  const alreadySaved = () => stories.countDocuments({ usernameNormalized, url }, { limit: 1 });
 
   for (let attempt = 0; attempt < 30; attempt += 1) {
-    if (await stories.countDocuments({ usernameNormalized, url }, { limit: 1 })) return 'already saved';
+    if (await alreadySaved()) return 'already saved';
 
     const saved = await stories.find({ usernameNormalized }).limit(cap).project<{ slot?: number }>({ _id: 0, slot: 1 }).toArray();
     const taken = new Set(saved.map(({ slot }) => slot));
     const unused = Array.from({ length: cap }, (_, slot) => slot).filter((slot) => !taken.has(slot));
     // Offering only as many as there is room for, lowest first, keeps every save that is racing within the cap.
     const free = unused.slice(0, cap - saved.length);
-    if (!free.length) return 'full';
+    // This same story, sent twice at once, may have just taken the last place.
+    if (!free.length) return (await alreadySaved()) ? 'already saved' : 'full';
 
     try {
       // Any of them will do. A random one keeps saves that arrive together out of each other's way.
