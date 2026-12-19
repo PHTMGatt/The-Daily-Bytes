@@ -6,9 +6,14 @@ Games. Hardware. Tech. A gaming and tech news dashboard.
 
 ![Daily Bytes Games page on desktop](docs/screenshot.png)
 
-<img src="docs/screenshot-phone.png" alt="Daily Bytes Games page on a phone" width="300">
+![Daily Bytes Tech page on desktop](docs/screenshot-tech.png)
 
-Screenshots use sample headlines and the app's own fallback art, not live news.
+<p>
+  <img src="docs/screenshot-phone.png" alt="Daily Bytes Games page on a phone" width="300">
+  <img src="docs/screenshot-latest-phone.png" alt="Daily Bytes Latest page on a phone" width="300">
+</p>
+
+Screenshots use sample headlines and the app's own fallback art, not live news or real accounts.
 
 Daily Bytes is a gaming- and tech-first news dashboard built around the topics I actually follow: games, Witcher/CDPR, NVIDIA/RTX and AMD/Radeon hardware, GPU pricing, RAM/DDR5/SSD pricing, and enthusiast PC hardware.
 
