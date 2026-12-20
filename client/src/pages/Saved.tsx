@@ -8,6 +8,7 @@ import { watchAccount } from '../utils/accountWatch.js';
 import auth from '../utils/auth';
 import { getNewsViewState } from '../utils/newsViewState';
 import { savedStoryKey } from '../utils/savedPages.js';
+import { SLOW_WAIT_TEXT, useSlowNotice } from '../utils/useSlowNotice';
 import './Saved.css';
 
 const formatDate = (value?: string) => {
@@ -49,6 +50,7 @@ export default function Saved() {
   }), []);
 
   const viewState = getNewsViewState({ loading, error: loadError, articleCount: articles.length });
+  const slowLoad = useSlowNotice(viewState === 'loading');
 
   const remove = async (story: SavedArticlePayload) => {
     try {
@@ -84,7 +86,7 @@ export default function Saved() {
 
       {error && <div className="saved-message error" role="alert">{error}</div>}
       {viewState === 'loading' ? (
-        <div className="saved-message" role="status">Loading saved stories...</div>
+        <div className="saved-message" role="status">{slowLoad ? SLOW_WAIT_TEXT : 'Loading saved stories…'}</div>
       ) : viewState === 'error' ? (
         <div className="saved-message error" role="alert">
           {loadError}{' '}

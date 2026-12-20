@@ -6,6 +6,7 @@ import { returnPath } from '../utils/returnPath.js';
 import { signUp } from '../api/authAPI';
 import { isPasswordTooLong } from '../utils/newPassword';
 import { UserLogin } from '../interfaces/UserLogin';
+import { SLOW_WAIT_TEXT, useSlowNotice } from '../utils/useSlowNotice';
 import './Auth.css';
 
 const SignUp = () => {
@@ -17,6 +18,7 @@ const SignUp = () => {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const slowWait = useSlowNotice(loading);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -106,6 +108,7 @@ const SignUp = () => {
           <button className="auth-primary" type="submit" disabled={loading}>
             {loading ? 'Creating account…' : 'Create account'}
           </button>
+          {slowWait && <p className="auth-wait" role="status">{SLOW_WAIT_TEXT}</p>}
         </form>
 
         <p className="auth-footer">

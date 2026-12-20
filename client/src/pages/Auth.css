@@ -153,6 +153,13 @@
   color: var(--db-text);
 }
 
+.auth-wait {
+  margin: 0.75rem 0 0;
+  color: var(--db-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 .auth-demo-copy,
 .auth-footer {
   color: var(--db-muted);
