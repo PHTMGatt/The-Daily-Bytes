@@ -93,12 +93,12 @@
 }
 
 .auth-primary {
-  background: var(--db-accent);
+  background: var(--db-accent-fill);
   color: #ffffff;
 }
 
 .auth-primary:hover:not(:disabled) {
-  background: var(--db-accent-hover);
+  background: var(--db-accent-fill-hover);
 }
 
 .auth-demo {

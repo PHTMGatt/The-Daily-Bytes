@@ -9,6 +9,9 @@
   --db-muted: #9dafc2;
   --db-accent: #ff173c;
   --db-accent-hover: #ff3657;
+  /* Filled red behind white text: deep enough for 4.5:1 (the bright accent is 3.9:1). */
+  --db-accent-fill: #d9002b;
+  --db-accent-fill-hover: #c00026;
   --db-accent-soft: rgba(255, 23, 60, 0.12);
   --db-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
 }
@@ -48,6 +51,8 @@ body.light {
   --db-border-strong: #aabfd1;
   --db-text: #102033;
   --db-muted: #566a7e;
+  /* Red text on a light page needs the deeper red to stay readable. */
+  --db-accent: #d9002b;
   --db-accent-soft: rgba(255, 23, 60, 0.09);
   --db-shadow: 0 16px 40px rgba(38, 59, 78, 0.12);
   color-scheme: light;
@@ -79,7 +84,7 @@ a {
 }
 
 ::selection {
-  background: var(--db-accent);
+  background: var(--db-accent-fill);
   color: white;
 }
 
@@ -135,7 +140,7 @@ a {
   z-index: 1001;
   padding: 10px 16px;
   border-radius: 8px;
-  background: var(--db-accent);
+  background: var(--db-accent-fill);
   color: #fff;
   font-weight: 700;
   text-decoration: none;

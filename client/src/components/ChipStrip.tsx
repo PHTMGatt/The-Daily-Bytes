@@ -183,7 +183,7 @@ const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect, learned = 
           type="button"
           className={`chip chip-topics${activeTopic ? ' has-active' : ''}`}
           aria-expanded={topicsOpen}
-          aria-controls="chip-topics-sheet"
+          aria-controls={topicsOpen ? 'chip-topics-sheet' : undefined}
           aria-label={activeTopic ? `Topics (${activeTopic[0]} selected)` : 'Topics'}
           onClick={() => setTopicsOpen((open) => !open)}
         >
