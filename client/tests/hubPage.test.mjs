@@ -32,13 +32,14 @@ const openHub = (search = '', hub = 'gaming', stories = [story, { ...story, url:
 
 test('a chip stays on the page it is on, and "All" goes back to the plain address', () => {
   const games = openHub('?q=Elden%20Ring');
-  games.button('GTA 6').props.onClick();
+  // Only the first six games show until "+N more": pick one of those.
+  games.button('Witcher 3').props.onClick();
   games.button('All').props.onClick();
-  assert.deepEqual(games.moves, [['/?q=GTA%206'], ['/']]);
+  assert.deepEqual(games.moves, [['/?q=The%20Witcher%203'], ['/']]);
 
   const tech = openHub('', 'tech');
-  tech.button('Corsair').props.onClick();
-  assert.deepEqual(tech.moves, [['/tech?q=Corsair']]);
+  tech.button('RTX 5080').props.onClick();
+  assert.deepEqual(tech.moves, [['/tech?q=RTX%205080']]);
 });
 
 test('saving while signed out comes back to the same search after signing in', async () => {
@@ -67,4 +68,18 @@ test('a feed is called by its name, not by the words it searches for', () => {
 test('what a Save did is shown where it stays in view', () => {
   const { page } = openHub();
   assert.ok(page.some((e) => e.type.name === 'SaveToast'));
+});
+
+test('six games show first, the rest wait behind "+N more", and an active game further down still shows', () => {
+  const plain = openHub();
+  const chipLabels = plain.page.filter((e) => e.type === 'button' && /\bchip\b/.test(e.props.className || '') && !/chip-more|chip-topics/.test(e.props.className)).map(plain.text);
+  assert.deepEqual(chipLabels, ['All', 'Witcher 3', 'AC Black Flag', 'Crimson Desert', 'AC Shadows', 'Cyberpunk 2077', 'Elden Ring']);
+  const more = plain.page.find((e) => /chip-more/.test(e.props.className || ''));
+  assert.equal(more.props['aria-expanded'], false);
+  assert.ok(more.props['aria-controls']);
+  assert.match(plain.text(more), /^\+10 more$/);
+
+  const doom = openHub('?q=DOOM');
+  assert.ok(doom.button('DOOM'), 'the active game shows even though it ranks 16th');
+  assert.match(doom.text(doom.page.find((e) => /chip-more/.test(e.props.className || ''))), /^\+9 more$/);
 });

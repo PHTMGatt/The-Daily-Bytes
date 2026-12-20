@@ -13,6 +13,7 @@ import { matchStoryTag } from '../utils/storyText.js';
 import { feedVariant } from '../utils/feedLayout.js';
 import { useIsPhone } from '../utils/useIsPhone';
 import { SLOW_WAIT_TEXT, useSlowNotice } from '../utils/useSlowNotice';
+import { recordOpen } from '../utils/tasteStore';
 import { feedKeyFor, getEmptyStateCopy, getNewsViewState, isStaleFeed, resolvePage } from '../utils/newsViewState';
 import './News.css';
 
@@ -216,6 +217,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords, ranked = false }
                     variant="compact"
                     rank={(page - 1) * articlesPerPage + index + 1}
                     tag={matchStoryTag(article, ALL_CHIPS, fallbackTag)}
+                    onOpen={() => recordOpen(matchStoryTag(article, ALL_CHIPS, fallbackTag))}
                     saved={isSaved(article.url)}
                     saving={savingUrl === article.url}
                     onToggleSave={toggleSaved}
@@ -231,6 +233,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords, ranked = false }
                   article={article}
                   variant={feedVariant(index, isPhone)}
                   tag={matchStoryTag(article, ALL_CHIPS, fallbackTag)}
+                    onOpen={() => recordOpen(matchStoryTag(article, ALL_CHIPS, fallbackTag))}
                   saved={isSaved(article.url)}
                   saving={savingUrl === article.url}
                   onToggleSave={toggleSaved}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FiChevronDown, FiSliders, FiX } from 'react-icons/fi';
 import type { Chip } from '../config/hubs';
 import { rowScrollDelta } from '../utils/feedLayout.js';
+import { VISIBLE_CHIPS, chipKey, visibleChips } from '../utils/taste.js';
 import './ChipStrip.css';
 
 interface ChipStripProps {
@@ -13,7 +14,20 @@ interface ChipStripProps {
   topics: Chip[];
   active: string;
   onSelect: (query: string) => void;
+  /** True once the order comes from the reader's own use: shows the note and Reset. */
+  learned?: boolean;
+  onReset?: () => void;
 }
+
+const openKey = (label: string) => `db-chips-open:${label.toLowerCase()}`;
+
+/** "Show all" is remembered for this visit only (sessionStorage); blocked storage = closed. */
+const readOpen = (label: string) => {
+  try { return sessionStorage.getItem(openKey(label)) === '1'; } catch { return false; }
+};
+const writeOpen = (label: string, open: boolean) => {
+  try { sessionStorage.setItem(openKey(label), open ? '1' : '0'); } catch { /* not remembered */ }
+};
 
 // Width of the row's edge fade (24px) plus the chip focus ring.
 const CHIP_EDGE = 28;
@@ -25,8 +39,11 @@ const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLow
  * sheet with the broader topics. An active topic or a free-text search shows as the first chip,
  * removable, so the row always says what the feed is.
  */
-const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect }: ChipStripProps) => {
+const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect, learned = false, onReset }: ChipStripProps) => {
   const [topicsOpen, setTopicsOpen] = useState(false);
+  const [showAll, setShowAll] = useState(() => readOpen(label));
+  // One strip per page, so its label makes a unique id.
+  const rowId = `chips-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   const [edges, setEdges] = useState({ start: false, end: false });
   const rowRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
@@ -36,6 +53,16 @@ const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect }: ChipStri
   const inMine = mine.some(([, query]) => same(query, active));
   // Topic or free-text search: show it as a removable chip at the start of the row.
   const extraLabel = isAll || inMine ? '' : activeTopic ? activeTopic[0] : active.trim();
+  const activeKey = inMine ? chipKey(mine.find(([, query]) => same(query, active)) as Chip) : '';
+  const shown: Chip[] = showAll ? mine : visibleChips(mine, activeKey);
+  const hiddenCount = mine.length - shown.length;
+  const canCollapse = mine.length > VISIBLE_CHIPS;
+  const toggleAll = () => {
+    setShowAll((open) => {
+      writeOpen(label, !open);
+      return !open;
+    });
+  };
 
   useEffect(() => {
     const row = rowRef.current;
@@ -52,7 +79,7 @@ const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect }: ChipStri
       row.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
-  }, [mine.length, extraLabel]);
+  }, [mine.length, extraLabel, showAll]);
 
   // Keep the active chip in view by scrolling the row only (never the page).
   useEffect(() => {
@@ -92,11 +119,11 @@ const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect }: ChipStri
     onSelect(query);
   };
 
-  const chip = ([chipLabel, query]: Chip) => (
+  const chip = ([chipLabel, query]: Chip, index = 0) => (
     <button
       type="button"
       key={chipLabel}
-      className={`chip${same(query, active) ? ' active' : ''}`}
+      className={`chip${same(query, active) ? ' active' : ''}${showAll && index >= VISIBLE_CHIPS ? ' chip-enter' : ''}`}
       aria-pressed={same(query, active)}
       onClick={() => pick(query)}
     >
@@ -109,7 +136,8 @@ const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect }: ChipStri
       <div className="chip-strip-bar">
         <div
           ref={rowRef}
-          className={`chip-row${edges.start ? ' fade-start' : ''}${edges.end ? ' fade-end' : ''}`}
+          id={rowId}
+          className={`chip-row${showAll ? ' expanded' : ''}${!showAll && edges.start ? ' fade-start' : ''}${!showAll && edges.end ? ' fade-end' : ''}`}
           role="group"
           aria-label={label}
           onFocus={(event) => {
@@ -135,7 +163,20 @@ const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect }: ChipStri
             </button>
           )}
           {chip(['All', allQuery])}
-          {mine.map(chip)}
+          {shown.map((item, index) => chip(item, index))}
+          {canCollapse && (
+            <button
+              type="button"
+              className="chip chip-more"
+              aria-expanded={showAll}
+              aria-controls={rowId}
+              title="Sorted by what you use"
+              onClick={toggleAll}
+            >
+              {showAll ? 'Show less' : `+${hiddenCount} more`}
+              <FiChevronDown aria-hidden="true" className={`chip-topics-chevron${showAll ? ' flip' : ''}`} />
+            </button>
+          )}
         </div>
         <button
           ref={topicsButtonRef}
@@ -152,9 +193,15 @@ const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect }: ChipStri
           {activeTopic && <span className="chip-topics-dot" aria-hidden="true" />}
         </button>
       </div>
+      {learned && onReset && (
+        <p className="chip-strip-note">
+          Sorted by what you use.{' '}
+          <button type="button" className="chip-reset" onClick={onReset}>Reset my picks</button>
+        </p>
+      )}
       {topicsOpen && (
         <div className="chip-sheet" id="chip-topics-sheet" role="group" aria-label="Topics">
-          {topics.map(chip)}
+          {topics.map((item) => chip(item))}
         </div>
       )}
     </div>

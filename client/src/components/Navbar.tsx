@@ -5,6 +5,7 @@ import { watchAccount } from '../utils/accountWatch.js';
 import auth from '../utils/auth';
 import { getNavigationSearchValue, getSearchTargetPath } from '../utils/navigationSearch';
 import { nextHeaderHidden } from '../utils/feedLayout.js';
+import { recordSearch } from '../utils/tasteStore';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -59,6 +60,7 @@ const Navbar = () => {
     event.preventDefault();
     const query = search.trim();
     if (!query) return;
+    recordSearch(query);
     navigate(`${getSearchTargetPath(location.pathname)}?q=${encodeURIComponent(query)}`);
   };
 

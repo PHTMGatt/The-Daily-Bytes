@@ -19,6 +19,8 @@ import { feedVariant } from '../utils/feedLayout.js';
 import { buildFrontPage } from '../utils/frontPage.js';
 import { useIsPhone } from '../utils/useIsPhone';
 import { SLOW_WAIT_TEXT, useSlowNotice } from '../utils/useSlowNotice';
+import { hasHistory, rankChips, chipKey } from '../utils/taste.js';
+import { recordChip, recordOpen, taste } from '../utils/tasteStore';
 import './DailyByte.css';
 
 type SearchArticle = StoryArticle;
@@ -48,6 +50,8 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState('');
+  // Taste as it was when the visit began: chips never move under the cursor; new use counts next visit.
+  const [tasteNow, setTasteNow] = useState(() => ({ picks: taste.read(), at: Date.now() }));
   const requestGuard = useRef(createLatestRequestGuard()).current;
   const isPhone = useIsPhone();
 
@@ -120,6 +124,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
   }), []);
 
   const openTopic = (query: string) => {
+    recordChip(query);
     navigate(query === DEFAULT_TOPIC ? hub.path : `${hub.path}?q=${encodeURIComponent(query)}`);
   };
 
@@ -169,6 +174,12 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
 
   // Badge = the game/part/topic the story is actually about, falling back to the focused chip.
   const chips = [...hub.mine, ...hub.topics];
+  const rankedMine = rankChips(hub.mine, tasteNow.picks, tasteNow.at);
+  const learned = hasHistory(hub.mine, tasteNow.picks, tasteNow.at);
+  const resetPicks = () => {
+    taste.reset(hub.mine.map(chipKey));
+    setTasteNow({ picks: taste.read(), at: Date.now() });
+  };
   const activeChip = chips.find(([, query]) => query.toLowerCase() === activeTopic.toLowerCase());
   const tagFor = (article: SearchArticle) =>
     matchStoryTag(article, chips, activeChip?.[0] || hub.fallbackTag);
@@ -201,6 +212,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
       saved={savedUrls.has(savedUrlKey(article.url))}
       saving={savingUrl === article.url}
       onToggleSave={toggleSaved}
+      onOpen={() => recordOpen(tagFor(article))}
       {...extra}
     />
   );
@@ -211,7 +223,9 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
       <ChipStrip
         label={hub.mineLabel}
         allQuery={DEFAULT_TOPIC}
-        mine={hub.mine}
+        mine={rankedMine}
+        learned={learned}
+        onReset={resetPicks}
         topics={hub.topics}
         active={activeTopic}
         onSelect={openTopic}

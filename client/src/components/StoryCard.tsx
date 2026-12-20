@@ -33,6 +33,8 @@ interface StoryCardProps {
   rank?: number;
   /** Text-only row (the Top stories rail). */
   showImage?: boolean;
+  /** Called when the reader opens the story (click or middle-click). */
+  onOpen?: () => void;
 }
 
 /**
@@ -48,6 +50,7 @@ const StoryCard = ({
   onToggleSave,
   rank,
   showImage = true,
+  onOpen,
 }: StoryCardProps) => {
   const source = getArticleSource(article);
   const age = formatPublishedLabel(article.publishedAt || article.published_at);
@@ -93,6 +96,8 @@ const StoryCard = ({
             target="_blank"
             rel="noopener noreferrer"
             className="story-link"
+            onClick={onOpen}
+            onAuxClick={onOpen}
             aria-label={getStoryLinkLabel(article.title, source)}
           >
             {article.title}
