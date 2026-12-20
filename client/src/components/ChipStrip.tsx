@@ -164,20 +164,20 @@ const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect, learned = 
           )}
           {chip(['All', allQuery])}
           {shown.map((item, index) => chip(item, index))}
-          {canCollapse && (
-            <button
-              type="button"
-              className="chip chip-more"
-              aria-expanded={showAll}
-              aria-controls={rowId}
-              title="Sorted by what you use"
-              onClick={toggleAll}
-            >
-              {showAll ? 'Show less' : `+${hiddenCount} more`}
-              <FiChevronDown aria-hidden="true" className={`chip-topics-chevron${showAll ? ' flip' : ''}`} />
-            </button>
-          )}
         </div>
+        {canCollapse && (
+          <button
+            type="button"
+            className="chip chip-more"
+            aria-expanded={showAll}
+            aria-controls={rowId}
+            title="Sorted by what you use"
+            onClick={toggleAll}
+          >
+            {showAll ? 'Show less' : `+${hiddenCount} more`}
+            <FiChevronDown aria-hidden="true" className={`chip-topics-chevron${showAll ? ' flip' : ''}`} />
+          </button>
+        )}
         <button
           ref={topicsButtonRef}
           type="button"

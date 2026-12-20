@@ -188,3 +188,13 @@ body.light .chip.active {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Expanded: the chips take the full width; Show less and Topics sit on the line under them. */
+.chip-strip-bar:has(.chip-row.expanded) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.chip-row.expanded {
+  flex-basis: 100%;
+}
