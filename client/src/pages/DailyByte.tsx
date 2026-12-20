@@ -153,7 +153,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
           image: getArticleImage(article),
           source: getArticleSource(article),
           publishedAt: getPublishedAt(article),
-          topic: activeTopic,
+          topic: tagFor(article),
         });
         if (auth.getToken() !== reader) return;
         setSavedUrls((current) => new Set(current).add(savedUrlKey(saved?.url || article.url)));

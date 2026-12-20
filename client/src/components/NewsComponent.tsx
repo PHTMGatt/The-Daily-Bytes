@@ -127,7 +127,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords, ranked = false }
         });
         setSaveNotice('Removed from saved articles.');
       } else {
-        const saved = await saveArticle(buildSavedPayload(article, category || keywords || 'Latest'));
+        const saved = await saveArticle(buildSavedPayload(article, matchStoryTag(article, ALL_CHIPS, fallbackTag)));
         if (auth.getToken() !== reader) return;
         setSavedUrls((current) => new Set(current).add(savedUrlKey(saved?.url || article.url)));
         setSaveNotice('Saved to your reading list.');
