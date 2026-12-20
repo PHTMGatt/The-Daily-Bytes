@@ -12,6 +12,7 @@ import { ALL_CHIPS } from '../config/hubs';
 import { matchStoryTag } from '../utils/storyText.js';
 import { feedVariant } from '../utils/feedLayout.js';
 import { useIsPhone } from '../utils/useIsPhone';
+import { SLOW_WAIT_TEXT, useSlowNotice } from '../utils/useSlowNotice';
 import { feedKeyFor, getEmptyStateCopy, getNewsViewState, isStaleFeed, resolvePage } from '../utils/newsViewState';
 import './News.css';
 
@@ -146,6 +147,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords, ranked = false }
   const fallbackTag = category || keywords || 'Latest';
   const totalPages = Math.max(1, Math.ceil(totalArticles / articlesPerPage));
   const viewState = getNewsViewState({ loading, error, articleCount: articles.length });
+  const slowLoad = useSlowNotice(viewState === 'loading');
   const emptyCopy = getEmptyStateCopy(page);
   const resolvedHeading = heading || (category ? `${category} News` : 'Latest News');
   const resolvedSubtitle = subtitle || (
@@ -167,7 +169,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords, ranked = false }
         <div className="news-state-card" role="status">
           <FiRefreshCw className="news-spin" aria-hidden="true" />
           <h2>Loading stories...</h2>
-          <p>Pulling the newest articles for this feed.</p>
+          <p>{slowLoad ? SLOW_WAIT_TEXT : 'Pulling the newest articles for this feed.'}</p>
         </div>
       )}
 

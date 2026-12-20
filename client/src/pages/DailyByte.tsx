@@ -18,6 +18,7 @@ import { cleanSummary, matchStoryTag } from '../utils/storyText.js';
 import { feedVariant } from '../utils/feedLayout.js';
 import { buildFrontPage } from '../utils/frontPage.js';
 import { useIsPhone } from '../utils/useIsPhone';
+import { SLOW_WAIT_TEXT, useSlowNotice } from '../utils/useSlowNotice';
 import './DailyByte.css';
 
 type SearchArticle = StoryArticle;
@@ -184,6 +185,8 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
   });
   const front = { ...firstPage, latest: [...firstPage.latest, ...articles.slice(PAGE_SIZE)] };
   const featured = front.lead;
+  // Called after the page's own effects, so their order stays the same.
+  const slowLoad = useSlowNotice(loading && articles.length === 0);
 
   const card = (
     article: SearchArticle,
@@ -221,12 +224,13 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
       <SaveToast message={saveNotice} onDone={() => setSaveNotice('')} />
 
       {loading && !featured ? (
-        <div className="db-loading-card">
-          <FiRefreshCw className="spin" />
+        <div className="db-loading-card" role="status">
+          <FiRefreshCw className="spin" aria-hidden="true" />
           <span>Loading {topicName}…</span>
+          {slowLoad && <span className="db-slow-note">{SLOW_WAIT_TEXT}</span>}
         </div>
       ) : error ? (
-        <div className="db-state-card">
+        <div className="db-state-card" role="alert">
           <h2>Feed unavailable</h2>
           <p>{error}</p>
           <button type="button" onClick={() => fetchTopic(activeTopic)}>Try again</button>

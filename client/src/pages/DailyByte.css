@@ -246,3 +246,9 @@
   color: var(--db-muted);
   font-size: 0.78rem;
 }
+
+.db-slow-note {
+  max-width: 34ch;
+  text-align: center;
+  font-size: 0.9rem;
+}
