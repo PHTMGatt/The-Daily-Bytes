@@ -1,5 +1,6 @@
 import auth from '../utils/auth';
 import { loadSavedPages, savedStoryQuery } from '../utils/savedPages.js';
+import { fetchWithTimeout } from '../utils/requestTimeout.js';
 
 export interface SavedArticlePayload {
   id?: string;
@@ -14,7 +15,7 @@ export interface SavedArticlePayload {
 }
 
 const request = async (url: string, options: RequestInit = {}, token = auth.getToken()) => {
-  const response = await fetch(url, {
+  const response = await fetchWithTimeout(url, {
     ...options,
     headers: {
       'Content-Type': 'application/json',

@@ -7,7 +7,7 @@ export const SLOW_NOTICE_MS = 6_000;
 
 export class RequestTimeoutError extends Error {
   constructor() {
-    super('The news server took too long to answer. Try again in a moment.');
+    super('The server took too long to answer. Try again in a moment.');
     this.name = 'RequestTimeoutError';
   }
 }
