@@ -31,7 +31,7 @@ I use AI coding assistants for much of this work. Recent commits made with them 
 
 **https://the-daily-bytes-o4jo.onrender.com**
 
-The app runs on Render's free plan, so the first visit after a quiet spell can take up to a minute to wake up.
+The app runs on Render's free plan, so the first visit after a quiet spell can take up to a minute to wake up. The page says so after a few seconds, and every request gives up after 75 seconds with a Try again button instead of loading forever.
 
 ## At a Glance
 
@@ -54,11 +54,13 @@ The app runs on Render's free plan, so the first visit after a quiet spell can t
 ## Highlights
 
 - **Games and Tech pages** with one chip strip for the games and gear I follow (Witcher 3, RTX, Ryzen, RAM prices) and a Topics button for the broader ones.
+- **Chips that learn, privately:** each strip shows the 6 you use most (chosen chips, matching searches and opened stories, with recent use counting more), plus "+N more" for the rest and "Reset my picks". The scores live only in this browser's localStorage; nothing is sent to the server.
 - **Front page built to scan:** a lead story, a ranked Top stories rail (wider screens), a topic cluster and a Latest list. "Load more" never reshuffles what is already on screen.
 - **Story cards that explain themselves:** the whole card is one link, and its tag names the game or part the story is about.
 - **Latest page** as one numbered list, two columns on wide screens.
 - **Phone layout:** compact rows, a header that hides while reading, a bottom tab bar and 44px tap targets.
 - **Keyboard friendly:** skip link, and focus is not left hidden behind the header, tab bar or chip row.
+- **Readable:** text and buttons meet WCAG AA contrast (4.5:1) in both themes on every page checked; a test keeps the red buttons there.
 - **Feed cleanup:** shopping listings are filtered out of the news.
 - **One-request default feed expansion** so the homepage can surface gaming and priority PC-hardware stories without multiplying provider calls.
 - **Server-side relevance ranking and deduplication** for stronger keyword matches, duplicate headlines, URL duplicates, and freshness tie-breaking.
@@ -69,7 +71,7 @@ The app runs on Render's free plan, so the first visit after a quiet spell can t
 - **15-minute bounded news cache** to reduce repeat Mediastack requests, with a stale-cache fallback so a provider hiccup does not blank the page.
 - **Free RSS fallback** (IGN, PC Gamer, GameSpot, Eurogamer and others) for gaming and tech queries when Mediastack has no key, is rate limited, failing, or empty.
 - **Resilient article images:** a skeleton while loading, then branded card art if an image fails or stalls, never a broken-image icon.
-- **Real loading, error, empty, retry and pagination states** on the feeds.
+- **Real loading, error, empty, retry and pagination states** on the feeds, Saved and sign-in.
 - **Responsive dark/light presentation** with a compact mobile navigation layout.
 
 ## Stack
