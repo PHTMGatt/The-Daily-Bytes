@@ -60,10 +60,11 @@ The app runs on Render's free plan, so the first visit after a quiet spell can t
 
 - **Games and Tech pages** with one chip strip for the games and gear I follow (Witcher 3, RTX, Ryzen, RAM prices) and a Topics button for the broader ones.
 - **Chips that learn, privately:** each strip shows the 6 you use most (chosen chips, matching searches and opened stories, with recent use counting more), plus "+N more" for the rest and "Reset my picks". The scores live only in this browser's localStorage; nothing is sent to the server.
-- **Front page built to scan:** a lead story, a ranked Top stories rail (wider screens), a topic cluster and a Latest list. "Load more" never reshuffles what is already on screen.
+- **Featured landing page:** the biggest games and tech stories right now (editable list in `client/src/config/featured.ts`, one Trending slot), then Gaming and Tech rows. Once you use Games and Tech it picks from what you read, all in your browser.
+- **Games and Tech built to scan:** each says which section you are in, then a lead story, a ranked Top stories rail (wider screens), a topic section and a Latest feed, all as square image cards. "Load more" never reshuffles what is already on screen.
 - **Story cards that explain themselves:** the whole card is one link, and its tag names the game or part the story is about.
 - **Latest page** as one numbered list, two columns on wide screens.
-- **Phone layout:** compact rows, a header that hides while reading, a bottom tab bar and 44px tap targets.
+- **Phone layout:** the same square cards, a header that hides while reading, a bottom tab bar and 44px tap targets.
 - **Keyboard friendly:** skip link, and focus is not left hidden behind the header, tab bar or chip row.
 - **Readable:** text and buttons meet WCAG AA contrast (4.5:1) in both themes on every page checked; a test keeps the red buttons there.
 - **Feed cleanup:** shopping listings are filtered out of the news.
@@ -192,7 +193,7 @@ News provider credentials stay server-side; the React client never receives the 
 
 ### App routes
 
-`/` and `/dailybyte` (gaming), `/tech`, `/trending`, `/saved`, `/login`, `/signup`.
+`/` (Featured), `/games`, `/tech`, `/trending` (Latest), `/saved`, `/login`, `/signup`. Old `/dailybyte` and `/?q=` links open Games.
 
 ## Data
 
