@@ -11,7 +11,7 @@ import {
   readPassword,
 } from '../lib/authInputs.js';
 import { createGuestSessionToken, createSessionToken, isReservedUsername } from '../lib/authSession.js';
-import { createRateLimitMiddleware } from '../lib/rateLimit.js';
+import { createRateLimitMiddleware, RateLimiter } from '../lib/rateLimit.js';
 
 const router = Router();
 
@@ -34,6 +34,12 @@ router.use(
     message: 'Too many demo requests. Please wait a few minutes and try again.',
   })
 );
+
+// Failed sign-ins per account, from any address: stops guessing one account's password from many
+// addresses (Red Ops 2026-12-21). Unknown names count too, so the answer never reveals which names
+// exist. A correct password clears the count.
+export const ACCOUNT_FAILURES_MAX = 10;
+const accountFailures = new RateLimiter(15 * 60 * 1000, ACCOUNT_FAILURES_MAX, 20_000);
 
 const getJwtSecret = () => {
   const secret = process.env.JWT_SECRET_KEY;
@@ -68,15 +74,24 @@ router.post('/login', asyncRoute(async (req: Request, res: Response) => {
     return res.status(401).json({ message: 'Invalid username or password.' });
   }
 
+  const accountKey = normalizeAccountKey(username);
+  const attempts = accountFailures.check(accountKey);
+  if (!attempts.allowed) {
+    res.setHeader('Retry-After', String(attempts.retryAfterSeconds));
+    return res.status(429).json({ message: 'Too many failed sign-ins for this account. Please wait a few minutes and try again.' });
+  }
+
   try {
     const users = getDb().collection<DailyBytesUser>('users');
-    const user = await users.findOne({ usernameNormalized: normalizeAccountKey(username) });
+    const user = await users.findOne({ usernameNormalized: accountKey });
 
     const matches = await bcrypt.compare(password, user?.passwordHash ?? (await unknownUserHash));
     if (!user || !matches) {
+      accountFailures.hit(accountKey);
       return res.status(401).json({ message: 'Invalid username or password.' });
     }
 
+    accountFailures.reset(accountKey);
     return res.json({ token: createToken(user.username) });
   } catch (error) {
     console.error('Daily Bytes login failed:', error instanceof Error ? error.message : 'unknown error');

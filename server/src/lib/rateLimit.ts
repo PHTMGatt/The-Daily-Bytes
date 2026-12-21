@@ -35,6 +35,21 @@ export class RateLimiter {
     };
   }
 
+  /** Whether `key` is still under the limit, without counting a hit. */
+  check(key: string, now = Date.now()) {
+    const bucket = this.buckets.get(key);
+    if (!bucket || bucket.resetAt <= now) return { allowed: true, retryAfterSeconds: 0 };
+    return {
+      allowed: bucket.count < this.max,
+      retryAfterSeconds: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000)),
+    };
+  }
+
+  /** Forget `key` (after a successful sign-in). */
+  reset(key: string) {
+    this.buckets.delete(key);
+  }
+
   private prune(now: number) {
     for (const [key, bucket] of this.buckets) {
       if (bucket.resetAt <= now) this.buckets.delete(key);
