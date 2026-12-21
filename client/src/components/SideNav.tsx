@@ -1,15 +1,16 @@
 import { Link, useLocation } from 'react-router-dom';
 import { FaGamepad } from 'react-icons/fa';
-import { FiBookmark, FiClock, FiCpu, FiStar } from 'react-icons/fi';
+import { FiBookmark, FiCpu, FiHome, FiTrendingUp } from 'react-icons/fi';
 import './SideNav.css';
 
-// Featured is the landing page. Order frozen (Bryen 2026-12-21): Featured, Games, Tech, Latest, Saved. Each hub opens on its
+// Home is the all-in-one Featured page. Order frozen; names from the original Daily Bytes (Bryen 2026-12-21):
+// Home, Gaming, Tech, Trending, Saved. Each hub opens on its
 // combined "mine" feed; single games / parts are chips inside the hub, so the hub's tab stays lit for every chip.
 const navItems = [
-  { label: 'Featured', to: '/', icon: FiStar },
-  { label: 'Games', to: '/games', hub: '/games', icon: FaGamepad },
+  { label: 'Home', to: '/', icon: FiHome },
+  { label: 'Gaming', to: '/games', hub: '/games', icon: FaGamepad },
   { label: 'Tech', to: '/tech', hub: '/tech', icon: FiCpu },
-  { label: 'Latest', to: '/trending', icon: FiClock },
+  { label: 'Trending', to: '/trending', icon: FiTrendingUp },
   { label: 'Saved', to: '/saved', icon: FiBookmark },
 ];
 

@@ -1,0 +1,108 @@
+/* "Jump to": the original Daily Bytes side list (red lightning, big red numbers), back by request. */
+.jt-panel {
+  align-self: start;
+  overflow: hidden;
+  background: var(--db-panel);
+  border: 1px solid var(--db-border);
+  border-radius: 12px;
+}
+
+.jt-heading {
+  padding: 18px 20px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--db-border);
+}
+
+.jt-heading > svg {
+  flex: 0 0 auto;
+  color: var(--db-accent);
+  font-size: 1.4rem;
+}
+
+.jt-heading span {
+  color: var(--db-accent);
+  font-size: 0.64rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.jt-heading h2 {
+  margin: 2px 0 0;
+  color: var(--db-text);
+  font-size: 1.28rem;
+}
+
+.jt-list {
+  padding: 4px 16px 6px;
+}
+
+.jt-list button {
+  width: 100%;
+  min-height: 44px;
+  padding: 13px 3px;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--db-border);
+  background: transparent;
+  color: var(--db-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.jt-list button:last-child {
+  border-bottom: 0;
+}
+
+.jt-list button:hover strong,
+.jt-list button:hover > svg,
+.jt-list button:focus-visible strong {
+  color: var(--db-accent);
+}
+
+.jt-list button:focus-visible {
+  outline: 2px solid var(--db-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.jt-number {
+  color: var(--db-accent);
+  font-size: 1.55rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.jt-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jt-copy strong {
+  font-size: 0.92rem;
+  transition: color 0.16s ease;
+}
+
+.jt-copy small {
+  color: var(--db-muted);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.jt-list button > svg {
+  color: var(--db-muted);
+  transition: color 0.16s ease;
+}
+
+/* Beside "Jump to" the lead card grows back to the original big feature size. */
+@media (min-width: 1001px) {
+  .db-front.has-jump .story-lead .story-media {
+    aspect-ratio: 16 / 9;
+  }
+}

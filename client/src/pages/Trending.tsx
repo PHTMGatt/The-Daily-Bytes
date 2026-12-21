@@ -4,7 +4,7 @@ const Trending = () => {
   return (
     <NewsComponent
       keywords="gaming"
-      heading="Latest in gaming"
+      heading="Trending"
       subtitle="Gaming and hardware news beyond the games on the home page."
     />
   );

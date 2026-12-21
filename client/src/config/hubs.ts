@@ -18,11 +18,26 @@ export interface HubConfig {
   fallbackTag: string;
 }
 
+// One line under each "Jump to" row (copy from the original Daily Bytes; other chips get a plain line).
+export const JUMP_COPY: Record<string, string> = {
+  'Witcher 3': 'CDPR updates, mods, visuals and everything around the Continent.',
+  'Crimson Desert': 'Pearl Abyss updates, patches and Pywel news.',
+  'AC Black Flag': 'Black Flag Resynced, Kenway and Ubisoft news.',
+  'Apex Legends': 'Seasons, ranked, legends and Respawn updates.',
+  'NVIDIA': 'GeForce launches, drivers, DLSS, RTX hardware and GPU moves.',
+  'GPU Prices': 'Graphics card pricing, availability and new deals.',
+  'RAM + SSD': 'Memory, storage, DDR5 and SSD pricing.',
+  'Corsair': 'Dominator, XENEON, cases, iCUE and the rest of your build.',
+};
+
+export const jumpCopy = (label: string, kind: 'game' | 'tech') =>
+  JUMP_COPY[label] ?? (kind === 'tech' ? `The latest ${label} hardware news.` : `The latest ${label} news.`);
+
 export const HUBS: Record<'gaming' | 'tech', HubConfig> = {
   gaming: {
     path: '/games',
     fallbackTag: 'Gaming',
-    name: 'Games',
+    name: 'Gaming',
     blurb: 'Gaming news: your games, new releases and the industry.',
     defaultTopic: 'my games',
     mineLabel: 'My games',
