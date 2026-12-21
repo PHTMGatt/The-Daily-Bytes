@@ -1,12 +1,13 @@
 import { Link, useLocation } from 'react-router-dom';
 import { FaGamepad } from 'react-icons/fa';
-import { FiBookmark, FiClock, FiCpu } from 'react-icons/fi';
+import { FiBookmark, FiClock, FiCpu, FiStar } from 'react-icons/fi';
 import './SideNav.css';
 
-// Games is the home page. Each hub opens on its combined "mine" feed; single games / parts are
-// chips inside the hub, so the hub's tab stays lit for every chip.
+// For you is the landing page (Bryen's order: For you, Games, Tech, Latest, Saved). Each hub opens on its
+// combined "mine" feed; single games / parts are chips inside the hub, so the hub's tab stays lit for every chip.
 const navItems = [
-  { label: 'Games', to: '/', hub: '/', icon: FaGamepad },
+  { label: 'For you', to: '/', icon: FiStar },
+  { label: 'Games', to: '/games', hub: '/games', icon: FaGamepad },
   { label: 'Tech', to: '/tech', hub: '/tech', icon: FiCpu },
   { label: 'Latest', to: '/trending', icon: FiClock },
   { label: 'Saved', to: '/saved', icon: FiBookmark },

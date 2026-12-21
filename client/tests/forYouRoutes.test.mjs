@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { loadComponent } from './component.mjs';
+
+const require = createRequire(import.meta.url);
+const src = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
+
+test('For you is the landing page and Games lives at /games', () => {
+  const routes = src('main.tsx');
+  assert.match(routes, /\{ index: true, element: <Home \/> \}/);
+  assert.match(routes, /\{ path: 'games', element: <DailyByte key="gaming" \/> \}/);
+  assert.match(src('config/hubs.ts'), /path: '\/games',\s*fallbackTag: 'Gaming'/);
+});
+
+test('an old /?q= search link still opens that search in Games', () => {
+  const router = { ...require('react-router-dom'), useLocation: () => ({ search: '?q=GTA%206' }) };
+  const Home = loadComponent('pages/Home', { 'react-router-dom': router });
+  const out = Home();
+  assert.equal(out.type, router.Navigate);
+  assert.equal(out.props.to, '/games?q=GTA%206');
+  assert.equal(out.props.replace, true);
+});
+
+test('without a search, / shows For you', () => {
+  const router = { ...require('react-router-dom'), useLocation: () => ({ search: '' }) };
+  const Home = loadComponent('pages/Home', { 'react-router-dom': router });
+  assert.equal(Home().type.name, 'ForYou');
+});
+
+test('the page uses only the two opening feeds, so it adds no news calls', () => {
+  const page = src('pages/ForYou.tsx');
+  const calls = page.match(/retrieveNews\(/g) || [];
+  assert.equal(calls.length, 2);
+  assert.match(page, /HUBS\.gaming\.defaultTopic/);
+  assert.match(page, /HUBS\.tech\.defaultTopic/);
+});

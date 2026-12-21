@@ -3,6 +3,6 @@ export const getNavigationSearchValue = (search) => {
   return params.get('q')?.trim() || '';
 };
 
-// Header search stays in the hub you are on: Tech searches Tech, everything else searches the Games home page.
+// Header search stays in the hub you are on: Tech searches Tech, everything else searches Games.
 export const getSearchTargetPath = (pathname) =>
-  /^\/tech(?:\/|$)/i.test(String(pathname || '')) ? '/tech' : '/';
+  /^\/tech(?:\/|$)/i.test(String(pathname || '')) ? '/tech' : '/games';

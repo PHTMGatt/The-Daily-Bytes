@@ -3,6 +3,7 @@ import { getNavigationSearchValue } from './navigationSearch.js';
 const SITE = 'Daily Bytes';
 const NAMES = {
   '/': '',
+  '/games': 'Games',
   '/tech': 'Tech',
   '/trending': 'Latest',
   '/saved': 'Saved stories',

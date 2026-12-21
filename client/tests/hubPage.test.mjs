@@ -11,7 +11,7 @@ const openHub = (search = '', hub = 'gaming', stories = [story, { ...story, url:
   const moves = [];
   const router = {
     ...require('react-router-dom'),
-    useLocation: () => ({ pathname: hub === 'tech' ? '/tech' : '/', search }),
+    useLocation: () => ({ pathname: hub === 'tech' ? '/tech' : '/games', search }),
     useNavigate: () => (...to) => moves.push(to),
   };
   let lists = 0;
@@ -35,7 +35,7 @@ test('a chip stays on the page it is on, and "All" goes back to the plain addres
   // Only the first six games show until "+N more": pick one of those.
   games.button('Witcher 3').props.onClick();
   games.button('All').props.onClick();
-  assert.deepEqual(games.moves, [['/?q=The%20Witcher%203'], ['/']]);
+  assert.deepEqual(games.moves, [['/games?q=The%20Witcher%203'], ['/games']]);
 
   const tech = openHub('', 'tech');
   tech.button('RTX 5080').props.onClick();
@@ -46,7 +46,7 @@ test('saving while signed out comes back to the same search after signing in', a
   const { page, moves } = openHub('?q=Elden%20Ring');
   const save = page.find((e) => e.props['aria-label'] === 'Save A story');
   await save.props.onClick();
-  assert.deepEqual(moves, [['/login', { state: { from: '/?q=Elden%20Ring' } }]]);
+  assert.deepEqual(moves, [['/login', { state: { from: '/games?q=Elden%20Ring' } }]]);
 });
 
 test('there is one search box, in the header', () => {
