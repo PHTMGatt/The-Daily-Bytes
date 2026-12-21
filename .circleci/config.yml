@@ -120,8 +120,8 @@ jobs:
             docker run -d --name ci-target --network host -v "$PWD:/app" -w /app \
               -e MONGODB_URI=mongodb://127.0.0.1:27017 -e MONGODB_DB=redops-ci \
               -e JWT_SECRET_KEY=ci-fake-secret-not-real-padded-to-40-chars \
-              -e PORT=3001 -e NODE_ENV=production \
-              node:22-bookworm sh -c 'npm ci --no-fund --no-audit && npm run client:build && (cd server && npx tsc) && cd server && node dist/server.js'
+              -e PORT=3001 \
+              node:22-bookworm sh -c 'npm ci --no-fund --no-audit && npm run client:build && (cd server && npx tsc) && cd server && NODE_ENV=production node dist/server.js'
             code=000
             for i in $(seq 1 150); do
               code=$(curl --max-time 3 -s -o /dev/null -w '%{http_code}' "$TARGET_URL/api/health" || true)
