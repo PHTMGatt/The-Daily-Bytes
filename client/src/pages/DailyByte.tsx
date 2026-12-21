@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { FiArrowRight, FiRefreshCw } from 'react-icons/fi';
+import { FiArrowRight, FiCpu, FiRefreshCw } from 'react-icons/fi';
+import { FaGamepad } from 'react-icons/fa';
 import ChipStrip from '../components/ChipStrip';
 import SaveToast from '../components/SaveToast';
 import StoryCard, { StoryArticle, StoryVariant } from '../components/StoryCard';
@@ -219,7 +220,14 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
 
   return (
     <div className="dailybyte-page">
-      <h1 className="sr-only">{hub.title}</h1>
+      {/* Same icon as the menu, so readers always know which section they are in. */}
+      <header className="page-header">
+        <h1>
+          {hubKey === 'tech' ? <FiCpu className="page-header-icon" aria-hidden="true" /> : <FaGamepad className="page-header-icon" aria-hidden="true" />}
+          {hub.name}
+        </h1>
+        <p className="page-header-sub">{hub.blurb}</p>
+      </header>
       <ChipStrip
         label={hub.mineLabel}
         allQuery={DEFAULT_TOPIC}

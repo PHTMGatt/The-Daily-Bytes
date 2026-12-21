@@ -3,6 +3,43 @@
   margin: 0 auto;
 }
 
+/* Section header (Featured, Games, Tech): the menu's icon + name, and one quiet line. */
+.page-header {
+  margin: 4px 2px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+
+.page-header h1 {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--db-text);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.page-header-icon {
+  flex: 0 0 auto;
+  color: var(--db-accent);
+  font-size: 1.15rem;
+}
+
+.page-header-sub {
+  margin: 0;
+  color: var(--db-muted);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 760px) {
+  .page-header h1 {
+    font-size: 1.3rem;
+  }
+}
+
 /* ---- Front: lead (2/3) + Top stories (1/3) ---- */
 .db-front {
   display: grid;

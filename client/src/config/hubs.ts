@@ -4,7 +4,10 @@ export type Chip = [label: string, query: string];
 
 export interface HubConfig {
   path: string;
-  title: string;
+  /** Page name in the header (and the menu). */
+  name: string;
+  /** One line under the name: what this section covers. */
+  blurb: string;
   // The hub opens on one combined feed of everything in the "mine" row.
   defaultTopic: string;
   mineLabel: string;
@@ -19,7 +22,8 @@ export const HUBS: Record<'gaming' | 'tech', HubConfig> = {
   gaming: {
     path: '/games',
     fallbackTag: 'Gaming',
-    title: 'Your gaming pulse.',
+    name: 'Games',
+    blurb: 'Gaming news: your games, new releases and the industry.',
     defaultTopic: 'my games',
     mineLabel: 'My games',
     allLabel: 'All my games',
@@ -56,7 +60,8 @@ export const HUBS: Record<'gaming' | 'tech', HubConfig> = {
   tech: {
     path: '/tech',
     fallbackTag: 'Tech',
-    title: 'Your gear and hardware pulse.',
+    name: 'Tech',
+    blurb: 'Hardware news: GPUs, CPUs, memory and the gear on your desk.',
     defaultTopic: 'my gear',
     mineLabel: 'My gear',
     allLabel: 'All my gear',

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { FiRefreshCw } from 'react-icons/fi';
+import { FiRefreshCw, FiStar } from 'react-icons/fi';
 import SaveToast from '../components/SaveToast';
 import StoryCard, { StoryArticle, StoryVariant } from '../components/StoryCard';
 import { HUBS } from '../config/hubs';
@@ -242,9 +242,9 @@ export default function Featured() {
 
   return (
     <div className="dailybyte-page featured-page">
-      <header className="ft-header">
-        <h1>Featured</h1>
-        <p className="ft-sub">
+      <header className="page-header">
+        <h1><FiStar className="page-header-icon" aria-hidden="true" />Featured</h1>
+        <p className="page-header-sub">
           {learned ? (
             <>Picked from what you read.{' '}<button type="button" className="chip-reset" onClick={resetPicks}>Reset</button></>
           ) : (
