@@ -99,14 +99,14 @@
 }
 
 .error-actions .error-primary {
-  background: var(--db-accent, #ff173c);
-  border-color: var(--db-accent, #ff173c);
+  background: var(--db-accent-fill, #d9002b);
+  border-color: var(--db-accent-fill, #d9002b);
   color: #fff;
 }
 
 .error-actions .error-primary:hover,
 .error-actions .error-primary:focus-visible {
-  background: var(--db-accent-hover, #ff3657);
+  background: var(--db-accent-fill-hover, #c00026);
 }
 
 body.light .error-card {
@@ -127,7 +127,7 @@ body.light .error-actions a:not(.error-primary) {
   background: #f8fbfd;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 480px) {
   .error-page {
     padding: 18px 0;
   }

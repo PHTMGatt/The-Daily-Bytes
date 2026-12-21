@@ -93,12 +93,12 @@
 }
 
 .auth-primary {
-  background: var(--db-accent);
+  background: var(--db-accent-fill);
   color: #ffffff;
 }
 
 .auth-primary:hover:not(:disabled) {
-  background: var(--db-accent-hover);
+  background: var(--db-accent-fill-hover);
 }
 
 .auth-demo {
@@ -151,6 +151,13 @@
   border-radius: 10px;
   background: var(--db-accent-soft);
   color: var(--db-text);
+}
+
+.auth-wait {
+  margin: 0.75rem 0 0;
+  color: var(--db-muted);
+  font-size: 0.9rem;
+  text-align: center;
 }
 
 .auth-demo-copy,

@@ -10,7 +10,7 @@ test('each place has one tab, with a name when its text is hidden', () => {
   const SideNav = loadComponent('components/SideNav', { 'react-router-dom': router });
   const links = [...elements(SideNav())].filter(({ type }) => type === router.Link);
   assert.deepEqual(links.map(({ props }) => [props.to, props['aria-label']]), [
-    ['/', 'Games'], ['/tech', 'Tech'], ['/trending', 'Latest'], ['/saved', 'Saved'],
+    ['/', 'Featured'], ['/games', 'Games'], ['/tech', 'Tech'], ['/trending', 'Latest'], ['/saved', 'Saved'],
   ]);
 });
 
@@ -25,6 +25,7 @@ test('header search stays in Tech and uses Games from other pages', () => {
   const react = {
     ...require('react'),
     useEffect() {},
+    useRef: (current) => ({ current }),
     useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}],
   };
   const Navbar = loadComponent('components/Navbar', { react, 'react-router-dom': router });
@@ -33,7 +34,7 @@ test('header search stays in Tech and uses Games from other pages', () => {
     const form = [...elements(Navbar())].find(({ type }) => type === 'form');
     form.props.onSubmit({ preventDefault() {} });
   }
-  assert.deepEqual(destinations, ['/tech', '/tech', '/tech', '/', '/']
+  assert.deepEqual(destinations, ['/tech', '/tech', '/tech', '/games', '/games']
     .map((path) => path + '?q=GPU%20%26%20RAM'));
 });
 
@@ -43,6 +44,7 @@ test('the account button has a name on phones, where only its icon shows', () =>
     const react = {
       ...require('react'),
       useEffect() {},
+      useRef: (current) => ({ current }),
       useState: (initial) => [initial === false ? signedIn : typeof initial === 'function' ? initial() : initial, () => {}],
     };
     const Navbar = loadComponent('components/Navbar', { react, 'react-router-dom': router });
@@ -51,16 +53,16 @@ test('the account button has a name on phones, where only its icon shows', () =>
   }
 });
 
-test('an old /dailybyte link opens Games with its search', () => {
+test('an old /dailybyte link opens Games (/games) with its search', () => {
   const router = { ...require('react-router-dom'), useLocation: () => ({ search: '?q=GTA%206' }) };
   const KeepSearchRedirect = loadComponent('components/KeepSearchRedirect', { 'react-router-dom': router });
-  assert.equal(KeepSearchRedirect({ to: '/' }).props.to, '/?q=GTA%206');
+  assert.equal(KeepSearchRedirect({ to: '/games' }).props.to, '/games?q=GTA%206');
 });
 
 test('signing in from the header comes back to the page you were on', () => {
   const location = { pathname: '/tech', search: '?q=NVIDIA%20GPU' };
   const router = { ...require('react-router-dom'), useLocation: () => location, useNavigate: () => () => {} };
-  const react = { ...require('react'), useEffect() {}, useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}] };
+  const react = { ...require('react'), useEffect() {}, useRef: (current) => ({ current }), useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}] };
   const Navbar = loadComponent('components/Navbar', { react, 'react-router-dom': router });
   const account = [...elements(Navbar())].find(({ props }) => props.className === 'account-button');
   assert.deepEqual(account.props.state, { from: '/tech?q=NVIDIA%20GPU' });

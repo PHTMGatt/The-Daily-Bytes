@@ -3,9 +3,7 @@ import assert from 'node:assert/strict';
 import express from 'express';
 
 process.env.JWT_SECRET_KEY = 'only-for-tests-and-long-enough-to-be-accepted';
-process.env.API_NINJAS_KEY = 'test-only';
 
-const { default: axios } = await import('axios');
 const { default: apiRoutes } = await import('../dist/routes/api/index.js');
 const { errorHandler } = await import('../dist/lib/asyncRoute.js');
 const { createGuestSessionToken } = await import('../dist/lib/authSession.js');
@@ -76,31 +74,4 @@ test('saving a story with traps for fields is refused and the server survives', 
     assert.equal((await send('POST', '/api/saved', body, headers)).status, 400, JSON.stringify(body));
   }
   assert.equal((await send('GET', '/api/health')).status, 200);
-});
-
-test('many visitors asking for one sign cost one provider call', async (t) => {
-  let calls = 0;
-  t.mock.method(axios, 'get', async () => {
-    calls += 1;
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    return { data: { sign: 'leo', horoscope: 'A good day.' } };
-  });
-  const answers = await Promise.all(Array.from({ length: 10 }, () => send('GET', '/api/horoscope?zodiacSign=leo')));
-  answers.push(await send('GET', '/api/horoscope?zodiacSign=leo'));
-  for (const answer of answers) assert.equal((await answer.json()).horoscope, 'A good day.');
-  assert.equal(calls, 1);
-});
-
-test('an empty horoscope can be retried immediately and a usable reading is cached', async (t) => {
-  const usable = { horoscope: 'A good day.' };
-  for (const [sign, empty] of [['aries', {}], ['virgo', { horoscope: '  ' }], ['libra', { horoscope: 17 }]]) {
-    const get = t.mock.method(axios, 'get', async () => ({ data: usable }));
-    get.mock.mockImplementationOnce(async () => ({ data: empty }));
-    const ask = () => send('GET', '/api/horoscope?zodiacSign=' + sign);
-    await ask();
-    assert.deepEqual(await (await ask()).json(), usable);
-    assert.deepEqual(await (await ask()).json(), usable);
-    assert.equal(get.mock.callCount(), 2);
-    get.mock.restore();
-  }
 });

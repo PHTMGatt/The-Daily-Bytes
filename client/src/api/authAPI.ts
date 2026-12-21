@@ -1,5 +1,6 @@
 import type { UserLogin } from '../interfaces/UserLogin';
 import { buildDemoAuthRequest } from '../utils/authRequest';
+import { fetchWithTimeout } from '../utils/requestTimeout.js';
 
 const readAuthResponse = async (response: Response) => {
   const data = await response.json().catch(() => ({}));
@@ -12,7 +13,7 @@ const readAuthResponse = async (response: Response) => {
 };
 
 const postAuth = async (path: 'login' | 'register', userInfo: UserLogin) => {
-  const response = await fetch(`/api/auth/${path}`, {
+  const response = await fetchWithTimeout(`/api/auth/${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -29,5 +30,5 @@ export const login = (userInfo: UserLogin) => postAuth('login', userInfo);
 export const signUp = (userInfo: UserLogin) => postAuth('register', userInfo);
 export const demoLogin = async () => {
   const request = buildDemoAuthRequest();
-  return readAuthResponse(await fetch(request.path, request.init));
+  return readAuthResponse(await fetchWithTimeout(request.path, request.init));
 };

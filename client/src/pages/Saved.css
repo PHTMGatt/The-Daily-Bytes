@@ -38,16 +38,27 @@
 .saved-header > a,
 .saved-empty-state > a {
   display: inline-flex;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   padding: 0.7rem 1rem;
   border-radius: 10px;
-  background: #ff173c;
+  background: #d9123a;
   color: #fff;
   font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* The empty list already has the header's red "Back to the feed"; its own link is the quieter second choice. */
+.saved-empty-state > a.saved-secondary {
+  border: 1px solid #21415e;
+  background: transparent;
+  color: #f7f9fc;
+}
+
+.saved-empty-state > a.saved-secondary:hover {
+  border-color: #9dafc2;
 }
 
 .saved-kicker {
@@ -103,7 +114,7 @@
   bottom: 0.9rem;
   padding: 0.35rem 0.55rem;
   border-radius: 7px;
-  background: #ff173c;
+  background: #d9123a;
   color: #fff;
   font-size: 0.68rem;
   font-weight: 900;
@@ -148,6 +159,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-height: 44px;
   border: 0;
   background: transparent;
   color: #f6f8fb;
@@ -224,6 +236,20 @@ body.light .saved-card-actions a {
   color: #182338;
 }
 
+/* The dark-theme pinks and greys read too faintly on white (WCAG AA). */
+body.light .saved-kicker,
+body.light .saved-card-actions button {
+  color: #c8102e;
+}
+
+body.light .saved-card-meta {
+  color: #5a6c80;
+}
+
+body.light .saved-message.error {
+  color: #b3122c;
+}
+
 @media (max-width: 1050px) {
   .saved-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -260,4 +286,9 @@ body.light .saved-card-actions a {
 .saved-retry:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
+}
+
+body.light .saved-empty-state > a.saved-secondary {
+  border-color: #aabfd1;
+  color: #142033;
 }

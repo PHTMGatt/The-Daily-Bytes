@@ -3,12 +3,12 @@ import { getNavigationSearchValue } from './navigationSearch.js';
 const SITE = 'Daily Bytes';
 const NAMES = {
   '/': '',
+  '/games': 'Games',
   '/tech': 'Tech',
   '/trending': 'Latest',
   '/saved': 'Saved stories',
   '/login': 'Sign in',
   '/signup': 'Create account',
-  '/horoscope': 'Horoscope',
 };
 
 /** Names the browser tab, so tabs and history can be told apart. */

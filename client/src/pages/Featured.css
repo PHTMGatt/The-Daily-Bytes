@@ -1,0 +1,22 @@
+/* Featured: a quiet one-line header and one row of topics; everything below reuses the hub styles. */
+/* One line of topics; on a phone it scrolls sideways instead of wrapping into a block. */
+.ft-topics {
+  margin: 0 0 18px;
+}
+
+.ft-trending {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--db-text);
+  color: var(--db-panel);
+  font-size: 0.62rem;
+  font-weight: 850;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ft-row-toggle {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}

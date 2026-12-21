@@ -5,6 +5,7 @@ import Auth from '../utils/auth';
 import { returnPath } from '../utils/returnPath.js';
 import { demoLogin, login } from '../api/authAPI';
 import { UserLogin } from '../interfaces/UserLogin';
+import { SLOW_WAIT_TEXT, useSlowNotice } from '../utils/useSlowNotice';
 import './Auth.css';
 
 const Login = () => {
@@ -15,6 +16,7 @@ const Login = () => {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const slowWait = useSlowNotice(loading);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -112,6 +114,7 @@ const Login = () => {
           <button className="auth-primary" type="submit" disabled={loading}>
             {loading ? 'Signing in…' : 'Sign in'}
           </button>
+          {slowWait && <p className="auth-wait" role="status">{SLOW_WAIT_TEXT}</p>}
         </form>
 
         <p className="auth-footer">

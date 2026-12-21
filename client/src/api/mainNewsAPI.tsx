@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from '../utils/requestTimeout.js';
+
 const retrieveNews = async (
   category?: string,
   page: number = 1,
@@ -14,7 +16,7 @@ const retrieveNews = async (
   }
 
   const path = category ? `/api/news/${encodeURIComponent(category)}` : '/api/news';
-  const response = await fetch(`${path}?${params.toString()}`, {
+  const response = await fetchWithTimeout(`${path}?${params.toString()}`, {
     headers: {
       'Content-Type': 'application/json',
     },
