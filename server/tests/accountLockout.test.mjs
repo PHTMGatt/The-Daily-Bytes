@@ -47,3 +47,9 @@ test('a correct password clears earlier failures', async () => {
     assert.equal((await fromNewAddress('/api/auth/login', { username: 'forgetful', password: `again-${i}` })).status, 401);
   }
 });
+
+test('sign-up refuses a top common password with a clear message', async () => {
+  const answer = await fromNewAddress('/api/auth/register', { username: 'weakling', email: 'weak@example.test', password: 'Password123' });
+  assert.equal(answer.status, 400);
+  assert.match(answer.json.message, /common/);
+});

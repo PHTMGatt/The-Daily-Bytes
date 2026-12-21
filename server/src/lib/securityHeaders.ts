@@ -39,7 +39,9 @@ export const securityHeaders = (req: Request, res: Response, next: NextFunction)
   for (const [name, value] of Object.entries(BASE_HEADERS)) {
     res.setHeader(name, value);
   }
-  if (req.secure) {
+  // Production is only ever served over HTTPS (Render), so always tell browsers to stay on HTTPS
+  // there, even if a proxy hop hides that this request was secure. Browsers ignore it over HTTP.
+  if (req.secure || process.env.NODE_ENV === 'production') {
     res.setHeader('Strict-Transport-Security', HSTS);
   }
   if (req.path === '/api' || req.path.startsWith('/api/')) {

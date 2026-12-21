@@ -19,9 +19,14 @@ test('sets baseline hardening headers and continues the chain', () => {
   assert.ok(headers['Permissions-Policy']);
 });
 
-test('only sends HSTS over secure requests', () => {
+test('sends HSTS over secure requests, and always in production', () => {
+  const was = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'development';
   assert.equal(run({ path: '/', secure: false }).headers['Strict-Transport-Security'], undefined);
   assert.match(run({ path: '/', secure: true }).headers['Strict-Transport-Security'], /max-age=\d+/);
+  process.env.NODE_ENV = 'production';
+  assert.match(run({ path: '/', secure: false }).headers['Strict-Transport-Security'], /max-age=\d+/);
+  process.env.NODE_ENV = was;
 });
 
 test('marks API responses no-store but not static assets', () => {

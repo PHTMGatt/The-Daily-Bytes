@@ -5,6 +5,7 @@ import { DailyBytesUser, getDb } from '../config/mongo.js';
 import { asyncRoute } from '../lib/asyncRoute.js';
 import {
   isValidEmail,
+  isCommonPassword,
   isValidNewPassword,
   normalizeAccountKey,
   normalizeAccountText,
@@ -117,6 +118,10 @@ router.post('/register', asyncRoute(async (req: Request, res: Response) => {
     return res.status(400).json({
       message: 'Use a 3–40 character username, a valid email, and a password of 8 to 72 characters. Accents and emoji count as more than one.',
     });
+  }
+
+  if (isCommonPassword(password)) {
+    return res.status(400).json({ message: 'That password is one of the most common ones and easy to guess. Please pick another.' });
   }
 
   if (isReservedUsername(normalizeAccountKey(username))) {
