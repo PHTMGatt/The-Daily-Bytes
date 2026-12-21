@@ -1,11 +1,9 @@
 // Feed rhythm and the phone header's hide-on-scroll rule.
 
-// Phones show compact rows (4 per screen) with a full image card every 5th story to break the
-// rhythm. Wider screens keep the standard grid.
-export const feedVariant = (index, isPhone) => {
-  if (!isPhone) return 'standard';
-  return index % 5 === 4 ? 'standard' : 'compact';
-};
+// Every feed uses the square image cards on every screen (Bryen's pick 2026-12-21: the OLD look,
+// not the long list rows). Kept as a function so the feeds share one rule.
+/** @returns {'standard'} */
+export const feedVariant = () => 'standard';
 
 /**
  * How far a horizontal row must scroll so `item` sits fully inside `row`, `clear` px from each

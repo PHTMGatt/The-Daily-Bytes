@@ -11,7 +11,6 @@ import StoryCard from './StoryCard';
 import { ALL_CHIPS } from '../config/hubs';
 import { matchStoryTag } from '../utils/storyText.js';
 import { feedVariant } from '../utils/feedLayout.js';
-import { useIsPhone } from '../utils/useIsPhone';
 import { SLOW_WAIT_TEXT, useSlowNotice } from '../utils/useSlowNotice';
 import { recordOpen } from '../utils/tasteStore';
 import { feedKeyFor, getEmptyStateCopy, getNewsViewState, isStaleFeed, resolvePage } from '../utils/newsViewState';
@@ -41,10 +40,9 @@ interface NewsComponentProps {
   subtitle?: string;
   keywords?: string;
   /** Numbered list (the Latest page) instead of the card grid. */
-  ranked?: boolean;
 }
 
-const NewsComponent = ({ category, heading, subtitle, keywords, ranked = false }: NewsComponentProps) => {
+const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentProps) => {
   const [articles, setArticles] = useState<Article[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -61,7 +59,6 @@ const NewsComponent = ({ category, heading, subtitle, keywords, ranked = false }
   const [saveNotice, setSaveNotice] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
-  const isPhone = useIsPhone();
   const articlesPerPage = 12;
 
   useEffect(() => {
@@ -208,30 +205,14 @@ const NewsComponent = ({ category, heading, subtitle, keywords, ranked = false }
               The news provider is unreachable, so these are recently saved stories. Try again shortly for the latest.
             </p>
           )}
-          {ranked ? (
-            <ol className="news-rank-list">
-              {articles.map((article, index) => (
-                <li key={article.url}>
-                  <StoryCard
-                    article={article}
-                    variant="compact"
-                    rank={(page - 1) * articlesPerPage + index + 1}
-                    tag={matchStoryTag(article, ALL_CHIPS, fallbackTag)}
-                    onOpen={() => recordOpen(matchStoryTag(article, ALL_CHIPS, fallbackTag))}
-                    saved={isSaved(article.url)}
-                    saving={savingUrl === article.url}
-                    onToggleSave={toggleSaved}
-                  />
-                </li>
-              ))}
-            </ol>
-          ) : (
+          {/* Square image cards on every feed (Bryen's pick 2026-12-21), Latest included. */}
+          {(
             <div className="news-grid">
-              {articles.map((article, index) => (
+              {articles.map((article) => (
                 <StoryCard
                   key={article.url}
                   article={article}
-                  variant={feedVariant(index, isPhone)}
+                  variant={feedVariant()}
                   tag={matchStoryTag(article, ALL_CHIPS, fallbackTag)}
                     onOpen={() => recordOpen(matchStoryTag(article, ALL_CHIPS, fallbackTag))}
                   saved={isSaved(article.url)}

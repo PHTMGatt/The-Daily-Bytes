@@ -303,11 +303,8 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
                   More {front.cluster.tag} <FiArrowRight aria-hidden="true" />
                 </button>
               </div>
-              <div className="db-cluster-body">
-                {card(front.cluster.items[0], 'standard')}
-                <div className="db-cluster-list">
-                  {front.cluster.items.slice(1).map((article) => card(article, 'compact'))}
-                </div>
+              <div className="db-news-grid">
+                {front.cluster.items.map((article) => card(article, 'standard'))}
               </div>
             </section>
           )}
@@ -319,7 +316,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
                 {loading && <FiRefreshCw className="spin" aria-label="Refreshing" />}
               </div>
               <div className="db-news-grid">
-                {front.latest.map((article, index) => card(article, feedVariant(index, isPhone)))}
+                {front.latest.map((article) => card(article, feedVariant()))}
               </div>
             </section>
           )}

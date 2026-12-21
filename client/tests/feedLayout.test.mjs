@@ -7,13 +7,8 @@ test('desktop feed is all standard cards', () => {
   for (let i = 0; i < 12; i += 1) assert.equal(feedVariant(i, false), 'standard');
 });
 
-test('phone feed is compact rows with every 5th story as a full image card', () => {
-  const variants = Array.from({ length: 11 }, (_, i) => feedVariant(i, true));
-  assert.deepEqual(variants, [
-    'compact', 'compact', 'compact', 'compact', 'standard',
-    'compact', 'compact', 'compact', 'compact', 'standard',
-    'compact',
-  ]);
+test('phone feed is square image cards too: no long list rows (Bryen, 2026-12-21)', () => {
+  for (let i = 0; i < 12; i += 1) assert.equal(feedVariant(i, true), 'standard');
 });
 
 test('header stays visible near the top', () => {
