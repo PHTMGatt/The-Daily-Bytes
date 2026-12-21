@@ -7,7 +7,7 @@ title = "The Daily Bytes gitleaks config"
 useDefault = true
 
 [allowlist]
-description = "Fake-secret fixtures, three old commits, and known false-positive identifiers"
+description = "Fake-secret fixtures, three old commits, known false-positive identifiers and one fake test password"
 paths = [
   '''(^|/)\.github/security/fixtures/''',
 ]
@@ -19,7 +19,9 @@ commits = [
   "373781d964bf5e95aaaaff0a3f9b80f3d0fc3d65",
 ]
 # generic-api-key false positives in that file: the hubKey prop and requestGuard token variables.
+# Plus one made-up test password in server/tests/accountEmail.test.mjs (2026-12-21); only that exact text.
 regexes = [
   '''hubKey''',
   '''requestGuard''',
+  '''Sturdy-Pass-2026''',
 ]
