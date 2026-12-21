@@ -1,5 +1,5 @@
 import { useState, FormEvent, ChangeEvent } from 'react';
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 
 import Auth from '../utils/auth';
 import { returnPath } from '../utils/returnPath.js';
@@ -10,6 +10,8 @@ import './Auth.css';
 
 const Login = () => {
   const { state } = useLocation();
+  const [params] = useSearchParams();
+  const guestEnded = params.get('guest') === 'ended';
   const [loginData, setLoginData] = useState<UserLogin>({
     username: '',
     password: '',
@@ -67,9 +69,13 @@ const Login = () => {
           <span className="auth-eyebrow">READER ACCESS</span>
           <h1>Welcome back</h1>
           <p>
-            Sign in to keep your saved stories on every device. Or just browse as a guest: it's private to you and clears after a day.
+            Sign in to keep your saved stories on every device. Or just browse as a guest for an hour: it's private to you, and everything is deleted when the hour ends.
           </p>
         </div>
+
+        {guestEnded && (
+          <div className="auth-note" role="status">Your guest hour is up and its saves are deleted. Start a new guest session, or create a free account to keep your saves.</div>
+        )}
 
         <button
           className="auth-demo"
@@ -108,6 +114,8 @@ const Login = () => {
               required
             />
           </label>
+
+          <p className="auth-forgot"><Link to="/forgot-password">Forgot password?</Link></p>
 
           {error && <div className="auth-error" role="alert">{error}</div>}
 

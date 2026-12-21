@@ -27,6 +27,9 @@ const router = createBrowserRouter([
       { path: 'games', element: <DailyByte key="gaming" /> },
       { path: 'login', lazy: lazyPage(() => import('./pages/Login')) },
       { path: 'signup', lazy: lazyPage(() => import('./pages/SignUp')) },
+      { path: 'forgot-password', lazy: lazyPage(() => import('./pages/ForgotPassword')) },
+      { path: 'reset-password', lazy: lazyPage(() => import('./pages/ResetPassword')) },
+      { path: 'verify-email', lazy: lazyPage(() => import('./pages/VerifyEmail')) },
       // Gaming used to live at /dailybyte; it is /games now. Old links keep their search.
       { path: 'dailybyte', element: <KeepSearchRedirect to="/games" /> },
       { path: 'saved', lazy: lazyPage(() => import('./pages/Saved')) },

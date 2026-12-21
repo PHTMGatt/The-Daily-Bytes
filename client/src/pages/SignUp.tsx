@@ -38,6 +38,7 @@ const SignUp = () => {
     try {
       const data = await signUp(signUpData);
       if (!data?.token) throw new Error('Unable to create a session.');
+      // With email confirmation on, the bar at the top asks them to open the link we just sent.
       Auth.login(data.token, returnPath(state));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to create your account.');
@@ -54,7 +55,7 @@ const SignUp = () => {
           <span className="auth-eyebrow">READER ACCOUNT</span>
           <h1>Create your account</h1>
           <p>
-            Keep your saved stories on every device.
+            Keep your saved stories on every device. Use your own email: we'll send a link to confirm it.
           </p>
         </div>
 

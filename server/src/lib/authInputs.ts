@@ -37,3 +37,26 @@ export const isValidEmail = (value: unknown) => {
   // Check the length first: the pattern takes seconds on a very long value.
   return email.length <= EMAIL_MAX_LENGTH && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 };
+
+// Throwaway inbox services: sign-up needs a real address the reader keeps (Bryen, 2026-12-21).
+// Exact domains and their subdomains. Not exhaustive; the confirmation email is the real check.
+const DISPOSABLE_EMAIL_DOMAINS = new Set([
+  'mailinator.com', 'mailinator.net', 'guerrillamail.com', 'guerrillamail.net', 'guerrillamail.org', 'guerrillamailblock.com',
+  'sharklasers.com', 'grr.la', 'pokemail.net', 'spam4.me', '10minutemail.com', '10minutemail.net', '10minmail.com',
+  'temp-mail.org', 'temp-mail.io', 'tempmail.com', 'tempmail.net', 'tempmailo.com', 'tempail.com', 'tmpmail.org', 'tmpmail.net',
+  'yopmail.com', 'yopmail.net', 'yopmail.fr', 'throwawaymail.com', 'trashmail.com', 'trashmail.net', 'trashmail.de',
+  'getnada.com', 'nada.email', 'dispostable.com', 'maildrop.cc', 'mailnesia.com', 'mintemail.com', 'mohmal.com',
+  'fakeinbox.com', 'fakemail.net', 'emailondeck.com', 'mailcatch.com', 'mytemp.email', 'burnermail.io', 'inboxkitten.com',
+  'getairmail.com', 'discard.email', 'spamgourmet.com', 'mailpoof.com', 'moakt.com', 'tempinbox.com', 'emailfake.com',
+  'crazymailing.com', 'mail.tm', 'mail.gw', 'tempr.email', 'byom.de', 'harakirimail.com', 'mvrht.net', 'example.com',
+]);
+
+/** True for an address at a throwaway inbox service. */
+export const isDisposableEmail = (email: string) => {
+  const domain = email.trim().toLowerCase().split('@').pop() || '';
+  const parts = domain.split('.');
+  for (let i = 0; i < parts.length - 1; i += 1) {
+    if (DISPOSABLE_EMAIL_DOMAINS.has(parts.slice(i).join('.'))) return true;
+  }
+  return false;
+};

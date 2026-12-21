@@ -4,12 +4,13 @@ import jwt from 'jsonwebtoken';
 export const DEMO_USERNAME = 'demo';
 export const SESSION_DURATION = '12h';
 
-// Each "Try the demo" visitor gets a private, throwaway guest identity so two visitors
-// never see or change each other's saved articles. Guest saves expire with the session.
+// Each "Try as guest" visitor gets a private, throwaway guest identity (a random, unguessable ID)
+// so two visitors never see or change each other's saved articles. A guest lasts one hour: then the
+// pass stops working and the database deletes everything that guest saved (Bryen, 2026-12-21).
 export const GUEST_PREFIX = 'guest-';
-export const GUEST_SESSION_SECONDS = 24 * 60 * 60;
+export const GUEST_SESSION_SECONDS = 60 * 60;
 
-export const createGuestUsername = () => `${GUEST_PREFIX}${crypto.randomBytes(9).toString('hex')}`;
+export const createGuestUsername = () => `${GUEST_PREFIX}${crypto.randomBytes(16).toString('hex')}`;
 
 export const isGuestUsername = (username: string) => username.toLowerCase().startsWith(GUEST_PREFIX);
 
@@ -20,8 +21,9 @@ export const isReservedUsername = (usernameNormalized: string) =>
 export const createGuestSessionToken = (secret: string) =>
   jwt.sign({ username: createGuestUsername(), guest: true }, secret, { expiresIn: GUEST_SESSION_SECONDS });
 
-export const createSessionToken = (username: string, secret: string) =>
-  jwt.sign({ username }, secret, { expiresIn: SESSION_DURATION });
+/** `sv` is the account's session version: changing the password raises it, which ends every older pass. */
+export const createSessionToken = (username: string, secret: string, sessionVersion = 0) =>
+  jwt.sign({ username, sv: sessionVersion }, secret, { expiresIn: SESSION_DURATION });
 
 export const verifySessionToken = (token: string, secret: string) =>
   jwt.verify(token, secret, { algorithms: ['HS256'] });

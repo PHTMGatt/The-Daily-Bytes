@@ -30,7 +30,17 @@ after(() => app.close());
 beforeEach(startRound);
 
 // `token` sends that exact token instead of a fresh one for `user` (for forged or broken tokens).
+// Signing in needs a real account now (a pass for a deleted account is refused), so `user` gets one.
+const ensureAccount = (user) => {
+  const users = db.collection('users');
+  const key = user.toLowerCase();
+  if (!users.docs.some((doc) => doc.usernameNormalized === key)) {
+    users.add({ username: user, usernameNormalized: key, email: `${key}@example.test`, emailNormalized: `${key}@example.test`, passwordHash: 'x', createdAt: new Date(), emailVerified: true });
+  }
+};
+
 export const call = (method, path, { body, user = 'reader', token } = {}) => {
+  if (user && token === undefined) ensureAccount(user);
   const bearer = token ?? (user ? createSessionToken(user, process.env.JWT_SECRET_KEY) : '');
   return app.send(method, path, {
     body,

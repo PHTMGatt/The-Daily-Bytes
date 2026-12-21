@@ -136,7 +136,7 @@ jobs:
             set -eu
             docker run --rm --network host -v "$PWD:/app" -w /app \
               -e TARGET_URL -e FUZZ_GET_PATHS='/api/health /api/saved?x={}' \
-              -e FUZZ_POST_PATHS='/api/auth/login /api/auth/register /api/saved' \
+              -e FUZZ_POST_PATHS='/api/auth/login /api/auth/register /api/saved /api/auth/forgot-password /api/auth/reset-password /api/auth/verify-email /api/auth/resend-verification' \
               node:22-bookworm node .github/scripts/api-fuzz.mjs
       - run:
           name: Passive ZAP baseline on 127.0.0.1, then GO / NO-GO

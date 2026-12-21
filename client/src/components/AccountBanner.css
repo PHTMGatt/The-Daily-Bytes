@@ -1,0 +1,38 @@
+.account-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--db-border);
+  border-left: 3px solid var(--db-accent);
+  border-radius: 10px;
+  background: var(--db-panel);
+  color: var(--db-text);
+  font-size: 0.92rem;
+}
+
+.account-banner a,
+.account-banner button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--db-accent);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.account-banner a:hover,
+.account-banner button:hover,
+.account-banner a:focus-visible,
+.account-banner button:focus-visible {
+  text-decoration: underline;
+}
+
+.account-banner-note {
+  color: var(--db-muted);
+}
