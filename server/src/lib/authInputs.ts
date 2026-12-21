@@ -30,6 +30,11 @@ const COMMON_PASSWORDS = new Set([
 /** True for a password that is on every attacker's first-guess list. */
 export const isCommonPassword = (password: string) => COMMON_PASSWORDS.has(password.trim().toLowerCase());
 
+// New usernames use plain letters, digits, dot, dash and underscore. Look-alike letters from other
+// alphabets (a Cyrillic "а" in "аlice") or invisible characters could otherwise copy someone's name.
+// Accounts made before keep signing in as they are.
+export const isValidNewUsername = (username: string) => /^[A-Za-z0-9](?:[A-Za-z0-9._-]{1,38})[A-Za-z0-9]$/.test(username);
+
 const EMAIL_MAX_LENGTH = 254;
 
 export const isValidEmail = (value: unknown) => {

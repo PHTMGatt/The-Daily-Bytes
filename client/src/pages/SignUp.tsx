@@ -115,6 +115,9 @@ const SignUp = () => {
         <p className="auth-footer">
           Already registered? <Link to="/login" state={state}>Sign in</Link>
         </p>
+        <p className="auth-footer auth-small">
+          <Link to="/privacy">How we handle your data</Link>
+        </p>
       </div>
     </section>
   );

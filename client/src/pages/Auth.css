@@ -225,3 +225,52 @@
 .auth-note + .auth-demo {
   margin-top: 0.75rem;
 }
+
+.auth-doc h2 {
+  margin: 1.4rem 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.auth-doc ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--db-muted);
+  line-height: 1.55;
+}
+
+.auth-doc li + li {
+  margin-top: 0.35rem;
+}
+
+.auth-doc strong {
+  color: var(--db-text);
+}
+
+.auth-doc a {
+  color: var(--db-accent);
+}
+
+.auth-doc-date {
+  margin: 0.5rem 0 0;
+  color: var(--db-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.auth-check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0.5rem 0 0.25rem;
+  color: var(--db-text);
+}
+
+.auth-small {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.auth-small a {
+  color: var(--db-muted);
+  font-weight: 600;
+}

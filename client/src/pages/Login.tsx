@@ -128,6 +128,9 @@ const Login = () => {
         <p className="auth-footer">
           New reader? <Link to="/signup" state={state}>Create an account</Link>
         </p>
+        <p className="auth-footer auth-small">
+          <Link to="/privacy">Privacy</Link>
+        </p>
       </div>
     </section>
   );

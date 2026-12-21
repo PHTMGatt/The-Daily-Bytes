@@ -211,3 +211,34 @@ test('the local mail catcher can never run in production, and links need https t
     }
   }
 });
+
+test('reset links last 15 minutes', async () => {
+  const { TOKEN_LIFETIME_SECONDS } = await import('../dist/lib/authTokens.js');
+  assert.equal(TOKEN_LIFETIME_SECONDS.reset, 15 * 60);
+});
+
+test('look-alike and invisible characters are refused in new usernames', async () => {
+  for (const username of ['аlice', 'ali\u200bce', 'ＡＬＩＣＥ', 'al ice', 'alice!', '-alice', 'a']) {
+    const answer = await post('/register', { username, email: `look${address}@inbox.test`, password: 'Sturdy-Pass-2026' });
+    assert.equal(answer.status, 400, JSON.stringify(username));
+  }
+  assert.equal((await post('/register', { username: 'plain.name_1-ok', email: 'plain@inbox.test', password: 'Sturdy-Pass-2026' })).status, 201);
+});
+
+test('a reader can delete their account and everything saved with it', async () => {
+  const { json } = await register('leaver', 'Leaving-Pass-2026');
+  for (const doc of db.collection('users').docs) if (doc.usernameNormalized === 'leaver') doc.emailVerified = true;
+  assert.equal((await save(json.token, 31)).status, 201);
+  const del = (body, token = json.token) => auth.send('POST', '/api/auth/delete-account', { body, headers: { authorization: `Bearer ${token}` }, ip: ip() });
+
+  assert.equal((await auth.send('POST', '/api/auth/delete-account', { body: { password: 'Leaving-Pass-2026' }, ip: ip() })).status, 401, 'needs a sign-in');
+  assert.equal((await del({ password: 'wrong-password-1' })).status, 401, 'needs the right password');
+  const guest = (await post('/demo')).json.token;
+  assert.equal((await del({ password: 'x' }, guest)).status, 400);
+
+  assert.equal((await del({ password: 'Leaving-Pass-2026' })).status, 200);
+  assert.equal(db.collection('users').docs.some((d) => d.usernameNormalized === 'leaver'), false);
+  assert.equal(db.collection('saved_articles').docs.some((d) => d.usernameNormalized === 'leaver'), false);
+  assert.equal(db.collection('auth_tokens').docs.some((d) => d.usernameNormalized === 'leaver'), false);
+  assert.equal((await me(json.token)).status, 401, 'the old pass dies with the account');
+});

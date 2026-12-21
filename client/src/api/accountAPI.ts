@@ -44,3 +44,5 @@ export const readLinkToken = () => {
   if (match) window.history.replaceState(null, '', window.location.pathname);
   return match ? match[1] : '';
 };
+
+export const deleteAccount = (password: string) => post('delete-account', { password }, true);

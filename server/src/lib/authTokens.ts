@@ -18,7 +18,7 @@ export interface DailyBytesAuthToken {
 }
 
 export const TOKEN_LIFETIME_SECONDS: Record<TokenKind, number> = {
-  reset: 30 * 60,
+  reset: 15 * 60, // the pre-launch checklist's limit (item 17)
   verify: 24 * 60 * 60,
 };
 

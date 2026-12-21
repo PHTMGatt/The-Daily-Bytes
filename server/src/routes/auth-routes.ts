@@ -10,6 +10,7 @@ import { fingerprint, securityLog } from '../lib/securityLog.js';
 import {
   isDisposableEmail,
   isValidEmail,
+  isValidNewUsername,
   isCommonPassword,
   isValidNewPassword,
   normalizeAccountKey,
@@ -43,7 +44,7 @@ router.use(
 
 // Email links: few per address, so nobody can use the site to flood someone's inbox or guess codes.
 router.use(
-  ['/forgot-password', '/reset-password', '/verify-email', '/resend-verification'],
+  ['/forgot-password', '/reset-password', '/verify-email', '/resend-verification', '/delete-account'],
   createRateLimitMiddleware({
     windowMs: 15 * 60 * 1000,
     max: 10,
@@ -139,6 +140,10 @@ router.post('/register', asyncRoute(async (req: Request, res: Response) => {
     return res.status(400).json({ message: 'Username, email, and password are required.' });
   }
 
+  if (!isValidNewUsername(username)) {
+    return res.status(400).json({ message: 'Use a 3–40 character username of plain letters, numbers, dots, dashes or underscores.' });
+  }
+
   if (
     username.length < 3 ||
     username.length > 40 ||
@@ -191,7 +196,7 @@ router.post('/register', asyncRoute(async (req: Request, res: Response) => {
   }
 }));
 
-const FORGOT_ANSWER = 'If that email has an account, we sent a link to reset the password. It works for 30 minutes.';
+const FORGOT_ANSWER = 'If that email has an account, we sent a link to reset the password. It works for 15 minutes.';
 
 // Same answer, same speed, whether or not the email has an account: the work happens after replying.
 router.post('/forgot-password', asyncRoute(async (req: Request, res: Response) => {
@@ -304,6 +309,36 @@ router.post('/resend-verification', asyncRoute(async (req: Request, res: Respons
   }
   await sendVerification(user);
   return res.json({ message: 'We sent a new link. Check your inbox.' });
+}));
+
+/**
+ * Deletes the signed-in reader's account and everything stored for it (saves, open email links).
+ * Needs the password again, and counts wrong ones toward the same per-account lock as sign-in.
+ */
+router.post('/delete-account', asyncRoute(async (req: Request, res: Response) => {
+  const session = await sessionOr401(req, res);
+  if (!session) return;
+  if (session.guest) return res.status(400).json({ message: 'Guest sessions delete themselves when the hour ends.' });
+
+  const password = readPassword(req.body?.password);
+  const key = session.usernameNormalized;
+  if (!accountFailures.check(key).allowed) {
+    return res.status(429).json({ message: 'Too many wrong passwords for this account. Please wait a few minutes and try again.' });
+  }
+  const user = await users().findOne({ usernameNormalized: key });
+  if (!user) return res.status(401).json({ message: 'Please sign in again.' });
+  if (!password || !(await bcrypt.compare(password, user.passwordHash))) {
+    accountFailures.hit(key);
+    securityLog('delete_refused', { account: fingerprint(key) });
+    return res.status(401).json({ message: 'That password is not right.' });
+  }
+
+  await getDb().collection('saved_articles').deleteMany({ usernameNormalized: key });
+  await getDb().collection('auth_tokens').deleteMany({ usernameNormalized: key });
+  await users().deleteOne({ usernameNormalized: key });
+  accountFailures.reset(key);
+  securityLog('account_deleted', { account: fingerprint(key) });
+  return res.json({ message: 'Your account and everything saved with it are deleted.' });
 }));
 
 /** Who the pass belongs to, for the site's banners: guest time left, or whether the email is confirmed. */

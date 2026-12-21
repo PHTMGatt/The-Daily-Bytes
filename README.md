@@ -49,7 +49,7 @@ The app runs on Render's free plan, so the first visit after a quiet spell can t
 
 - **Passwords:** hashed with bcrypt (cost 12). Plain passwords are never stored.
 - **Sessions:** signed JWTs with an expiry (12 hours for readers, 1 hour for guests) sent as a bearer token. There are no cookies, so no CSRF surface. Changing the password ends every older session.
-- **Accounts:** sign-up refuses the most common passwords and throwaway inboxes. With email switched on, new readers confirm their address before they can save stories, and "Forgot password?" emails a one-time link (30 minutes, single use, only its SHA-256 is stored; the same answer whether or not the email has an account). After 10 wrong passwords an account is locked for 15 minutes, whatever address the guesses come from.
+- **Accounts:** sign-up refuses the most common passwords and throwaway inboxes. With email switched on, new readers confirm their address before they can save stories, and "Forgot password?" emails a one-time link (15 minutes, single use, only its SHA-256 is stored; the same answer whether or not the email has an account). After 10 wrong passwords an account is locked for 15 minutes, whatever address the guesses come from.
 - **Guests:** each guest gets a random 128-bit ID and their own space. After an hour the guest is signed out and the database deletes everything they saved.
 - **Browser rules:** a strict same-origin Content Security Policy and Cross-Origin-Resource-Policy.
 - **Secrets:** every provider key and the JWT secret are server-side environment variables. `.env` is gitignored and CI fails if a secret file is tracked.
@@ -57,7 +57,7 @@ The app runs on Render's free plan, so the first visit after a quiet spell can t
 - **News allowance:** at most 300 Mediastack calls a day (`NEWS_DAILY_CALLS`). Half is kept for the three feeds the site opens with (games, tech, latest), so one visitor's searches cannot use it all. When a share runs out, stories come from saved results and the free RSS feeds. The count lives in the server's memory, so every restart, deploy or Render wake-up starts it again, and a second server instance would count separately. It limits the damage; it is not an exact daily cap.
 - **Headers:** a restrictive set (frame-ancestors none, nosniff, referrer and permissions policies, HSTS always in production). There is no CORS middleware, so the API is same-origin only.
 - **Data access:** saved articles are keyed by the username from the verified token. Queries use fixed fields with normalized input.
-- **Automated checks:** gitleaks secret scan, `npm audit` on production dependencies, and a config check on every pull request. The full checklist, including what was not verified, is in [SECURITY_REPORT.md](SECURITY_REPORT.md).
+- **Automated checks:** gitleaks secret scan, `npm audit` on production dependencies, and a config check on every pull request. The full checklist, including what was not verified, is in [SECURITY_REPORT.md](SECURITY_REPORT.md). Security, login and data rules, the threat map and the launch checklist are in [SECURITY.md](SECURITY.md).
 
 ## Highlights
 
@@ -191,6 +191,7 @@ POST /api/auth/forgot-password
 POST /api/auth/reset-password
 POST /api/auth/verify-email
 POST /api/auth/resend-verification
+POST /api/auth/delete-account
 GET  /api/auth/me
 GET  /api/news/:category?
 GET  /api/saved?offset=0
@@ -206,7 +207,7 @@ News provider credentials stay server-side; the React client never receives the 
 
 ### App routes
 
-`/` (Featured), `/games`, `/tech`, `/trending`, `/saved`, `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/verify-email`. Old `/dailybyte` and `/?q=` links open Games.
+`/` (Featured), `/games`, `/tech`, `/trending`, `/saved`, `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/verify-email`, `/privacy`, `/delete-account`. Old `/dailybyte` and `/?q=` links open Games.
 
 ## Data
 

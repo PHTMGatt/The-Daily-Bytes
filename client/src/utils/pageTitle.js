@@ -8,6 +8,11 @@ const NAMES = {
   '/trending': 'Trending',
   '/saved': 'Saved stories',
   '/login': 'Sign in',
+  '/forgot-password': 'Forgot password',
+  '/reset-password': 'New password',
+  '/verify-email': 'Confirm email',
+  '/privacy': 'Privacy',
+  '/delete-account': 'Delete account',
   '/signup': 'Create account',
 };
 
