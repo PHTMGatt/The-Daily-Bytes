@@ -29,12 +29,15 @@ before(async () => {
 after(() => app.close());
 beforeEach(startRound);
 
-export const call = (method, path, { body, user = 'reader' } = {}) =>
-  app.send(method, path, {
+// `token` sends that exact token instead of a fresh one for `user` (for forged or broken tokens).
+export const call = (method, path, { body, user = 'reader', token } = {}) => {
+  const bearer = token ?? (user ? createSessionToken(user, process.env.JWT_SECRET_KEY) : '');
+  return app.send(method, path, {
     body,
     ip: `10.2.0.${visitor}`,
-    headers: user ? { authorization: `Bearer ${createSessionToken(user, process.env.JWT_SECRET_KEY)}` } : {},
+    headers: bearer ? { authorization: `Bearer ${bearer}` } : {},
   });
+};
 
 // Saves made before slots and size limits existed: no slot number, any length.
 export const oldSave = (i, extra = {}) => ({
