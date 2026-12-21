@@ -9,7 +9,7 @@ import ErrorPage from './pages/ErrorPage';
 import DailyByte from './pages/DailyByte';
 import Home from './pages/Home';
 
-// For you (the landing page) and the gaming and tech hubs ship in the first bundle; other pages load with their route.
+// Featured (the landing page) and the gaming and tech hubs ship in the first bundle; other pages load with their route.
 const lazyPage = (load: () => Promise<{ default: ComponentType }>) => async () => ({
   Component: (await load()).default,
 });
@@ -22,7 +22,7 @@ const router = createBrowserRouter([
     // Opening a lazy page directly: stay blank for the moment its chunk takes to arrive.
     hydrateFallbackElement: <></>,
     children: [
-      // For you is the landing page; an old /?q=... search link opens it in Games.
+      // Featured is the landing page; an old /?q=... search link opens it in Games.
       { index: true, element: <Home /> },
       { path: 'games', element: <DailyByte key="gaming" /> },
       { path: 'login', lazy: lazyPage(() => import('./pages/Login')) },
@@ -35,7 +35,7 @@ const router = createBrowserRouter([
       { path: 'sports', element: <Navigate to="/" replace /> },
       { path: 'health', element: <Navigate to="/" replace /> },
       { path: 'trending', lazy: lazyPage(() => import('./pages/Trending')) },
-      // Daily Horoscope was removed (Bryen, 2026-12-02); old links land on For you.
+      // Daily Horoscope was removed (Bryen, 2026-12-02); old links land on Featured.
       { path: 'horoscope', element: <Navigate to="/" replace /> },
       { path: 'tech', element: <DailyByte key="tech" hub="tech" /> },
       { path: 'technology', element: <Navigate to="/tech" replace /> },

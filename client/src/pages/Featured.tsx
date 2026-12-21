@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { FiRefreshCw } from 'react-icons/fi';
 import SaveToast from '../components/SaveToast';
 import StoryCard, { StoryArticle, StoryVariant } from '../components/StoryCard';
@@ -11,7 +11,7 @@ import auth from '../utils/auth';
 import { followSavedMarks, savedUrlKey } from '../utils/savedMarks.js';
 import { getArticleImage } from '../utils/articleImage';
 import { getArticleSource } from '../utils/articleSource.js';
-import { cleanSummary } from '../utils/storyText.js';
+import { cleanSummary, matchStoryTag } from '../utils/storyText.js';
 import { choosePicks, findTrending, groupStories } from '../utils/forYou.js';
 import { hasHistory, chipKey } from '../utils/taste.js';
 import { recordChip, recordOpen, taste, TASTE_CHIPS } from '../utils/tasteStore';
@@ -20,23 +20,34 @@ import { useIsPhone } from '../utils/useIsPhone';
 import { SLOW_WAIT_TEXT, useSlowNotice } from '../utils/useSlowNotice';
 import '../components/ChipStrip.css';
 import './DailyByte.css';
-import './ForYou.css';
+import './Featured.css';
 
-type Pick = { label: string; query: string; kind: 'game' | 'tech'; reason: 'taste' | 'default' | 'trending' };
+type Kind = 'game' | 'tech';
+type Pick = { label: string; query: string; kind: Kind; reason: 'taste' | 'default' | 'trending' };
 
 const POOL_SIZE = 24;
+const ROW = 3;
+const ROW_OPEN = 9;
 const MORE_STEP = 6;
 
 const gameChips = HUBS.gaming.mine.map(([label, query]) => ({ label, query, kind: 'game' as const }));
 const techChips = HUBS.tech.mine.map(([label, query]) => ({ label, query, kind: 'tech' as const }));
 const TASTE_PICKS = [...gameChips, ...techChips];
-const hubPath = (pick: Pick) => (pick.kind === 'tech' ? HUBS.tech.path : HUBS.gaming.path);
+const BADGE_CHIPS = {
+  game: [...HUBS.gaming.mine, ...HUBS.gaming.topics],
+  tech: [...HUBS.tech.mine, ...HUBS.tech.topics],
+};
+const hubPath = (kind: Kind) => (kind === 'tech' ? HUBS.tech.path : HUBS.gaming.path);
 
-export default function ForYou() {
+/**
+ * Featured: the landing page. The biggest games and tech stories right now (editable defaults in
+ * config/featured.ts, one Trending slot), or the reader's own picks once they have used Games and Tech.
+ */
+export default function Featured() {
   const location = useLocation();
   const navigate = useNavigate();
   const isPhone = useIsPhone();
-  const [articles, setArticles] = useState<StoryArticle[]>([]);
+  const [feeds, setFeeds] = useState<{ game: StoryArticle[]; tech: StoryArticle[] }>({ game: [], tech: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -57,12 +68,16 @@ export default function ForYou() {
     Promise.allSettled([
       retrieveNews(undefined, 1, POOL_SIZE, HUBS.gaming.defaultTopic),
       retrieveNews(undefined, 1, POOL_SIZE, HUBS.tech.defaultTopic),
-    ]).then((results) => {
+    ]).then(([games, tech]) => {
       if (!requestGuard.isCurrent(token)) return;
-      const loaded = results.flatMap((r) => (r.status === 'fulfilled' && Array.isArray(r.value?.articles) ? r.value.articles : []));
-      setArticles(loaded);
-      const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
-      if (!loaded.length && failed) setError(failed.reason instanceof Error ? failed.reason.message : 'Unable to load stories right now.');
+      const list = (r: PromiseSettledResult<{ articles?: StoryArticle[] }>) =>
+        (r.status === 'fulfilled' && Array.isArray(r.value?.articles) ? r.value.articles : []);
+      const next = { game: list(games), tech: list(tech) };
+      setFeeds(next);
+      const failed = [games, tech].find((r): r is PromiseRejectedResult => r.status === 'rejected');
+      if (!next.game.length && !next.tech.length && failed) {
+        setError(failed.reason instanceof Error ? failed.reason.message : 'Unable to load stories right now.');
+      }
     }).finally(() => {
       if (requestGuard.isCurrent(token)) setLoading(false);
     });
@@ -76,10 +91,13 @@ export default function ForYou() {
     onAccountChange: () => setSaveNotice(''),
   }), []);
 
+  const articles = [...feeds.game, ...feeds.tech];
   const slowLoad = useSlowNotice(loading && articles.length === 0);
 
-  const candidates = [...FEATURED_DEFAULTS, ...TASTE_PICKS];
-  const trending = findTrending(articles, candidates, tasteNow.at, { windowMs: TRENDING_WINDOW_MS, minSources: TRENDING_MIN_SOURCES });
+  const trending = findTrending(articles, [...FEATURED_DEFAULTS, ...TASTE_PICKS], tasteNow.at, {
+    windowMs: TRENDING_WINDOW_MS,
+    minSources: TRENDING_MIN_SOURCES,
+  });
   const picks = choosePicks({
     tasteChips: TASTE_PICKS,
     defaults: FEATURED_DEFAULTS,
@@ -92,11 +110,15 @@ export default function ForYou() {
   const grouped = groupStories(articles, picks);
   const byPick = (pick: Pick) => grouped.byPick(pick) as StoryArticle[];
   const rest = grouped.rest as StoryArticle[];
+  const techUrls = new Set(feeds.tech.map((a) => a.url));
+  const kindOf = (article: StoryArticle): Kind => (techUrls.has(article.url) && !feeds.game.some((a) => a.url === article.url) ? 'tech' : 'game');
 
+  // Badge: the featured topic the story is about, else the game, part or topic it names (as on Games and Tech).
   const tagFor = (article: StoryArticle) => {
     const pick = picks.find((p) => byPick(p).includes(article));
-    if (!pick) return 'For you';
-    return pick.reason === 'trending' ? `Trending · ${pick.label}` : pick.label;
+    if (pick) return pick.label;
+    const kind = kindOf(article);
+    return matchStoryTag(article, BADGE_CHIPS[kind], kind === 'tech' ? HUBS.tech.fallbackTag : HUBS.gaming.fallbackTag);
   };
 
   const resetPicks = () => {
@@ -106,7 +128,7 @@ export default function ForYou() {
 
   const openPick = (pick: Pick) => {
     recordChip(pick.query);
-    navigate(`${hubPath(pick)}?q=${encodeURIComponent(pick.query)}`);
+    navigate(`${hubPath(pick.kind)}?q=${encodeURIComponent(pick.query)}`);
   };
 
   const toggleSaved = async (article: StoryArticle) => {
@@ -136,7 +158,7 @@ export default function ForYou() {
           image: getArticleImage(article),
           source: getArticleSource(article),
           publishedAt: article.publishedAt || article.published_at || '',
-          topic: tagFor(article).replace(/^Trending · /, ''),
+          topic: tagFor(article),
         });
         if (auth.getToken() !== reader) return;
         setSavedUrls((current) => new Set(current).add(savedUrlKey(saved?.url || article.url)));
@@ -161,78 +183,83 @@ export default function ForYou() {
         saved={savedUrls.has(savedUrlKey(article.url))}
         saving={savingUrl === article.url}
         onToggleSave={extra?.showImage === false ? undefined : toggleSaved}
-        onOpen={() => recordOpen(tag.replace(/^Trending · /, ''))}
+        onOpen={() => recordOpen(tag)}
         {...extra}
       />
     );
   };
 
+  // Lead = newest story of the strongest pick that has one; Top stories = the newest of each other pick.
   const withStories = picks.filter((pick) => byPick(pick).length > 0);
-  const lead = withStories[0] ? byPick(withStories[0])[0] : rest[0];
-  const railStories = withStories.slice(1).map((pick) => byPick(pick)[0]).filter((a) => a && a !== lead);
-  const used = new Set([lead, ...railStories]);
+  const lead = withStories[0] ? byPick(withStories[0])[0] : articles[0];
+  const rail = withStories.slice(1).map((pick) => byPick(pick)[0]).filter((a) => a && a !== lead);
+  const used = new Set<StoryArticle>([lead, ...rail].filter(Boolean));
 
-  // "Your games" / "Your tech": the newest story of each pick of that kind, then the rest behind Show all.
-  const row = (kind: 'game' | 'tech') => {
-    const own = picks.filter((pick) => pick.kind === kind);
-    const first = own.map((pick) => byPick(pick).find((a) => !used.has(a))).filter(Boolean) as StoryArticle[];
-    const others = own.flatMap((pick) => byPick(pick)).filter((a) => !used.has(a) && !first.includes(a));
-    return { first, others };
+  // Gaming / Tech rows: featured-topic stories of that kind first, then the rest of that feed, so a row is never half empty.
+  const rowFor = (kind: Kind) => {
+    const fromPicks = picks.filter((p) => p.kind === kind).flatMap((p) => byPick(p));
+    const fromFeed = (kind === 'tech' ? feeds.tech : feeds.game);
+    const list: StoryArticle[] = [];
+    for (const a of [...fromPicks, ...fromFeed]) if (!used.has(a) && !list.includes(a)) list.push(a);
+    return list;
   };
-  const games = row('game');
-  const tech = row('tech');
-  for (const a of [...games.first, ...games.others, ...tech.first, ...tech.others]) used.add(a);
-  const more = rest.filter((a) => !used.has(a));
+  const gaming = rowFor('game').slice(0, ROW_OPEN);
+  gaming.slice(0, openRows.game ? ROW_OPEN : ROW).forEach((a) => used.add(a));
+  const tech = rowFor('tech').slice(0, ROW_OPEN);
+  tech.slice(0, openRows.tech ? ROW_OPEN : ROW).forEach((a) => used.add(a));
+  const more = [...rest, ...articles].filter((a, i, all) => !used.has(a) && all.indexOf(a) === i);
 
-  const section = (id: string, title: string, data: { first: StoryArticle[]; others: StoryArticle[] }) => {
-    if (!data.first.length) return null;
+  const row = (id: Kind, title: string, list: StoryArticle[]) => {
+    if (!list.length) return null;
     const open = !!openRows[id];
-    const shown = open ? [...data.first, ...data.others].slice(0, 9) : data.first.slice(0, 3);
-    const canOpen = data.first.length + data.others.length > 3;
     return (
-      <section aria-labelledby={`fy-${id}`}>
+      <section aria-labelledby={`ft-${id}`}>
         <div className="db-section-title">
-          <h2 id={`fy-${id}`}>{title}</h2>
-          {canOpen && (
+          <h2 id={`ft-${id}`}>{title}</h2>
+          <button type="button" className="db-see-all" onClick={() => navigate(hubPath(id))}>
+            Open {id === 'tech' ? 'Tech' : 'Games'}
+          </button>
+        </div>
+        <div className="db-news-grid" id={`ft-${id}-grid`}>
+          {list.slice(0, open ? ROW_OPEN : ROW).map((article) => card(article, 'standard'))}
+        </div>
+        {list.length > ROW && (
+          <div className="ft-row-toggle">
             <button
               type="button"
               className="db-see-all"
               aria-expanded={open}
-              aria-controls={`fy-${id}-grid`}
+              aria-controls={`ft-${id}-grid`}
               onClick={() => setOpenRows((rows) => ({ ...rows, [id]: !open }))}
             >
-              {open ? 'Show less' : 'Show all'}
+              {open ? 'Show less' : `Show more ${title.toLowerCase()}`}
             </button>
-          )}
-        </div>
-        <div className="db-news-grid" id={`fy-${id}-grid`}>
-          {shown.map((article) => card(article, 'standard'))}
-        </div>
+          </div>
+        )}
       </section>
     );
   };
 
   return (
-    <div className="dailybyte-page for-you-page">
-      <header className="fy-header">
-        <h1>For you</h1>
-        <p className="fy-sub">
+    <div className="dailybyte-page featured-page">
+      <header className="ft-header">
+        <h1>Featured</h1>
+        <p className="ft-sub">
           {learned ? (
-            <>Sorted by what you use.{' '}<button type="button" className="chip-reset" onClick={resetPicks}>Reset my picks</button></>
+            <>Picked from what you read.{' '}<button type="button" className="chip-reset" onClick={resetPicks}>Reset</button></>
           ) : (
-            'The biggest things in games and tech right now. Use Games and Tech and this page learns what you like.'
+            'The biggest stories in games and tech right now.'
           )}
         </p>
       </header>
 
-      <div className="fy-picks" role="group" aria-label="Your top picks">
+      <div className="chip-row ft-topics" role="group" aria-label="Featured topics">
         {picks.map((pick) => (
-          <button type="button" key={pick.label} className={`chip${pick.reason === 'trending' ? ' fy-trending' : ''}`} onClick={() => openPick(pick)}>
-            {pick.reason === 'trending' && <span className="fy-trending-label">Trending</span>}
+          <button type="button" key={pick.label} className="chip" onClick={() => openPick(pick)}>
+            {pick.reason === 'trending' && <span className="ft-trending">Trending</span>}
             {pick.label}
           </button>
         ))}
-        <Link className="chip chip-more" to={HUBS.gaming.path}>+ Add games or gear</Link>
       </div>
 
       <SaveToast message={saveNotice} onDone={() => setSaveNotice('')} />
@@ -240,7 +267,7 @@ export default function ForYou() {
       {loading && !articles.length ? (
         <div className="db-loading-card" role="status">
           <FiRefreshCw className="spin" aria-hidden="true" />
-          <span>Loading your picks…</span>
+          <span>Loading featured stories…</span>
           {slowLoad && <span className="db-slow-note">{SLOW_WAIT_TEXT}</span>}
         </div>
       ) : error ? (
@@ -252,28 +279,28 @@ export default function ForYou() {
       ) : !lead ? (
         <div className="db-state-card">
           <h2>No stories found</h2>
-          <p>Nothing new on your picks right now. Try Games or Tech.</p>
+          <p>Nothing new right now. Try Games or Tech.</p>
           <button type="button" onClick={() => navigate(HUBS.gaming.path)}>Open Games</button>
         </div>
       ) : (
         <>
-          <div className={`db-front${railStories.length && !isPhone ? ' has-rail' : ''}`}>
+          <div className={`db-front${rail.length && !isPhone ? ' has-rail' : ''}`}>
             {card(lead, 'lead')}
-            {railStories.length > 0 && !isPhone && (
-              <section className="db-top-rail" aria-labelledby="fy-top-heading">
-                <h2 id="fy-top-heading" className="db-rail-heading">Top for you</h2>
-                {railStories.map((article, index) => card(article, 'compact', { rank: index + 1, showImage: false }))}
+            {rail.length > 0 && !isPhone && (
+              <section className="db-top-rail" aria-labelledby="ft-top-heading">
+                <h2 id="ft-top-heading" className="db-rail-heading">Top stories</h2>
+                {rail.map((article, index) => card(article, 'compact', { rank: index + 1, showImage: false }))}
               </section>
             )}
           </div>
 
-          {section('games', 'Your games', games)}
-          {section('tech', 'Your tech', tech)}
+          {row('game', 'Gaming', gaming)}
+          {row('tech', 'Tech', tech)}
 
           {more.length > 0 && (
-            <section aria-labelledby="fy-more">
+            <section aria-labelledby="ft-more">
               <div className="db-section-title">
-                <h2 id="fy-more">More for you</h2>
+                <h2 id="ft-more">More stories</h2>
               </div>
               <div className="db-news-grid">
                 {more.slice(0, moreShown).map((article) => card(article, 'standard'))}

@@ -1,4 +1,4 @@
-// For you defaults: what a brand-new visitor sees before the page knows their taste.
+// Featured defaults: what a brand-new visitor sees before the page knows their taste.
 // Edit this list to change them. Order matters: the first is the lead, the last is the
 // "weakest" one that a Trending story may replace.
 

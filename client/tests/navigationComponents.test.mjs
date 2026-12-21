@@ -10,7 +10,7 @@ test('each place has one tab, with a name when its text is hidden', () => {
   const SideNav = loadComponent('components/SideNav', { 'react-router-dom': router });
   const links = [...elements(SideNav())].filter(({ type }) => type === router.Link);
   assert.deepEqual(links.map(({ props }) => [props.to, props['aria-label']]), [
-    ['/', 'For you'], ['/games', 'Games'], ['/tech', 'Tech'], ['/trending', 'Latest'], ['/saved', 'Saved'],
+    ['/', 'Featured'], ['/games', 'Games'], ['/tech', 'Tech'], ['/trending', 'Latest'], ['/saved', 'Saved'],
   ]);
 });
 

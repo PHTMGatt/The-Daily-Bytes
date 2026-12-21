@@ -1,5 +1,5 @@
-/* For you: a quiet one-line header and the picks row; everything below reuses the hub styles. */
-.fy-header {
+/* Featured: a quiet one-line header and one row of topics; everything below reuses the hub styles. */
+.ft-header {
   margin: 4px 2px 10px;
   display: flex;
   flex-wrap: wrap;
@@ -7,31 +7,25 @@
   gap: 4px 14px;
 }
 
-.fy-header h1 {
+.ft-header h1 {
   margin: 0;
   color: var(--db-text);
   font-size: 1.5rem;
   line-height: 1.2;
 }
 
-.fy-sub {
+.ft-sub {
   margin: 0;
   color: var(--db-muted);
   font-size: 0.88rem;
 }
 
-.fy-picks {
+/* One line of topics; on a phone it scrolls sideways instead of wrapping into a block. */
+.ft-topics {
   margin: 0 0 18px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
-.fy-picks .chip {
-  text-decoration: none;
-}
-
-.fy-trending-label {
+.ft-trending {
   padding: 2px 6px;
   border-radius: 4px;
   background: var(--db-text);
@@ -42,8 +36,14 @@
   text-transform: uppercase;
 }
 
+.ft-row-toggle {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}
+
 @media (max-width: 760px) {
-  .fy-header h1 {
+  .ft-header h1 {
     font-size: 1.3rem;
   }
 }
