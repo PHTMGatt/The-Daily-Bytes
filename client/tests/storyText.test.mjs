@@ -11,6 +11,20 @@ test('cleanSummary strips trailing "Read more" style noise', () => {
   assert.equal(cleanSummary('Patch notes are out. […]'), 'Patch notes are out.');
 });
 
+test('cleanSummary strips several pieces of noise in a row', () => {
+  assert.equal(cleanSummary('Out now. Read more... Continue reading [...] [+12 chars]…'), 'Out now.');
+  assert.equal(cleanSummary('Read more...read more...'), '');
+});
+
+test('cleanSummary stays fast on a hostile feed', () => {
+  for (const piece of ['...read more', '...continue reading', '......', '[...]', '[+1 chars]', '… ']) {
+    const started = performance.now();
+    cleanSummary(`Read more${piece.repeat(2000)}x`);
+    cleanSummary(`Read more${piece.repeat(2000)}`);
+    assert.ok(performance.now() - started < 1000, piece);
+  }
+});
+
 test('cleanSummary trims a mid-sentence cut back to the last full sentence', () => {
   const text = 'Workers at the studio voted to form a union this week. The deal covers pay, hours,';
   assert.equal(cleanSummary(text), 'Workers at the studio voted to form a union this week.');
