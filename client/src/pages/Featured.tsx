@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FiRefreshCw, FiStar } from 'react-icons/fi';
+import JumpTo from '../components/JumpTo';
 import SaveToast from '../components/SaveToast';
 import StoryCard, { StoryArticle, StoryVariant } from '../components/StoryCard';
-import { HUBS } from '../config/hubs';
+import { HUBS, jumpCopy } from '../config/hubs';
 import { FEATURED_COUNT, FEATURED_DEFAULTS, TRENDING_MIN_SOURCES, TRENDING_WINDOW_MS } from '../config/featured';
 import { retrieveNews } from '../api/mainNewsAPI';
 import { getSavedUrls, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
@@ -192,8 +193,7 @@ export default function Featured() {
   // Lead = newest story of the strongest pick that has one; Top stories = the newest of each other pick.
   const withStories = picks.filter((pick) => byPick(pick).length > 0);
   const lead = withStories[0] ? byPick(withStories[0])[0] : articles[0];
-  const rail = withStories.slice(1).map((pick) => byPick(pick)[0]).filter((a) => a && a !== lead);
-  const used = new Set<StoryArticle>([lead, ...rail].filter(Boolean));
+  const used = new Set<StoryArticle>([lead].filter(Boolean));
 
   // Gaming / Tech rows: featured-topic stories of that kind first, then the rest of that feed, so a row is never half empty.
   const rowFor = (kind: Kind) => {
@@ -284,13 +284,18 @@ export default function Featured() {
         </div>
       ) : (
         <>
-          <div className={`db-front${rail.length && !isPhone ? ' has-rail' : ''}`}>
+          {/* Lead + "Jump to" (the original side list, back by Bryen's ask 2026-12-21); phones use the topic row. */}
+          <div className={`db-front${isPhone ? '' : ' has-rail has-jump'}`}>
             {card(lead, 'lead')}
-            {rail.length > 0 && !isPhone && (
-              <section className="db-top-rail" aria-labelledby="ft-top-heading">
-                <h2 id="ft-top-heading" className="db-rail-heading">Top stories</h2>
-                {rail.map((article, index) => card(article, 'compact', { rank: index + 1, showImage: false }))}
-              </section>
+            {!isPhone && (
+              <JumpTo
+                id="ft-jump-heading"
+                items={picks.map((pick) => ({
+                  label: pick.label,
+                  copy: pick.reason === 'trending' ? 'Trending now across the news sites.' : jumpCopy(pick.label, pick.kind),
+                  onSelect: () => openPick(pick),
+                }))}
+              />
             )}
           </div>
 

@@ -1,7 +1,8 @@
 import { Router, Request, Response } from 'express';
 import { ObjectId, type Filter } from 'mongodb';
 import { DailyBytesSavedArticle, getDb } from '../../config/mongo.js';
-import { GUEST_SESSION_SECONDS, isGuestUsername, verifySessionToken } from '../../lib/authSession.js';
+import { GUEST_SESSION_SECONDS, isGuestUsername } from '../../lib/authSession.js';
+import { AuthRequiredError, readSession } from '../../lib/accountSession.js';
 import { asyncRoute } from '../../lib/asyncRoute.js';
 import { createRateLimitMiddleware } from '../../lib/rateLimit.js';
 import { normalizeSavedArticle, type SavedArticleSnapshot } from '../../lib/savedArticles.js';
@@ -22,28 +23,24 @@ router.use(
   })
 );
 
-const getJwtSecret = () => {
-  const secret = process.env.JWT_SECRET_KEY;
-  if (!secret) throw new Error('JWT_SECRET_KEY is required');
-  return secret;
+class EmailUnverifiedError extends Error {}
+
+/** The signed-in reader's account key. Saving needs a confirmed email (once email is switched on). */
+const getReader = async (req: Request) => {
+  const session = await readSession(req);
+  if (!session.emailVerified) throw new EmailUnverifiedError('EMAIL_UNVERIFIED');
+  return session;
 };
 
-const getUsernameFromRequest = (req: Request) => {
-  const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-  if (!token) throw new Error('AUTH_REQUIRED');
-
-  const payload = verifySessionToken(token, getJwtSecret());
-  if (typeof payload === 'string' || typeof payload.username !== 'string' || !payload.username.trim()) {
-    throw new Error('AUTH_REQUIRED');
-  }
-
-  return payload.username.trim().toLowerCase();
-};
+const getUsernameFromRequest = async (req: Request) => (await getReader(req)).usernameNormalized;
 
 const handleAuthError = (error: unknown, res: Response) => {
-  if (error instanceof Error && (error.message === 'AUTH_REQUIRED' || error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError')) {
+  if (error instanceof AuthRequiredError) {
     res.status(401).json({ message: 'Sign in to manage saved articles.' });
+    return true;
+  }
+  if (error instanceof EmailUnverifiedError) {
+    res.status(403).json({ code: 'EMAIL_UNVERIFIED', message: 'Confirm your email to save stories. Check your inbox for the link.' });
     return true;
   }
   return false;
@@ -51,7 +48,7 @@ const handleAuthError = (error: unknown, res: Response) => {
 
 router.get('/', asyncRoute(async (req: Request, res: Response) => {
   try {
-    const usernameNormalized = getUsernameFromRequest(req);
+    const usernameNormalized = await getUsernameFromRequest(req);
     const offset = Math.min(10_000, Math.max(0, Number.parseInt(String(req.query.offset), 10) || 0));
     // `before` and `after` are the saving time and id of the last story on the page before this one.
     // Tabs opened on an older version send only the time, or neither, and count with an offset.
@@ -77,7 +74,7 @@ router.get('/', asyncRoute(async (req: Request, res: Response) => {
 
 router.get('/urls', asyncRoute(async (req: Request, res: Response) => {
   try {
-    return res.json({ urls: await readSavedUrls(savedStories(), getUsernameFromRequest(req)) });
+    return res.json({ urls: await readSavedUrls(savedStories(), await getUsernameFromRequest(req)) });
   } catch (error) {
     if (handleAuthError(error, res)) return;
     console.error('Failed to load saved Daily Bytes addresses:', error);
@@ -87,7 +84,8 @@ router.get('/urls', asyncRoute(async (req: Request, res: Response) => {
 
 router.post('/', asyncRoute(async (req: Request, res: Response) => {
   try {
-    const usernameNormalized = getUsernameFromRequest(req);
+    const reader = await getReader(req);
+    const { usernameNormalized } = reader;
     let article: SavedArticleSnapshot;
     try {
       article = normalizeSavedArticle(req.body || {});
@@ -102,7 +100,8 @@ router.post('/', asyncRoute(async (req: Request, res: Response) => {
       usernameNormalized,
       ...article,
       savedAt,
-      ...(guest ? { expiresAt: new Date(savedAt.getTime() + GUEST_SESSION_SECONDS * 1000) } : {}),
+      // A guest's saves all end with the guest's hour, so nothing outlives the guest.
+      ...(guest ? { expiresAt: new Date(Math.min(reader.expiresAt || Infinity, savedAt.getTime() + GUEST_SESSION_SECONDS * 1000)) } : {}),
     });
     if (result === 'full') {
       return res.status(400).json({ message: `You can save up to ${cap} articles. Remove some to save more.` });
@@ -119,7 +118,7 @@ router.post('/', asyncRoute(async (req: Request, res: Response) => {
 
 router.delete('/', asyncRoute(async (req: Request, res: Response) => {
   try {
-    const usernameNormalized = getUsernameFromRequest(req);
+    const usernameNormalized = await getUsernameFromRequest(req);
 
     // A story whose address is too long to send can only be named by its id.
     if (req.query.id !== undefined) {

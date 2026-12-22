@@ -39,7 +39,7 @@ test('the page uses only the two opening feeds, so it adds no news calls', () =>
 
 test('Games and Tech say which section you are in: a visible name and one line', () => {
   const hubs = src('config/hubs.ts');
-  assert.match(hubs, /name: 'Games',\s*blurb: 'Gaming news/);
+  assert.match(hubs, /name: 'Gaming',\s*blurb: 'Gaming news/);
   assert.match(hubs, /name: 'Tech',\s*blurb: 'Hardware news/);
   const page = src('pages/DailyByte.tsx');
   assert.match(page, /<header className="page-header">/);

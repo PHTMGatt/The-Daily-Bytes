@@ -40,3 +40,14 @@ test('middleware responds 429 with Retry-After once the limit is exceeded', () =
   assert.equal(res.code, 429);
   assert.ok(Number(res.headers['Retry-After']) >= 1);
 });
+
+test('check() looks without counting, and reset() forgets a key', () => {
+  const limiter = new RateLimiter(1000, 2);
+  assert.equal(limiter.check('a', 0).allowed, true);
+  limiter.hit('a', 0);
+  limiter.hit('a', 1);
+  assert.equal(limiter.check('a', 2).allowed, false);
+  assert.equal(limiter.check('a', 2).allowed, false, 'checking twice does not add hits');
+  limiter.reset('a');
+  assert.equal(limiter.check('a', 3).allowed, true);
+});

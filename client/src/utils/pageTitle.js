@@ -3,11 +3,16 @@ import { getNavigationSearchValue } from './navigationSearch.js';
 const SITE = 'Daily Bytes';
 const NAMES = {
   '/': '',
-  '/games': 'Games',
+  '/games': 'Gaming',
   '/tech': 'Tech',
-  '/trending': 'Latest',
+  '/trending': 'Trending',
   '/saved': 'Saved stories',
   '/login': 'Sign in',
+  '/forgot-password': 'Forgot password',
+  '/reset-password': 'New password',
+  '/verify-email': 'Confirm email',
+  '/privacy': 'Privacy',
+  '/delete-account': 'Delete account',
   '/signup': 'Create account',
 };
 

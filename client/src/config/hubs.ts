@@ -18,11 +18,54 @@ export interface HubConfig {
   fallbackTag: string;
 }
 
+// One line under each "Jump to" row (copy from the original Daily Bytes; other chips get a plain line).
+export const JUMP_COPY: Record<string, string> = {
+  'Witcher 3': 'CDPR updates, mods, visuals and everything around the Continent.',
+  'Crimson Desert': 'Pearl Abyss updates, patches and Pywel news.',
+  'AC Black Flag': 'Black Flag Resynced, Kenway and Ubisoft news.',
+  'Apex Legends': 'Seasons, ranked, legends and Respawn updates.',
+  'NVIDIA': 'GeForce launches, drivers, DLSS, RTX hardware and GPU moves.',
+  'GPU Prices': 'Graphics card pricing, availability and new deals.',
+  'RAM + SSD': 'Memory, storage, DDR5 and SSD pricing.',
+  'Corsair': 'Dominator, XENEON, cases, iCUE and the rest of your build.',
+  'GTA 6': 'Rockstar news, trailers, leaks and launch talk.',
+  'The Witcher': 'The Witcher 4, the series and everything from CD Projekt Red.',
+  'AC Shadows': 'Updates, patches and Ubisoft news for Shadows.',
+  'Cyberpunk 2077': 'Patches, mods and what comes next for Night City.',
+  'Elden Ring': 'FromSoftware news, DLC and Nightreign.',
+  'Black Ops': 'Call of Duty seasons, maps and Treyarch news.',
+  'Hitman': 'IO Interactive news, new targets and Hitman updates.',
+  'Batman Arkham': 'Arkham games, Rocksteady and Batman game news.',
+  'Far Cry': 'Far Cry news and what Ubisoft has next.',
+  'ARK': 'ARK updates, DLC and Studio Wildcard news.',
+  'Rocket League': 'Seasons, esports and Psyonix updates.',
+  'CS2': 'Counter-Strike 2 updates, maps and majors.',
+  'DOOM': 'id Software news and everything DOOM.',
+  'RTX 5090': 'NVIDIA\'s flagship: prices, stock, drivers and benchmarks.',
+  'RTX 5080': 'Prices, stock, drivers and benchmarks.',
+  'Ryzen 9950X3D': 'AMD\'s X3D flagship: prices, BIOS updates and benchmarks.',
+  'Dominator Ti': 'Corsair Dominator Titanium memory news and deals.',
+  'RAM Prices': 'DDR5 pricing and where memory costs are heading.',
+  '9100 Pro SSD': 'Samsung 9100 Pro news, prices and benchmarks.',
+  'XENEON EDGE': 'Corsair\'s touchscreen display: news and updates.',
+  'Razer': 'Razer launches, peripherals and laptops.',
+  'ASUS ROG': 'ROG boards, GPUs, laptops and launches.',
+  'ROG OLED': 'ASUS ROG OLED monitors: launches and prices.',
+  'EK Cooling': 'EK water cooling news and launches.',
+  'Raspberry Pi': 'New boards, projects and Raspberry Pi news.',
+  'Elgato': 'Stream Deck, capture cards and Elgato news.',
+  'NVIDIA Drivers': 'Game Ready drivers, fixes and known issues.',
+  'Logitech G': 'Logitech G mice, keyboards and headsets.',
+};
+
+export const jumpCopy = (label: string, kind: 'game' | 'tech') =>
+  JUMP_COPY[label] ?? (kind === 'tech' ? `The latest ${label} hardware news.` : `The latest ${label} news.`);
+
 export const HUBS: Record<'gaming' | 'tech', HubConfig> = {
   gaming: {
     path: '/games',
     fallbackTag: 'Gaming',
-    name: 'Games',
+    name: 'Gaming',
     blurb: 'Gaming news: your games, new releases and the industry.',
     defaultTopic: 'my games',
     mineLabel: 'My games',

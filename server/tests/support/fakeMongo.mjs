@@ -16,6 +16,8 @@ const matchesField = (value, rule) => {
   return Object.entries(rule).every(([operator, operand]) => {
     if (operator === '$lte') return plain(value) <= plain(operand);
     if (operator === '$lt') return plain(value) < plain(operand);
+    if (operator === '$gt') return plain(value) > plain(operand);
+    if (operator === '$ne') return !same(value, operand);
     if (operator === '$exists') return (value !== undefined) === operand;
     throw new Error(`fake mongo: unknown query operator ${operator}`);
   });
@@ -74,7 +76,16 @@ class FakeCollection {
   docs = [];
   indexes = [];
 
-  constructor(db) { this.db = db; }
+  constructor(db, name) { this.db = db; this.name = name; }
+
+  // Only saved_articles takes part in connection-loss faults and the size count; account lookups
+  // (users, auth_tokens) run plainly, so adding them does not shift what those tests measure.
+  run(operation, work) {
+    if (this.name === 'saved_articles') return this.db.run(operation, work);
+    return new Promise((resolve, reject) => setTimeout(() => { try { resolve(work()); } catch (error) { reject(error); } }, 1));
+  }
+
+  sent(doc) { return this.name === 'saved_articles' ? this.db.sent(doc) : { ...doc }; }
 
   async createIndex(key, options = {}) {
     this.indexes.push({ fields: Object.keys(key), ...options });
@@ -85,24 +96,55 @@ class FakeCollection {
       if (!unique || !matches(doc, partialFilterExpression)) continue;
       const clash = this.docs.some((other) =>
         matches(other, partialFilterExpression) && fields.every((field) => same(other[field], doc[field])));
-      if (clash) throw Object.assign(new Error(`E11000 duplicate key on saved_articles ${fields}`), { code: 11000 });
+      if (clash) throw Object.assign(new Error(`E11000 duplicate key on ${this.name} ${fields}`), { code: 11000 });
     }
     this.docs.push({ _id: new ObjectId(), ...doc });
   }
 
-  insertOne(doc) { return this.db.run('insertOne', () => { this.add(doc); return { acknowledged: true }; }); }
+  insertOne(doc) { return this.run('insertOne', () => { this.add(doc); return { acknowledged: true }; }); }
 
   updateOne(filter, update, options) {
-    return this.db.run('updateOne', () => {
-      if (Object.keys(update).join() !== '$setOnInsert' || !options?.upsert) throw new Error('fake mongo: unknown update');
+    return this.run('updateOne', () => {
+      if (!options?.upsert) return this.change(filter, update);
+      if (Object.keys(update).join() !== '$setOnInsert') throw new Error('fake mongo: unknown update');
       if (this.docs.some((doc) => matches(doc, filter))) return { upsertedCount: 0 };
       this.add(update.$setOnInsert);
       return { upsertedCount: 1 };
     });
   }
 
+  /** $set, $inc and $unset on the first match (no upsert). */
+  change(filter, update) {
+    const doc = this.docs.find((candidate) => matches(candidate, filter));
+    if (!doc) return { matchedCount: 0, modifiedCount: 0 };
+    for (const [operator, fields] of Object.entries(update)) {
+      for (const [field, value] of Object.entries(fields)) {
+        if (operator === '$set') doc[field] = value;
+        else if (operator === '$inc') doc[field] = (doc[field] ?? 0) + value;
+        else if (operator === '$unset') delete doc[field];
+        else throw new Error(`fake mongo: unknown update ${operator}`);
+      }
+    }
+    return { matchedCount: 1, modifiedCount: 1 };
+  }
+
+  findOneAndDelete(filter) {
+    return this.run('findOneAndDelete', () => {
+      const index = this.docs.findIndex((doc) => matches(doc, filter));
+      return index >= 0 ? this.sent(this.docs.splice(index, 1)[0]) : null;
+    });
+  }
+
+  deleteMany(filter) {
+    return this.run('deleteMany', () => {
+      const before = this.docs.length;
+      this.docs = this.docs.filter((doc) => !matches(doc, filter));
+      return { deletedCount: before - this.docs.length };
+    });
+  }
+
   deleteOne(filter) {
-    return this.db.run('deleteOne', () => {
+    return this.run('deleteOne', () => {
       const index = this.docs.findIndex((doc) => matches(doc, filter));
       if (index >= 0) this.docs.splice(index, 1);
       return { deletedCount: index >= 0 ? 1 : 0 };
@@ -110,13 +152,13 @@ class FakeCollection {
   }
 
   countDocuments(filter, { limit = Infinity } = {}) {
-    return this.db.run('countDocuments', () => Math.min(limit, this.docs.filter((doc) => matches(doc, filter)).length));
+    return this.run('countDocuments', () => Math.min(limit, this.docs.filter((doc) => matches(doc, filter)).length));
   }
 
   findOne(filter, { projection } = {}) {
-    return this.db.run('findOne', () => {
+    return this.run('findOne', () => {
       const doc = this.docs.find((candidate) => matches(candidate, filter));
-      return doc ? this.db.sent(project(doc, projection)) : null;
+      return doc ? this.sent(project(doc, projection)) : null;
     });
   }
 
@@ -126,12 +168,12 @@ class FakeCollection {
       sort: (spec) => { steps.push({ $sort: spec }); return cursor; },
       limit: (count) => { steps.push({ $limit: count }); return cursor; },
       project: (spec) => { steps.push({ $project: spec }); return cursor; },
-      toArray: () => this.db.run('find', () => this.pipeline(steps)),
+      toArray: () => this.run('find', () => this.pipeline(steps)),
     };
     return cursor;
   }
 
-  aggregate(steps) { return { toArray: () => this.db.run('aggregate', () => this.pipeline(steps)) }; }
+  aggregate(steps) { return { toArray: () => this.run('aggregate', () => this.pipeline(steps)) }; }
 
   pipeline(steps) {
     const docs = steps.reduce((current, step) => {
@@ -143,7 +185,7 @@ class FakeCollection {
       if (name === '$project') return current.map((doc) => project(doc, value));
       throw new Error(`fake mongo: unknown step ${name}`);
     }, this.docs);
-    return docs.map((doc) => this.db.sent(doc));
+    return docs.map((doc) => this.sent(doc));
   }
 }
 
@@ -155,7 +197,7 @@ export class FakeDb {
   fault = null;
 
   collection(name) {
-    if (!this.collections.has(name)) this.collections.set(name, new FakeCollection(this));
+    if (!this.collections.has(name)) this.collections.set(name, new FakeCollection(this, name));
     return this.collections.get(name);
   }
 

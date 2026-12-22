@@ -37,5 +37,5 @@ jobs:
         PORT=3001
         NODE_ENV=production
       fuzz-get-paths: "/api/health /api/saved?x={}"
-      fuzz-post-paths: "/api/auth/login /api/auth/register /api/saved"
+      fuzz-post-paths: "/api/auth/login /api/auth/register /api/saved /api/auth/forgot-password /api/auth/reset-password /api/auth/verify-email /api/auth/resend-verification /api/auth/delete-account"
 # rerun to verify pipeline revision 2

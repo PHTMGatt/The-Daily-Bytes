@@ -15,6 +15,10 @@ export interface DailyBytesUser {
   emailNormalized: string;
   passwordHash: string;
   createdAt: Date;
+  /** True once the reader clicked the link in the confirmation email. Missing on accounts made before. */
+  emailVerified?: boolean;
+  /** Raised on every password change; sign-in passes carry it, so older passes stop working. */
+  sessionVersion?: number;
 }
 
 export interface DailyBytesSavedArticle {
@@ -54,7 +58,12 @@ export const connectMongo = async () => {
 
   const users = database.collection<DailyBytesUser>('users');
   const savedArticles = database.collection<DailyBytesSavedArticle>('saved_articles');
+  const authTokens = database.collection('auth_tokens');
   await Promise.all([
+    // One-time email codes: looked up by their hash, removed by the database once expired.
+    authTokens.createIndex({ tokenHash: 1 }, { unique: true }),
+    authTokens.createIndex({ kind: 1, usernameNormalized: 1 }),
+    authTokens.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     users.createIndex({ usernameNormalized: 1 }, { unique: true }),
     users.createIndex({ emailNormalized: 1 }, { unique: true }),
     savedArticles.createIndex({ usernameNormalized: 1, url: 1 }, { unique: true }),
@@ -84,6 +93,7 @@ export const connectMongo = async () => {
       emailNormalized: demoEmail,
       passwordHash: await bcrypt.hash(demoPassword, 12),
       createdAt: new Date(),
+      emailVerified: true,
     });
   }
 

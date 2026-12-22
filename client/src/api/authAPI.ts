@@ -9,7 +9,7 @@ const readAuthResponse = async (response: Response) => {
     throw new Error(data.message || 'Authentication request failed.');
   }
 
-  return data as { token: string };
+  return data as { token: string; verificationRequired?: boolean };
 };
 
 const postAuth = async (path: 'login' | 'register', userInfo: UserLogin) => {

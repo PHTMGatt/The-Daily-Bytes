@@ -19,9 +19,14 @@ test('sets baseline hardening headers and continues the chain', () => {
   assert.ok(headers['Permissions-Policy']);
 });
 
-test('only sends HSTS over secure requests', () => {
+test('sends HSTS over secure requests, and always in production', () => {
+  const was = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'development';
   assert.equal(run({ path: '/', secure: false }).headers['Strict-Transport-Security'], undefined);
   assert.match(run({ path: '/', secure: true }).headers['Strict-Transport-Security'], /max-age=\d+/);
+  process.env.NODE_ENV = 'production';
+  assert.match(run({ path: '/', secure: false }).headers['Strict-Transport-Security'], /max-age=\d+/);
+  process.env.NODE_ENV = was;
 });
 
 test('marks API responses no-store but not static assets', () => {
@@ -31,11 +36,15 @@ test('marks API responses no-store but not static assets', () => {
   assert.equal(run({ path: '/apiary', secure: true }).headers['Cache-Control'], undefined);
 });
 
-test('CSP blocks framing/plugins but leaves publisher images alone', () => {
-  const csp = run({ path: '/', secure: true }).headers['Content-Security-Policy'];
-  assert.match(csp, /frame-ancestors 'none'/);
-  assert.match(csp, /object-src 'none'/);
-  assert.doesNotMatch(csp, /img-src/);
+test('CSP keeps everything same-origin except publisher images', () => {
+  const { headers } = run({ path: '/', secure: true });
+  const csp = headers['Content-Security-Policy'];
+  for (const rule of ["default-src 'self'", "script-src 'self'", "style-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'"]) {
+    assert.ok(csp.includes(rule), rule);
+  }
+  assert.match(csp, /img-src 'self' data: https: http:/, 'pictures from any news site still load');
+  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+  assert.equal(headers['Cross-Origin-Resource-Policy'], 'same-origin');
 });
 
 test('CSP restricts scripts to same-origin without inline or eval', () => {

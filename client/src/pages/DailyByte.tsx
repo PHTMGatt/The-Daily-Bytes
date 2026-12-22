@@ -3,10 +3,11 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { FiArrowRight, FiCpu, FiRefreshCw } from 'react-icons/fi';
 import { FaGamepad } from 'react-icons/fa';
 import ChipStrip from '../components/ChipStrip';
+import JumpTo from '../components/JumpTo';
 import SaveToast from '../components/SaveToast';
 import StoryCard, { StoryArticle, StoryVariant } from '../components/StoryCard';
 import { getArticleImage } from '../utils/articleImage';
-import { HUBS } from '../config/hubs';
+import { HUBS, jumpCopy, type Chip } from '../config/hubs';
 import { retrieveNews } from '../api/mainNewsAPI';
 import { getSavedUrls, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
 import auth from '../utils/auth';
@@ -27,7 +28,6 @@ import './DailyByte.css';
 type SearchArticle = StoryArticle;
 
 /** Height of the Top stories rail's bottom fade (DailyByte.css), plus a little air. */
-const RAIL_FADE = 44;
 
 const PAGE_SIZE = 12;
 
@@ -191,7 +191,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
   // stories above the reader; later pages append to Latest.
   const firstPage = buildFrontPage(articles.slice(0, PAGE_SIZE), {
     tagFor,
-    withRail: !isPhone,
+    withRail: false,
     withCluster: combinedFeed,
     genericTags: [hub.fallbackTag, ...hub.topics.map(([label]) => label)],
   });
@@ -265,30 +265,18 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
         </div>
       ) : (
         <>
-          <div className={`db-front${front.rail.length ? ' has-rail' : ''}`}>
+          {/* Lead + "Jump to" (the original side list, back by Bryen's ask 2026-12-21); phones use the chips. */}
+          <div className={`db-front${isPhone ? '' : ' has-rail has-jump'}`}>
             {card(featured, 'lead')}
-            {front.rail.length > 0 && (
-              <section
-                className="db-top-rail"
-                aria-labelledby="db-top-heading"
-                onFocus={(event) => {
-                  // Keyboard focus brings the whole story into view, clear of the bottom fade.
-                  const rail = event.currentTarget;
-                  const story = (event.target as HTMLElement).closest('.story');
-                  if (!story) return;
-                  const box = story.getBoundingClientRect();
-                  const frame = rail.getBoundingClientRect();
-                  const below = box.bottom + RAIL_FADE - frame.bottom;
-                  if (box.top < frame.top) rail.scrollTop -= frame.top - box.top;
-                  else if (below > 0) rail.scrollTop += below;
-                }}
-              >
-                <h2 id="db-top-heading" className="db-rail-heading">
-                  {!stale && <span className="db-live-dot" aria-hidden="true" />}
-                  Top stories
-                </h2>
-                {front.rail.map((article, index) => card(article, 'compact', { rank: index + 1, showImage: false, onToggleSave: undefined }))}
-              </section>
+            {!isPhone && (
+              <JumpTo
+                id="db-jump-heading"
+                items={(rankedMine as Chip[]).slice(0, 5).map(([label, query]) => ({
+                  label,
+                  copy: jumpCopy(label, hubKey === 'tech' ? 'tech' : 'game'),
+                  onSelect: () => openTopic(query),
+                }))}
+              />
             )}
           </div>
 
