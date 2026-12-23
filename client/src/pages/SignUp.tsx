@@ -49,7 +49,9 @@ const SignUp = () => {
     }
   };
 
-  if (Auth.loggedIn()) return <Navigate to={returnPath(state)} replace />;
+  // A guest may make an account: only a reader who has one is sent on.
+  const guest = Auth.isGuest();
+  if (Auth.loggedIn() && !guest) return <Navigate to={returnPath(state)} replace />;
 
   return (
     <section className="auth-shell">
@@ -58,10 +60,13 @@ const SignUp = () => {
           <span className="auth-eyebrow">READER ACCOUNT</span>
           <h1>Create your account</h1>
           <p>
-            Keep your saved stories on every device. Use your own email: we'll send a link to confirm it.
+            Keep your saved stories on every device. Use your own email: it is only for confirming your account and resetting your password.
           </p>
         </div>
 
+        {guest && (
+          <div className="auth-note">Stories you saved as a guest don't move to a new account. Open the ones you want to keep, then save them again.</div>
+        )}
         {toSave && (
           <div className="auth-note" role="status">Create your account, and we'll save “{toSave.title}” for you.</div>
         )}
@@ -120,7 +125,7 @@ const SignUp = () => {
         </form>
 
         <p className="auth-footer">
-          Already registered? <Link to="/login" state={state}>Sign in</Link>
+          Already registered? <Link to="/login" state={{ ...state, switchAccount: true }}>Sign in</Link>
         </p>
         <p className="auth-footer auth-small">
           <Link to="/privacy">How we handle your data</Link>

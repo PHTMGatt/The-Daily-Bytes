@@ -9,7 +9,7 @@ test('signing in goes back to the feed, search or page it started from', () => {
 });
 
 test('without a page to go back to it opens Games', () => {
-  for (const state of [null, undefined, {}, { from: 5 }, { from: '' }, { from: '/login' }, { from: '/signup?x=1' }]) {
+  for (const state of [null, undefined, {}, { from: 5 }, { from: '' }, { from: '/login' }, { from: '/signup?x=1' }, { from: '/forgot-password' }, { from: '/reset-password' }, { from: '/verify-email' }]) {
     assert.equal(returnPath(state), '/');
   }
 });

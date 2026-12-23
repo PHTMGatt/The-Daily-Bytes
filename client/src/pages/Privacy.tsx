@@ -2,18 +2,9 @@ import { Link } from 'react-router-dom';
 import Auth from '../utils/auth';
 import './Auth.css';
 
-const isGuestPass = () => {
-  try {
-    const payload = JSON.parse(atob(Auth.getToken().split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    return payload.guest === true;
-  } catch {
-    return false;
-  }
-};
-
 // Plain-language privacy notice (2026-12-21). Not legal advice: have it reviewed before relying on it.
 const Privacy = () => {
-  const signedInAccount = Auth.loggedIn() && !isGuestPass();
+  const signedInAccount = Auth.loggedIn() && !Auth.isGuest();
   return (
     <section className="auth-shell">
       <article className="auth-card auth-doc">

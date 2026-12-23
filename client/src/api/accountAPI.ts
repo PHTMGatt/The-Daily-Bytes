@@ -29,9 +29,14 @@ export const resendVerification = () => post('resend-verification', undefined, t
 
 /** The signed-in reader's status, or null when the pass is no longer accepted (it is then cleared). */
 export const fetchAccountStatus = async (): Promise<AccountStatus | null> => {
-  const response = await fetchWithTimeout('/api/auth/me', { headers: { Authorization: `Bearer ${Auth.getToken()}` } });
+  const token = Auth.getToken();
+  const response = await fetchWithTimeout('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
   if (response.status === 401) {
-    Auth.clearToken();
+    // Somebody may have signed in again while this was on its way.
+    if (Auth.getToken() === token) {
+      Auth.clearToken();
+      window.dispatchEvent(new Event('daily-bytes-account'));
+    }
     return null;
   }
   if (!response.ok) throw new Error('Account status unavailable.');
