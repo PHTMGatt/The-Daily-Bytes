@@ -94,6 +94,10 @@ body.light .nav-search {
   font-size: 0.95rem;
 }
 
+.nav-search input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+
 .nav-search input::placeholder {
   color: #8298ad;
 }
@@ -261,7 +265,7 @@ body.light .nav-search button {
 
   .nav-search {
     grid-column: 2;
-    height: 44px;
+    height: 46px; /* 44px of tap room inside the 1px border */
   }
 
   .nav-actions {

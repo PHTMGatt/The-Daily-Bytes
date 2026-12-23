@@ -22,7 +22,8 @@
   border: 0;
 }
 
-@media (max-width: 760px) {
+/* Above the tab bar, which phones have in both directions. */
+@media (max-width: 760px), (max-height: 480px) {
   .save-toast {
     bottom: calc(82px + env(safe-area-inset-bottom));
     width: max-content;

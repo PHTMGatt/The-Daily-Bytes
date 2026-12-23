@@ -4,7 +4,7 @@ import Navbar from './components/Navbar';
 import SideNav from './components/SideNav';
 import AccountBanner from './components/AccountBanner';
 import SaveToast from './components/SaveToast';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import { pageTitle } from './utils/pageTitle.js';
 import { takeSaveNotice } from './utils/pendingSave.js';
 
@@ -27,6 +27,8 @@ function App() {
         <SaveToast message={saveNotice} onDone={() => setSaveNotice('')} />
         <Outlet />
       </main>
+      {/* A new page opens at its top, not as far down as the last one was. */}
+      <ScrollRestoration />
     </div>
   );
 }
