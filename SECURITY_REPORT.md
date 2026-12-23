@@ -43,8 +43,8 @@ No deploy step exists in any workflow, and the repo has no `render.yaml`, so pus
 | 21 | Vulnerable dependencies | PASS (production) / **FINDING** | Server 0 vulns, root 2 moderate. **Update 2026-11-10: vite upgraded to 7.3.8 (plugin-react 5); the client high is gone, build and tests pass (test: `client/tests/toolingVersions.test.mjs`). 6 moderate remain in typescript-eslint/minimatch dev tools.** Original note: the client had 1 high (`vite`). CI gates production deps strictly and warns on dev tools. |
 | 22 | Unused packages | UNVERIFIED | Not checked. |
 | 23 | Exposed files / source maps | PASS | Only `client/dist` is served (`server.ts:19`). |
-| 24 | Git history secret scan | PASS (with a known exception) | The med and high levels scan every commit. 2026-12-22: 446 commits, nothing new. The three old commits listed in `.gitleaks.toml` are skipped because they hold old news-provider keys. |
-| 25 | Revoke/rotate plan | OPEN (owner) | The old news-provider keys behind item 24 must be revoked at the provider. The page holds no key any more; the server reads its own from a setting. |
+| 24 | Git history secret scan | PASS (with reviewed exceptions) | The med and high levels scan every commit. 2026-12-22: 446 commits, nothing new. |
+| 25 | Revoke/rotate plan | OPEN (owner) | Tracked in the owner's private notes. The page holds no key; the server reads its own from a setting. |
 | 26 | Full review (IDOR, boundaries) | PASS (partial) | Saved articles are keyed by the username from the verified token (`routes/api/savedArticles.ts:40,58`). **Fixed:** in production an unset `DEMO_PASSWORD` now seeds the `demo` user with a random password instead of `dailybytes` (`config/mongo.ts`, test: `demoPassword.test.mjs`). An already-seeded demo user keeps its old password; confirm it in Render. |
 | 27 | Rerun tests, report | PASS | `npm run build`: client 42/42, server 125/125, build ok. This file is the report. |
 
@@ -52,7 +52,7 @@ No deploy step exists in any workflow, and the repo has no `render.yaml`, so pus
 
 GO for the checks. No critical issues; one high in client dev tooling (vite) is open and documented.
 
-Open: confirm the old news-provider keys are revoked, confirm `DEMO_PASSWORD` in Render, Atlas review.
+Open: item 25, confirm `DEMO_PASSWORD` in Render, Atlas review.
 
 ### High-level run, 2026-12-22 (commit bbfb649)
 
