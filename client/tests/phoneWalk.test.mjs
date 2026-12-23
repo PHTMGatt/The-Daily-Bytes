@@ -43,8 +43,18 @@ test('the search field leaves 44px to tap inside its border, sideways too', () =
   assert.ok(heights.every((px) => px >= 46), String(heights));
 });
 
-test('a new page opens at its top', () => {
-  assert.match(src('App.tsx'), /<ScrollRestoration \/>/);
+test('a new page opens at its top; Back and a reload keep the place the browser remembers', () => {
+  const opened = (type) => {
+    const moves = [];
+    const react = { ...require('react'), useEffect() {}, useLayoutEffect: (run) => run(), useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}] };
+    const router = { ...require('react-router-dom'), useLocation: () => ({ pathname: '/privacy', search: '' }), useNavigationType: () => type };
+    globalThis.window = { scrollTo: (...to) => moves.push(to) };
+    try { loadComponent('App', { react, 'react-router-dom': router })(); } finally { delete globalThis.window; }
+    return moves;
+  };
+  assert.deepEqual(['PUSH', 'REPLACE', 'POP'].map(opened), [[[0, 0]], [[0, 0]], []]);
+  // The router's own <ScrollRestoration> goes back before the stories are in, and lands near the top.
+  assert.doesNotMatch(src('App.tsx'), /<ScrollRestoration/);
 });
 
 test('older stories are not called "saved", which here means the reading list', () => {

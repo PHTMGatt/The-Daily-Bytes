@@ -72,6 +72,35 @@ test('turning a page of Trending goes on from its heading, because the buttons g
   assert.deepEqual(log, ['heading']);
 });
 
+test('Load more, which goes with the last page of stories, leaves the focus on the last story before the new ones', async (t) => {
+  const more = async (totalResults, focused) => {
+    const log = [];
+    let state = 0;
+    const react = {
+      ...require('react'),
+      useEffect() {},
+      useRef: (current) => ({ current }),
+      useState: (initial) => {
+        const value = typeof initial === 'function' ? initial() : initial;
+        // The second is the list of stories, the third says it is loading, and the tenth that there are more.
+        const set = { 1: [{ title: 'A', url: 'https://example.com/a' }], 2: false, 9: true }[state++];
+        return [set ?? value, () => {}];
+      },
+    };
+    const router = { ...require('react-router-dom'), useLocation: () => ({ pathname: '/games', search: '' }), useNavigate: () => () => {} };
+    globalThis.document = { querySelectorAll: () => [target('first', log), target('last', log)] };
+    globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ articles: [{ title: 'B', url: 'https://example.com/b' }], totalResults }) });
+    const page = [...elements(loadComponent('pages/DailyByte', { react, 'react-router-dom': router })({ hub: 'gaming' }))];
+    await page.find((e) => e.type === 'button' && [e.props.children].flat().includes('Load more stories')).props.onClick({ currentTarget: { matches: () => focused } });
+    return log;
+  };
+  const realFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = realFetch; delete globalThis.document; });
+  assert.deepEqual(await more(24, true), ['last'], 'that was the last page');
+  assert.deepEqual(await more(60, true), [], 'the button stays, and so does the focus');
+  assert.deepEqual(await more(24, false), [], 'the reader has moved on');
+});
+
 // The Saved page with stories `a`, `b` and `c` in it.
 const savedPage = (t, reply, focused) => {
   const log = [];

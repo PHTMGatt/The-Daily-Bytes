@@ -88,7 +88,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
     }
   };
 
-  const loadMore = async () => {
+  const loadMore = async (button: HTMLElement) => {
     if (loadingMore || loading) return;
     const token = requestGuard.start();
     const nextPage = page + 1;
@@ -99,10 +99,16 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
       const data = await retrieveNews(undefined, nextPage, PAGE_SIZE, activeTopic);
       if (!requestGuard.isCurrent(token)) return;
       const { articles: merged, added } = mergeArticlePages(articles, data.articles);
+      const more = hasMoreStories({ page: nextPage, pageSize: PAGE_SIZE, totalResults: data.totalResults, added });
+      // The button goes with the last page: go on from the last story shown so far, with the new ones next.
+      if (!more && button.matches(':focus')) {
+        const links = document.querySelectorAll<HTMLElement>('.app-main .story-link');
+        links[links.length - 1]?.focus({ preventScroll: true });
+      }
       setArticles(merged);
       setPage(nextPage);
       setStale((shown) => showsOlderStories(shown, data));
-      setHasMore(hasMoreStories({ page: nextPage, pageSize: PAGE_SIZE, totalResults: data.totalResults, added }));
+      setHasMore(more);
     } catch (err) {
       if (!requestGuard.isCurrent(token)) return;
       setMoreError(err instanceof Error ? err.message : 'Unable to load more stories.');
@@ -315,7 +321,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
           {(hasMore || moreError) && (
             <div className="db-load-more">
               {moreError && <p role="alert">{moreError}</p>}
-              <button type="button" onClick={loadMore} aria-disabled={loadingMore || undefined}>
+              <button type="button" onClick={(event) => loadMore(event.currentTarget)} aria-disabled={loadingMore || undefined}>
                 {loadingMore ? <FiRefreshCw className="spin" aria-hidden="true" /> : null}
                 {loadingMore ? 'Loading...' : moreError ? 'Try again' : 'Load more stories'}
               </button>
