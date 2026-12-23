@@ -1,8 +1,9 @@
 import { formatSourceName } from '../utils/articleSource.js';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FiArrowUpRight, FiBookmark, FiTrash2 } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import ArticleImage from '../components/ArticleImage';
+import SaveToast from '../components/SaveToast';
 import { getSavedArticles, removeSavedStory, SavedArticlePayload } from '../api/savedArticlesAPI';
 import { watchAccount } from '../utils/accountWatch.js';
 import auth from '../utils/auth';
@@ -22,7 +23,10 @@ export default function Saved() {
   const [articles, setArticles] = useState<SavedArticlePayload[]>([]);
   const [loading, setLoading] = useState(auth.loggedIn());
   const [loadError, setLoadError] = useState('');
-  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [removing, setRemoving] = useState('');
+  const gridRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -43,7 +47,7 @@ export default function Saved() {
   // Another tab can sign out or sign in as somebody else: never leave the last reader's stories on screen.
   useEffect(() => watchAccount(() => auth.getToken(), () => {
     setArticles([]);
-    setError('');
+    setNotice('');
     setLoadError('');
     setLoading(auth.loggedIn());
     setAttempt((n) => n + 1);
@@ -53,11 +57,22 @@ export default function Saved() {
   const slowLoad = useSlowNotice(viewState === 'loading');
 
   const remove = async (story: SavedArticlePayload) => {
+    const key = savedStoryKey(story);
+    if (removing === key) return;
+    setRemoving(key);
+    setNotice('');
     try {
       await removeSavedStory(story);
-      setArticles((current) => current.filter((article) => savedStoryKey(article) !== savedStoryKey(story)));
+      // The card goes, and its button with it: go on from the next story, or from the top when it was the last.
+      const buttons = [...(gridRef.current?.querySelectorAll<HTMLElement>('.saved-card-actions button') ?? [])];
+      const at = articles.findIndex((article) => savedStoryKey(article) === key);
+      if (buttons[at]?.matches(':focus')) (buttons[at + 1] ?? buttons[at - 1] ?? headingRef.current)?.focus({ preventScroll: true });
+      setArticles((current) => current.filter((article) => savedStoryKey(article) !== key));
+      setNotice('Removed from saved articles.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to remove that story.');
+      setNotice(err instanceof Error ? err.message : 'Unable to remove that story.');
+    } finally {
+      setRemoving('');
     }
   };
 
@@ -78,13 +93,13 @@ export default function Saved() {
       <header className="saved-header">
         <div>
           <span className="saved-kicker"><FiBookmark /> SAVED ARTICLES</span>
-          <h1>Your reading list.</h1>
+          <h1 ref={headingRef} tabIndex={-1}>Your reading list.</h1>
           <p>Gaming, hardware, pricing, and anything else you wanted to keep.</p>
         </div>
         <Link to="/">Back to the feed</Link>
       </header>
 
-      {error && <div className="saved-message error" role="alert">{error}</div>}
+      <SaveToast message={notice} onDone={() => setNotice('')} />
       {viewState === 'loading' ? (
         <div className="saved-message" role="status">{slowLoad ? SLOW_WAIT_TEXT : 'Loading saved stories…'}</div>
       ) : viewState === 'error' ? (
@@ -100,7 +115,7 @@ export default function Saved() {
           <Link to="/trending" className="saved-secondary">See the latest stories</Link>
         </div>
       ) : (
-        <div className="saved-grid">
+        <div className="saved-grid" ref={gridRef}>
           {articles.map((article) => (
             <article className="saved-card" key={savedStoryKey(article)}>
               <div className="saved-card-media">
@@ -121,8 +136,8 @@ export default function Saved() {
                       Open story <FiArrowUpRight />
                     </a>
                   )}
-                  <button type="button" onClick={() => remove(article)} aria-label={`Remove ${article.title} from saved articles`}>
-                    <FiTrash2 /> Remove
+                  <button type="button" onClick={() => remove(article)} aria-disabled={removing === savedStoryKey(article)} aria-label={`Remove ${article.title} from saved articles`}>
+                    <FiTrash2 /> {removing === savedStoryKey(article) ? 'Removing…' : 'Remove'}
                   </button>
                 </div>
               </div>

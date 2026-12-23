@@ -243,7 +243,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
       />
       {stale && (
         <div className="db-save-notice" role="status">
-          The news provider is unreachable, so these are recently saved stories. Try again shortly for the latest.
+          We can't reach the news right now, so these stories may be a few hours old. Try again soon for the latest.
         </div>
       )}
       <SaveToast message={saveNotice} onDone={() => setSaveNotice('')} />
@@ -315,7 +315,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
           {(hasMore || moreError) && (
             <div className="db-load-more">
               {moreError && <p role="alert">{moreError}</p>}
-              <button type="button" onClick={loadMore} disabled={loadingMore}>
+              <button type="button" onClick={loadMore} aria-disabled={loadingMore || undefined}>
                 {loadingMore ? <FiRefreshCw className="spin" aria-hidden="true" /> : null}
                 {loadingMore ? 'Loading...' : moreError ? 'Try again' : 'Load more stories'}
               </button>

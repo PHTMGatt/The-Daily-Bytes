@@ -235,11 +235,11 @@
   cursor: pointer;
 }
 
-.db-load-more button:hover:not(:disabled) {
+.db-load-more button:hover:not([aria-disabled]) {
   border-color: var(--db-border-strong);
 }
 
-.db-load-more button:disabled {
+.db-load-more button[aria-disabled] {
   opacity: 0.7;
   cursor: progress;
 }

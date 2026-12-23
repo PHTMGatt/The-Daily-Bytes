@@ -29,6 +29,10 @@
   font-size: clamp(2rem, 5vw, 3.5rem);
 }
 
+.saved-header h1:focus {
+  outline: none;
+}
+
 .saved-header p,
 .saved-empty-state p {
   margin: 0.65rem 0 0;
