@@ -26,7 +26,7 @@ No deploy step exists in any workflow, and the repo has no `render.yaml`, so pus
 | 4 | HTTPS/TLS | PASS (partial) | Render terminates TLS (`server.ts:15`); HSTS is set on secure requests (`lib/securityHeaders.ts:22-24`). Redirect-to-HTTPS is a Render setting, UNVERIFIED. |
 | 5 | Password hashing | PASS | bcrypt cost 12: `routes/auth-routes.ts:112`. Not Argon2id; acceptable, upgrade optional. |
 | 6 | Server-side validation | PASS | Input normalizers and email check: `lib/authInputs.ts`; body limit 100 KB: `server.ts:18`. |
-| 7 | XSS prevention | UNVERIFIED | Client is React; `dangerouslySetInnerHTML` was not audited. Article text is cleaned in `lib/textCleanup.ts`. |
+| 7 | XSS prevention | PASS | Checked 2026-12-22: the client has no `dangerouslySetInnerHTML`, `innerHTML`, `document.write` or `eval`. Article links must be http or https before they reach the page (`lib/newsQuality.ts`, `lib/savedArticles.ts`). Article text is cleaned in `lib/textCleanup.ts`. |
 | 8 | Audit logging without secrets | UNVERIFIED | Only `console.error` on startup failure (`server.ts:33`). No security-event log. |
 | 9 | Admin authorization | N/A | No admin role or admin routes. |
 | 10 | Injection | PASS | Mongo queries use fixed fields with normalized strings (`routes/api/savedArticles.ts:40-65`). No `$where`. |
@@ -43,8 +43,8 @@ No deploy step exists in any workflow, and the repo has no `render.yaml`, so pus
 | 21 | Vulnerable dependencies | PASS (production) / **FINDING** | Server 0 vulns, root 2 moderate. **Update 2026-11-10: vite upgraded to 7.3.8 (plugin-react 5); the client high is gone, build and tests pass (test: `client/tests/toolingVersions.test.mjs`). 6 moderate remain in typescript-eslint/minimatch dev tools.** Original note: the client had 1 high (`vite`). CI gates production deps strictly and warns on dev tools. |
 | 22 | Unused packages | UNVERIFIED | Not checked. |
 | 23 | Exposed files / source maps | PASS | Only `client/dist` is served (`server.ts:19`). |
-| 24 | Git history secret scan | UNVERIFIED | CI scans the working tree. A full-history scan is not set up here. |
-| 25 | Revoke/rotate plan | N/A | No leaked secret found. |
+| 24 | Git history secret scan | PASS (with a known exception) | The med and high levels scan every commit. 2026-12-22: 446 commits, nothing new. The three old commits listed in `.gitleaks.toml` are skipped because they hold old news-provider keys. |
+| 25 | Revoke/rotate plan | OPEN (owner) | The old news-provider keys behind item 24 must be revoked at the provider. The page holds no key any more; the server reads its own from a setting. |
 | 26 | Full review (IDOR, boundaries) | PASS (partial) | Saved articles are keyed by the username from the verified token (`routes/api/savedArticles.ts:40,58`). **Fixed:** in production an unset `DEMO_PASSWORD` now seeds the `demo` user with a random password instead of `dailybytes` (`config/mongo.ts`, test: `demoPassword.test.mjs`). An already-seeded demo user keeps its old password; confirm it in Render. |
 | 27 | Rerun tests, report | PASS | `npm run build`: client 42/42, server 125/125, build ok. This file is the report. |
 
@@ -52,7 +52,16 @@ No deploy step exists in any workflow, and the repo has no `render.yaml`, so pus
 
 GO for the checks. No critical issues; one high in client dev tooling (vite) is open and documented.
 
-Open: upgrade vite and typescript-eslint (separate, tested change), full-history scan, confirm `DEMO_PASSWORD` in Render, Atlas review, XSS audit of the client.
+Open: confirm the old news-provider keys are revoked, confirm `DEMO_PASSWORD` in Render, Atlas review.
+
+### High-level run, 2026-12-22 (commit bbfb649)
+
+Verdict GO: 142 fuzz requests with 0 problems, 0 known vulnerable packages, no high ZAP finding. Accepted:
+
+- **Medium, wide image rule (CSP):** news pictures come from any publisher, so `img-src` allows any web address. Scripts, styles and connections stay on this site.
+- **Low, no Cross-Origin-Embedder-Policy:** turning it on would block those same pictures.
+
+Fixed right after that run: the page route no longer opens a file per request (`lib/pageShell.ts`, CodeQL `js/missing-rate-limiting`), and every GitHub Action is locked to an exact commit.
 
 ## Pipeline levels (one reusable workflow)
 
