@@ -5,6 +5,7 @@ import { retrieveNews } from '../api/mainNewsAPI';
 import { getSavedUrls, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
 import auth from '../utils/auth';
 import { followSavedMarks, savedUrlKey } from '../utils/savedMarks.js';
+import { signInToSave } from '../utils/pendingSave.js';
 import { buildSavedPayload } from '../utils/savedPayload';
 import SaveToast from './SaveToast';
 import StoryCard from './StoryCard';
@@ -102,9 +103,11 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
 
   const isSaved = (url: string) => savedUrls.has(savedUrlKey(url));
 
+  const savedCopy = (article: Article) => buildSavedPayload(article, matchStoryTag(article, ALL_CHIPS, fallbackTag));
+
   const toggleSaved = async (article: Article) => {
     if (!auth.loggedIn()) {
-      navigate('/login', { state: { from: location.pathname + location.search } });
+      navigate('/login', { state: signInToSave(location.pathname + location.search, savedCopy(article)) });
       return;
     }
 
@@ -125,7 +128,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
         });
         setSaveNotice('Removed from saved articles.');
       } else {
-        const saved = await saveArticle(buildSavedPayload(article, matchStoryTag(article, ALL_CHIPS, fallbackTag)));
+        const saved = await saveArticle(savedCopy(article));
         if (auth.getToken() !== reader) return;
         setSavedUrls((current) => new Set(current).add(savedUrlKey(saved?.url || article.url)));
         setSaveNotice('Saved to your reading list.');

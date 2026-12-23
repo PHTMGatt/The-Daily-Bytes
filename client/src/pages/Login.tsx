@@ -3,7 +3,9 @@ import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 
 import Auth from '../utils/auth';
 import { returnPath } from '../utils/returnPath.js';
+import { finishSignIn, pendingSave } from '../utils/pendingSave.js';
 import { demoLogin, login } from '../api/authAPI';
+import { saveArticle } from '../api/savedArticlesAPI';
 import { UserLogin } from '../interfaces/UserLogin';
 import { SLOW_WAIT_TEXT, useSlowNotice } from '../utils/useSlowNotice';
 import './Auth.css';
@@ -19,6 +21,7 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const slowWait = useSlowNotice(loading);
+  const toSave = pendingSave(state);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -26,9 +29,9 @@ const Login = () => {
     setError('');
   };
 
-  const completeLogin = (token?: string) => {
+  const completeLogin = async (token?: string) => {
     if (!token) throw new Error('Unable to create a session.');
-    Auth.login(token, returnPath(state));
+    await finishSignIn(token, state, { save: saveArticle, login: (pass: string, next: string) => Auth.login(pass, next) });
   };
 
   const authenticate = async (credentials: UserLogin) => {
@@ -36,7 +39,7 @@ const Login = () => {
     setError('');
     try {
       const data = await login(credentials);
-      completeLogin(data?.token);
+      await completeLogin(data?.token);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in.');
       setLoading(false);
@@ -53,7 +56,7 @@ const Login = () => {
     setError('');
     try {
       const data = await demoLogin();
-      completeLogin(data?.token);
+      await completeLogin(data?.token);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not start a guest session. Try again.');
       setLoading(false);
@@ -75,6 +78,10 @@ const Login = () => {
 
         {guestEnded && (
           <div className="auth-note" role="status">Your guest hour is up and its saves are deleted. Start a new guest session, or create a free account to keep your saves.</div>
+        )}
+
+        {toSave && (
+          <div className="auth-note" role="status">Sign in or browse as a guest, and we'll save “{toSave.title}” for you.</div>
         )}
 
         <button

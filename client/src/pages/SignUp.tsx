@@ -3,7 +3,9 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 
 import Auth from '../utils/auth';
 import { returnPath } from '../utils/returnPath.js';
+import { finishSignIn, pendingSave } from '../utils/pendingSave.js';
 import { signUp } from '../api/authAPI';
+import { saveArticle } from '../api/savedArticlesAPI';
 import { isPasswordTooLong } from '../utils/newPassword';
 import { UserLogin } from '../interfaces/UserLogin';
 import { SLOW_WAIT_TEXT, useSlowNotice } from '../utils/useSlowNotice';
@@ -19,6 +21,7 @@ const SignUp = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const slowWait = useSlowNotice(loading);
+  const toSave = pendingSave(state);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -39,7 +42,7 @@ const SignUp = () => {
       const data = await signUp(signUpData);
       if (!data?.token) throw new Error('Unable to create a session.');
       // With email confirmation on, the bar at the top asks them to open the link we just sent.
-      Auth.login(data.token, returnPath(state));
+      await finishSignIn(data.token, state, { save: saveArticle, login: (pass: string, next: string) => Auth.login(pass, next) });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to create your account.');
       setLoading(false);
@@ -58,6 +61,10 @@ const SignUp = () => {
             Keep your saved stories on every device. Use your own email: we'll send a link to confirm it.
           </p>
         </div>
+
+        {toSave && (
+          <div className="auth-note" role="status">Create your account, and we'll save “{toSave.title}” for you.</div>
+        )}
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label className="auth-field">

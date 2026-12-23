@@ -226,6 +226,10 @@
   margin-top: 0.75rem;
 }
 
+.auth-note + .auth-form {
+  margin-top: 1rem;
+}
+
 .auth-doc h2 {
   margin: 1.4rem 0 0.4rem;
   font-size: 1.05rem;

@@ -10,6 +10,7 @@ import { retrieveNews } from '../api/mainNewsAPI';
 import { getSavedUrls, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
 import auth from '../utils/auth';
 import { followSavedMarks, savedUrlKey } from '../utils/savedMarks.js';
+import { signInToSave } from '../utils/pendingSave.js';
 import { getArticleImage } from '../utils/articleImage';
 import { getArticleSource } from '../utils/articleSource.js';
 import { cleanSummary, matchStoryTag } from '../utils/storyText.js';
@@ -132,9 +133,19 @@ export default function Featured() {
     navigate(`${hubPath(pick.kind)}?q=${encodeURIComponent(pick.query)}`);
   };
 
+  const savedCopy = (article: StoryArticle) => ({
+    title: article.title,
+    url: article.url,
+    description: cleanSummary(article.description),
+    image: getArticleImage(article),
+    source: getArticleSource(article),
+    publishedAt: article.publishedAt || article.published_at || '',
+    topic: tagFor(article),
+  });
+
   const toggleSaved = async (article: StoryArticle) => {
     if (!auth.loggedIn()) {
-      navigate('/login', { state: { from: location.pathname + location.search } });
+      navigate('/login', { state: signInToSave(location.pathname + location.search, savedCopy(article)) });
       return;
     }
     const reader = auth.getToken();
@@ -152,15 +163,7 @@ export default function Featured() {
         });
         setSaveNotice('Removed from saved articles.');
       } else {
-        const saved = await saveArticle({
-          title: article.title,
-          url: article.url,
-          description: cleanSummary(article.description),
-          image: getArticleImage(article),
-          source: getArticleSource(article),
-          publishedAt: article.publishedAt || article.published_at || '',
-          topic: tagFor(article),
-        });
+        const saved = await saveArticle(savedCopy(article));
         if (auth.getToken() !== reader) return;
         setSavedUrls((current) => new Set(current).add(savedUrlKey(saved?.url || article.url)));
         setSaveNotice('Saved to your reading list.');
@@ -217,7 +220,7 @@ export default function Featured() {
         <div className="db-section-title">
           <h2 id={`ft-${id}`}>{title}</h2>
           <button type="button" className="db-see-all" onClick={() => navigate(hubPath(id))}>
-            Open {id === 'tech' ? 'Tech' : 'Games'}
+            Open {id === 'tech' ? 'Tech' : 'Gaming'}
           </button>
         </div>
         <div className="db-news-grid" id={`ft-${id}-grid`}>
@@ -279,8 +282,8 @@ export default function Featured() {
       ) : !lead ? (
         <div className="db-state-card">
           <h2>No stories found</h2>
-          <p>Nothing new right now. Try Games or Tech.</p>
-          <button type="button" onClick={() => navigate(HUBS.gaming.path)}>Open Games</button>
+          <p>Nothing new right now. Try Gaming or Tech.</p>
+          <button type="button" onClick={() => navigate(HUBS.gaming.path)}>Open Gaming</button>
         </div>
       ) : (
         <>
