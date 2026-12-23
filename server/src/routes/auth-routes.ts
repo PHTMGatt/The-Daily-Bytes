@@ -38,7 +38,7 @@ router.use(
   createRateLimitMiddleware({
     windowMs: 15 * 60 * 1000,
     max: 60,
-    message: 'Too many demo requests. Please wait a few minutes and try again.',
+    message: 'Too many guest sessions started here. Please wait a few minutes and try again.',
   })
 );
 
@@ -205,7 +205,7 @@ router.post('/forgot-password', asyncRoute(async (req: Request, res: Response) =
     return res.status(400).json({ message: 'Enter the email you signed up with.' });
   }
   if (!mailEnabled()) {
-    return res.status(503).json({ message: 'Password reset by email is not available yet.' });
+    return res.status(503).json({ message: "We can't send reset emails yet. You can still browse as a guest, or create a new account with another email." });
   }
 
   const emailNormalized = normalizeAccountKey(email);

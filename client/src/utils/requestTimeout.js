@@ -12,6 +12,14 @@ export class RequestTimeoutError extends Error {
   }
 }
 
+/** The browser's own words for this are "Failed to fetch" (or others): no help to a reader. */
+export class ConnectionError extends Error {
+  constructor(cause) {
+    super("Can't reach Daily Bytes. Check your connection and try again.", { cause });
+    this.name = 'ConnectionError';
+  }
+}
+
 export const fetchWithTimeout = async (url, init = {}, { ms = DEFAULT_TIMEOUT_MS, fetchImpl = fetch } = {}) => {
   const controller = new AbortController();
   let timedOut = false;
@@ -24,7 +32,8 @@ export const fetchWithTimeout = async (url, init = {}, { ms = DEFAULT_TIMEOUT_MS
     return await fetchImpl(url, { ...init, signal: controller.signal });
   } catch (error) {
     if (timedOut) throw new RequestTimeoutError();
-    throw error;
+    // Whatever its words, fetch reports a failed connection as a TypeError.
+    throw error instanceof TypeError ? new ConnectionError(error) : error;
   } finally {
     clearTimeout(timer);
   }

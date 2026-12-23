@@ -184,7 +184,9 @@ test('with email switched off the site works as before', async () => {
   const saved = process.env.MAIL_TRANSPORT;
   process.env.MAIL_TRANSPORT = '';
   try {
-    assert.equal((await post('/forgot-password', { email: 'owner1@inbox.test' })).status, 503);
+    const forgot = await post('/forgot-password', { email: 'owner1@inbox.test' });
+    assert.equal(forgot.status, 503);
+    assert.match(forgot.json.message, /guest|new account/, 'and says what the reader can still do');
     const { json } = await register('quiet1');
     assert.equal(json.verificationRequired, false);
     assert.equal((await save(json.token, 9)).status, 201);
