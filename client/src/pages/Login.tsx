@@ -7,7 +7,6 @@ import { finishSignIn, pendingSave } from '../utils/pendingSave.js';
 import { demoLogin, login } from '../api/authAPI';
 import { saveArticle } from '../api/savedArticlesAPI';
 import { UserLogin } from '../interfaces/UserLogin';
-import { siteSendsMail } from '../utils/siteMail.js';
 import { SLOW_WAIT_TEXT, useSlowNotice } from '../utils/useSlowNotice';
 import './Auth.css';
 
@@ -137,7 +136,7 @@ const Login = () => {
             />
           </label>
 
-          {siteSendsMail() && <p className="auth-forgot"><Link to="/forgot-password" state={state}>Forgot password?</Link></p>}
+          <p className="auth-forgot"><Link to="/forgot-password" state={state}>Forgot password?</Link></p>
 
           {error && <div className="auth-error" role="alert">{error}</div>}
 

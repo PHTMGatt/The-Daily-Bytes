@@ -38,26 +38,6 @@ test('every page address gets the app page from memory, without opening the file
   }
 });
 
-test('the page is marked only while the site can send email', async () => {
-  const folder = mkdtempSync(path.join(tmpdir(), 'daily-bytes-page-'));
-  const mail = { MAIL_TRANSPORT: 'outbox', PUBLIC_APP_URL: 'https://dailybytes.test' };
-  try {
-    writeFileSync(path.join(folder, 'index.html'), '<!doctype html><html lang="en"></html>');
-    const page = () => {
-      let sent;
-      const handler = servePageShell(folder);
-      handler({}, { setHeader() {}, type() { return this; }, send(html) { sent = html; } });
-      return sent;
-    };
-    assert.doesNotMatch(page(), /data-mail/);
-    Object.assign(process.env, mail);
-    assert.match(page(), /<html data-mail="on" lang="en">/);
-  } finally {
-    Object.keys(mail).forEach((name) => delete process.env[name]);
-    rmSync(folder, { recursive: true, force: true });
-  }
-});
-
 test('a server without a built client says not found instead of failing to start', async () => {
   const folder = mkdtempSync(path.join(tmpdir(), 'daily-bytes-page-'));
   try {

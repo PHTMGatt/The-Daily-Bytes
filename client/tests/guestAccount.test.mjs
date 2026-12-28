@@ -53,20 +53,7 @@ test('sign-in says which of its two buttons is at work', () => {
   assert.deepEqual([label('account', 'auth-demo'), label('account', 'auth-primary')], ['Browse as a guest', 'Signing in…']);
 });
 
-const mailWorks = (t) => {
-  globalThis.document = { documentElement: { dataset: { mail: 'on' } } };
-  t.after(() => { delete globalThis.document; });
-};
-
-test('"Forgot password?" is only offered while the site can send email', (t) => {
-  const offered = () => { const { page, router } = openPage('Login', null); return page.some((e) => e.type === router.Link && e.props.to === '/forgot-password'); };
-  assert.equal(offered(), false);
-  mailWorks(t);
-  assert.equal(offered(), true);
-});
-
-test('a trip through "Forgot password?" keeps the page to go back to and the story to save', (t) => {
-  mailWorks(t);
+test('a trip through "Forgot password?" keeps the page to go back to and the story to save', () => {
   const state = { from: '/tech', save: { article: { url: 'https://example.com/a', title: 'A' }, askedAt: 1 } };
   for (const [name, to] of [['Login', '/forgot-password'], ['ForgotPassword', '/login']]) {
     const { page, router } = openPage(name, null, state);
