@@ -55,6 +55,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+  margin: 0.625rem 0 0.25rem; /* index.css moves every form label 0.3rem to the right */
   color: var(--db-text);
   font-weight: 700;
 }
@@ -193,6 +194,11 @@
   .auth-card {
     border-radius: 14px;
     padding: 1.35rem;
+  }
+
+  /* The whole Sign in button shows above the bar at 390x844. */
+  .auth-divider {
+    margin: 1rem 0 0.5rem;
   }
 }
 
