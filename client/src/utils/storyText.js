@@ -1,7 +1,18 @@
 // Story-card text helpers: clean feed summaries and pick the one tag that says why a story is here.
 
 // Feeds often end a description with a literal "Read more", "[...]", "…" or "[+123 chars]".
-const TRAILING_NOISE = /(?:\s*(?:\[\+\d+\s*chars?\]|\[(?:…|\.\.\.)\]|read\s+more\.*|continue\s+reading\.*|…|\.\.\.))+\s*$/i;
+// One piece at a time, never a repeated group: "read more...read more..." made the repeated form try every way to share out
+// the dots, and 322 characters of it froze the page for half a minute.
+const TRAILING_NOISE = /(?:\[\+\d+\s*chars?\]|\[(?:…|\.\.\.)\]|read\s+more\.*|continue\s+reading\.*|…|\.\.\.)$/i;
+
+const dropTrailingNoise = (value) => {
+  let text = value;
+  for (;;) {
+    const shorter = text.replace(TRAILING_NOISE, '').trimEnd();
+    if (shorter === text) return text;
+    text = shorter;
+  }
+};
 
 /**
  * Clean a feed description for display. Drops trailing "Read more"-style noise and, when the text
@@ -11,7 +22,7 @@ const TRAILING_NOISE = /(?:\s*(?:\[\+\d+\s*chars?\]|\[(?:…|\.\.\.)\]|read\s+mo
 export const cleanSummary = (value) => {
   let text = String(value ?? '').replace(/\s+/g, ' ').trim();
   if (!text) return '';
-  text = text.replace(TRAILING_NOISE, '').trim();
+  text = dropTrailingNoise(text);
   if (!text) return '';
   if (/[.!?]["')\]]?$/.test(text)) return text;
 

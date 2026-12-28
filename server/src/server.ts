@@ -7,6 +7,7 @@ import { connectMongo } from './config/mongo.js';
 import apiRoutes from './routes/api/index.js';
 import { errorHandler } from './lib/asyncRoute.js';
 import { assertJwtSecret } from './lib/jwtSecret.js';
+import { servePageShell } from './lib/pageShell.js';
 import { securityHeaders } from './lib/securityHeaders.js';
 
 const app = express();
@@ -21,9 +22,7 @@ app.use(express.json({ limit: '100kb' }));
 app.use(express.static(clientDistPath));
 app.use('/api', apiRoutes);
 
-app.get('*', (_req, res) => {
-  res.sendFile(path.join(clientDistPath, 'index.html'));
-});
+app.get('*', servePageShell(clientDistPath));
 
 app.use(errorHandler);
 

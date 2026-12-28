@@ -11,7 +11,7 @@ description = "Fake-secret fixtures, four old commits, known false-positive iden
 paths = [
   '''(^|/)\.github/security/fixtures/''',
 ]
-# Old news-provider keys in client/src/pages/DailyByte.tsx (history is not rewritten; rotation must be confirmed at the provider).
+# Old commits that were reviewed by hand (history is not rewritten; details are in the owner's private notes).
 # Only these commits are skipped, so a new secret pasted into that file is still caught.
 commits = [
   "ca73892264aa333161b1dc79826ab0b4a42b7459",
