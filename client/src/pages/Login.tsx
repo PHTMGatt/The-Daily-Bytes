@@ -80,7 +80,7 @@ const Login = () => {
           <p>
             {switching
               ? "Sign in to keep your saved stories on every device. Stories you saved as a guest don't move to your account."
-              : "Sign in to keep your saved stories. Guest saves are deleted after one hour."}
+              : "Sign in to keep your saved stories on every device. Or just browse as a guest for an hour: it's private to you, and everything is deleted when the hour ends."}
           </p>
         </div>
 
