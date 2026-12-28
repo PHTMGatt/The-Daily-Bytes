@@ -136,6 +136,17 @@ class FakeCollection {
     return { matchedCount: 1, modifiedCount: 1 };
   }
 
+  /** $inc and $set, and with upsert also $setOnInsert for a new document. Answers with the new version. */
+  findOneAndUpdate(filter, { $setOnInsert = {}, ...update }, { upsert, returnDocument } = {}) {
+    if (returnDocument !== 'after') throw new Error('fake mongo: only the new version is known');
+    return this.run('findOneAndUpdate', () => {
+      if (upsert && !this.docs.some((doc) => matches(doc, filter))) this.add({ ...filter, ...$setOnInsert });
+      this.change(filter, update);
+      const doc = this.docs.find((candidate) => matches(candidate, filter));
+      return doc ? this.sent(doc) : null;
+    });
+  }
+
   findOneAndDelete(filter) {
     return this.run('findOneAndDelete', () => {
       const index = this.docs.findIndex((doc) => matches(doc, filter));

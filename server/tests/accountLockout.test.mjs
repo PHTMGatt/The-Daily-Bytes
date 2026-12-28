@@ -6,9 +6,10 @@ import { startTestApp } from './support/testApp.mjs';
 
 process.env.JWT_SECRET_KEY = 'only-for-tests-and-long-enough-to-be-accepted';
 process.env.MONGODB_URI = 'mongodb://127.0.0.1:1';
-installFakeMongo();
+const db = installFakeMongo();
 const { connectMongo } = await import('../dist/config/mongo.js');
-const { default: authRoutes, ACCOUNT_FAILURES_MAX } = await import('../dist/routes/auth-routes.js');
+const { default: authRoutes } = await import('../dist/routes/auth-routes.js');
+const { ACCOUNT_FAILURES_MAX, countTry } = await import('../dist/lib/accountLock.js');
 
 let app;
 before(async () => {
@@ -46,6 +47,21 @@ test('a correct password clears earlier failures', async () => {
   for (let i = 0; i < ACCOUNT_FAILURES_MAX - 1; i += 1) {
     assert.equal((await fromNewAddress('/api/auth/login', { username: 'forgetful', password: `again-${i}` })).status, 401);
   }
+});
+
+test('wrong passwords sent at the same moment do not slip past the limit', async () => {
+  const answers = await Promise.all(Array.from({ length: 25 }, (_, i) => fromNewAddress('/api/auth/login', { username: 'burst', password: `guess-${i}` })));
+  assert.equal(answers.filter(({ status }) => status === 401).length, ACCOUNT_FAILURES_MAX);
+});
+
+test('the count is kept in the database without the name, and starts again after 15 minutes', async () => {
+  const { docs } = db.collection('login_failures');
+  assert.ok(docs.length > 0 && !JSON.stringify(docs).includes('victim'));
+  const now = Date.now();
+  for (let i = 0; i < ACCOUNT_FAILURES_MAX; i += 1) assert.equal((await countTry('waiting', now)).allowed, true);
+  assert.equal((await countTry('waiting', now)).allowed, false);
+  assert.equal((await countTry('waiting', now + 14 * 60 * 1000)).allowed, false);
+  assert.equal((await countTry('waiting', now + 15 * 60 * 1000)).allowed, true);
 });
 
 test('sign-up refuses a top common password with a clear message', async () => {
