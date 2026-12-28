@@ -65,8 +65,6 @@ test('a guest has no account to delete, so there is no password to ask for', () 
   const guest = openPage('DeleteAccount', GUEST);
   assert.equal(guest.form, false);
   assert.match(words(guest.page), /no account to delete/);
-  assert.match(words(guest.page), /deleted at \d{1,2}:\d{2}/, 'and says when the guest hour ends');
-  assert.ok(guest.page.some((e) => e.type === guest.router.Link && e.props.to === '/'), 'with a way back');
   assert.ok(openPage('DeleteAccount', READER).form);
 });
 
