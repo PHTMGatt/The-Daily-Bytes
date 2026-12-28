@@ -83,7 +83,7 @@ const Navbar = () => {
             ref={searchRef}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search games, GPUs, RAM, hardware..."
+            placeholder={isPhone ? 'Search games, tech' : 'Search games, GPUs, RAM, hardware...'}
             aria-label="Search Daily Bytes"
           />
           <button type="submit" aria-label="Search">
