@@ -65,7 +65,7 @@ const SignUp = () => {
         </div>
 
         {guest && (
-          <div className="auth-note">Stories you saved as a guest don't move to a new account. Open the ones you want to keep, then save them again.</div>
+          <div className="auth-note">Stories you saved as a guest move to your new account.</div>
         )}
         {toSave && (
           <div className="auth-note" role="status">Create your account, and we'll save “{toSave.title}” for you.</div>

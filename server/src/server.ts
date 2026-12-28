@@ -19,7 +19,8 @@ app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(securityHeaders);
 app.use(express.json({ limit: '100kb' }));
-app.use(express.static(clientDistPath));
+// The front page comes from servePageShell too, like every other page.
+app.use(express.static(clientDistPath, { index: false }));
 app.use('/api', apiRoutes);
 
 app.get('*', servePageShell(clientDistPath));

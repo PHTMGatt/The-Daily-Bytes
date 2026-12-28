@@ -32,7 +32,7 @@ test('a guest who taps "Create a free account" gets the form; only a reader with
   const guest = openPage('SignUp', GUEST);
   assert.equal(guest.sentTo, null);
   assert.ok(guest.form);
-  assert.match(words(guest.page), /saved as a guest don't move/);
+  assert.match(words(guest.page), /saved as a guest move to your new account/);
   assert.equal(openPage('SignUp', READER).sentTo, '/');
   assert.doesNotMatch(words(openPage('SignUp', null).page), /as a guest/);
 });
@@ -53,7 +53,20 @@ test('sign-in says which of its two buttons is at work', () => {
   assert.deepEqual([label('account', 'auth-demo'), label('account', 'auth-primary')], ['Browse as a guest', 'Signing in…']);
 });
 
-test('a trip through "Forgot password?" keeps the page to go back to and the story to save', () => {
+const mailWorks = (t) => {
+  globalThis.document = { documentElement: { dataset: { mail: 'on' } } };
+  t.after(() => { delete globalThis.document; });
+};
+
+test('"Forgot password?" is only offered while the site can send email', (t) => {
+  const offered = () => { const { page, router } = openPage('Login', null); return page.some((e) => e.type === router.Link && e.props.to === '/forgot-password'); };
+  assert.equal(offered(), false);
+  mailWorks(t);
+  assert.equal(offered(), true);
+});
+
+test('a trip through "Forgot password?" keeps the page to go back to and the story to save', (t) => {
+  mailWorks(t);
   const state = { from: '/tech', save: { article: { url: 'https://example.com/a', title: 'A' }, askedAt: 1 } };
   for (const [name, to] of [['Login', '/forgot-password'], ['ForgotPassword', '/login']]) {
     const { page, router } = openPage(name, null, state);

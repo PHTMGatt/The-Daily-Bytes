@@ -68,7 +68,7 @@ The demo account is seeded during server startup and receives the same ordinary 
 - **Passwords:** hashed with bcrypt (cost 12). Plain passwords are never stored.
 - **Sessions:** signed JWTs with an expiry (12 hours for readers, 1 hour for guests) sent as a bearer token. There are no cookies, so no CSRF surface. Changing the password ends every older session.
 - **Accounts:** sign-up refuses the most common passwords and throwaway inboxes. With email switched on, new readers confirm their address before they can save stories, and "Forgot password?" emails a one-time link (15 minutes, single use, only its SHA-256 is stored; the same answer whether or not the email has an account). After 10 wrong passwords an account is locked for 15 minutes, whatever address the guesses come from.
-- **Guests:** each guest gets a random 128-bit ID and their own space. After an hour the guest is signed out and the database deletes everything they saved.
+- **Guests:** each guest gets a random 128-bit ID and their own space. After an hour the guest is signed out and the database deletes everything they saved. A guest who creates an account takes the saved stories along: sign-up sends the guest pass, and the server gives that guest's stories to the new account.
 - **Browser rules:** a strict same-origin Content Security Policy and Cross-Origin-Resource-Policy.
 - **Secrets:** every provider key and the JWT secret are server-side environment variables. `.env` is gitignored and CI fails if a secret file is tracked.
 - **Abuse limits:** rate limiting on login, register, demo and news routes. Request bodies are capped at 100 KB.

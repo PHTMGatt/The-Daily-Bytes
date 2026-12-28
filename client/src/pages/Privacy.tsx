@@ -17,7 +17,7 @@ const Privacy = () => {
         <h2>What we keep</h2>
         <ul>
           <li><strong>Accounts:</strong> your username, your email, and your password scrambled with bcrypt (nobody can read it back), plus the stories you save.</li>
-          <li><strong>Guests:</strong> a random ID and the stories you save, for one hour. Then it is all deleted.</li>
+          <li><strong>Guests:</strong> a random ID and the stories you save, for one hour. Then it is all deleted. If you create an account first, the stories move there.</li>
           <li><strong>Not kept:</strong> no payment details, no ads, no trackers or analytics, and your internet address is not stored. Abuse limits count requests in the server's memory for a few minutes and then forget them.</li>
         </ul>
 

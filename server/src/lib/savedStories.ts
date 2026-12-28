@@ -58,6 +58,13 @@ export const readSavedUrls = async (stories: Stories, usernameNormalized: string
   return found.map(({ url }) => wholeAddress(url)).filter(Boolean);
 };
 
+/**
+ * Gives a guest's stories to the account that guest just made. A new account is empty, so no address or place can clash,
+ * and without `expiresAt` they no longer end with the guest hour.
+ */
+export const moveStories = (stories: Stories, guest: string, account: string) =>
+  stories.updateMany({ usernameNormalized: guest }, { $set: { usernameNormalized: account }, $unset: { expiresAt: '' } });
+
 const isDuplicate = (error: unknown) => (error as { code?: unknown } | null)?.code === 11000;
 
 /**

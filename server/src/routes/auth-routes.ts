@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
 import { Router, Request, Response } from 'express';
-import { DailyBytesUser, getDb } from '../config/mongo.js';
+import { DailyBytesSavedArticle, DailyBytesUser, getDb } from '../config/mongo.js';
 import { asyncRoute } from '../lib/asyncRoute.js';
 import { AuthRequiredError, readSession } from '../lib/accountSession.js';
 import { consumeToken, isWellFormedToken, issueToken, revokeTokens, TOKEN_LIFETIME_SECONDS } from '../lib/authTokens.js';
@@ -19,6 +19,7 @@ import {
 } from '../lib/authInputs.js';
 import { createGuestSessionToken, createSessionToken, isReservedUsername } from '../lib/authSession.js';
 import { createRateLimitMiddleware, RateLimiter } from '../lib/rateLimit.js';
+import { moveStories } from '../lib/savedStories.js';
 
 const router = Router();
 
@@ -131,6 +132,16 @@ router.post('/login', asyncRoute(async (req: Request, res: Response) => {
   }
 }));
 
+/** The account exists by now, so trouble here must not turn a finished sign-up into an error. */
+const bringGuestStories = async (req: Request, account: string) => {
+  try {
+    const session = await readSession(req);
+    if (session.guest) await moveStories(getDb().collection<DailyBytesSavedArticle>('saved_articles'), session.usernameNormalized, account);
+  } catch (error) {
+    if (!(error instanceof AuthRequiredError)) securityLog('guest_stories_not_moved', { account: fingerprint(account) });
+  }
+};
+
 router.post('/register', asyncRoute(async (req: Request, res: Response) => {
   const username = normalizeAccountText(req.body?.username);
   const email = normalizeAccountText(req.body?.email);
@@ -179,6 +190,7 @@ router.post('/register', asyncRoute(async (req: Request, res: Response) => {
       sessionVersion: 0,
     };
     await users().insertOne(account);
+    await bringGuestStories(req, account.usernameNormalized);
 
     const verificationRequired = mailEnabled();
     if (verificationRequired) {

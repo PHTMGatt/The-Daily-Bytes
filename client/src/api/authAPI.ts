@@ -1,5 +1,6 @@
 import type { UserLogin } from '../interfaces/UserLogin';
 import { buildDemoAuthRequest } from '../utils/authRequest';
+import Auth from '../utils/auth';
 import { fetchWithTimeout } from '../utils/requestTimeout.js';
 
 const readAuthResponse = async (response: Response) => {
@@ -12,10 +13,10 @@ const readAuthResponse = async (response: Response) => {
   return data as { token: string; verificationRequired?: boolean };
 };
 
-const postAuth = async (path: 'login' | 'register', userInfo: UserLogin) => {
+const postAuth = async (path: 'login' | 'register', userInfo: UserLogin, guestPass = '') => {
   const response = await fetchWithTimeout(`/api/auth/${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(guestPass ? { Authorization: `Bearer ${guestPass}` } : {}) },
     body: JSON.stringify({
       username: userInfo.username?.trim(),
       email: userInfo.email?.trim(),
@@ -27,7 +28,8 @@ const postAuth = async (path: 'login' | 'register', userInfo: UserLogin) => {
 };
 
 export const login = (userInfo: UserLogin) => postAuth('login', userInfo);
-export const signUp = (userInfo: UserLogin) => postAuth('register', userInfo);
+/** A guest's pass goes along, so the stories saved with it move to the new account. */
+export const signUp = (userInfo: UserLogin) => postAuth('register', userInfo, Auth.isGuest() ? Auth.getToken() : '');
 export const demoLogin = async () => {
   const request = buildDemoAuthRequest();
   return readAuthResponse(await fetchWithTimeout(request.path, request.init));

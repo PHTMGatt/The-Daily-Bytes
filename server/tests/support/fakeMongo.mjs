@@ -113,6 +113,14 @@ class FakeCollection {
     });
   }
 
+  updateMany(filter, update) {
+    return this.run('updateMany', () => {
+      const ids = this.docs.filter((doc) => matches(doc, filter)).map(({ _id }) => _id);
+      ids.forEach((_id) => this.change({ _id }, update));
+      return { matchedCount: ids.length, modifiedCount: ids.length };
+    });
+  }
+
   /** $set, $inc and $unset on the first match (no upsert). */
   change(filter, update) {
     const doc = this.docs.find((candidate) => matches(candidate, filter));
