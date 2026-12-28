@@ -38,6 +38,11 @@ class AuthService {
     return this.loggedIn() && decodePayload(this.getToken()).guest === true;
   }
 
+  /** When the sign-in pass ends, in milliseconds since 1970. */
+  endsAt() {
+    return (decodePayload(this.getToken()).exp ?? 0) * 1000;
+  }
+
   getToken(): string {
     try {
       return localStorage.getItem(TOKEN_KEY) || '';

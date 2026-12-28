@@ -28,6 +28,7 @@ const DeleteAccount = () => {
   };
 
   const guest = Auth.isGuest();
+  const guestEnds = new Date(Auth.endsAt()).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   if (!done && !Auth.loggedIn()) return <Navigate to="/login" state={{ from: '/delete-account' }} replace />;
 
   return (
@@ -41,7 +42,7 @@ const DeleteAccount = () => {
 
         {done || guest ? (
           <>
-            <div className="auth-note" role="status">{done || 'You are browsing as a guest, so there is no account to delete. Everything you saved goes when your guest hour ends.'}</div>
+            <div className="auth-note" role="status">{done || `You are browsing as a guest, so there is no account to delete. Everything you saved is deleted at ${guestEnds}, when your guest hour ends.`}</div>
             <p className="auth-footer"><Link to="/">Back to Daily Bytes</Link></p>
           </>
         ) : (
