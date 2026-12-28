@@ -53,6 +53,34 @@ test('the account button has a name on phones, where only its icon shows', () =>
   }
 });
 
+test('a guest is asked before logging out; a reader with an account is not', (t) => {
+  const pass = (claims) => `x.${Buffer.from(JSON.stringify({ exp: Date.now() / 1000 + 3600, ...claims })).toString('base64url')}.x`;
+  const asked = [];
+  const left = [];
+  let answer = false;
+  globalThis.window = { confirm: (words) => { asked.push(words); return answer; }, matchMedia: () => ({ matches: false }), location: { assign: (to) => left.push(to) } };
+  t.after(() => { delete globalThis.window; });
+  const router = { ...require('react-router-dom'), useLocation: () => ({ pathname: '/', search: '' }), useNavigate: () => () => {} };
+  const react = {
+    ...require('react'), useEffect() {}, useRef: (current) => ({ current }),
+    useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}],
+  };
+  const logOut = (claims) => {
+    const Navbar = loadComponent('components/Navbar', { react, 'react-router-dom': router }, pass(claims));
+    [...elements(Navbar())].find(({ props }) => props['aria-label'] === 'Log out').props.onClick();
+  };
+  logOut({ username: 'guest-1', guest: true });
+  assert.equal(asked.length, 1);
+  assert.match(asked[0], /saved as a guest/);
+  assert.deepEqual(left, [], '"Cancel" keeps the guest signed in');
+  answer = true;
+  logOut({ username: 'guest-1', guest: true });
+  assert.deepEqual(left, ['/']);
+  logOut({ username: 'reader' });
+  assert.equal(asked.length, 2, 'no question for an account');
+  assert.deepEqual(left, ['/', '/']);
+});
+
 test('an old /dailybyte link opens Games (/games) with its search', () => {
   const router = { ...require('react-router-dom'), useLocation: () => ({ search: '?q=GTA%206' }) };
   const KeepSearchRedirect = loadComponent('components/KeepSearchRedirect', { 'react-router-dom': router });

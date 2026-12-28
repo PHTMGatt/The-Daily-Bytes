@@ -107,6 +107,8 @@ const Navbar = () => {
               type="button"
               aria-label="Log out"
               onClick={() => {
+                // A guest pass cannot be signed in to again.
+                if (auth.isGuest() && !window.confirm('Log out? Any stories you saved as a guest will be gone.')) return;
                 auth.logout();
                 setLoginCheck(false);
               }}
