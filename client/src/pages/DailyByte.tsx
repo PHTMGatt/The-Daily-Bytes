@@ -12,6 +12,7 @@ import { retrieveNews } from '../api/mainNewsAPI';
 import { getSavedUrls, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
 import auth from '../utils/auth';
 import { followSavedMarks, savedUrlKey } from '../utils/savedMarks.js';
+import { signInToSave } from '../utils/pendingSave.js';
 import { getArticleSource } from '../utils/articleSource.js';
 import { createLatestRequestGuard } from '../utils/latestRequest.js';
 import { isStaleFeed, showsOlderStories } from '../utils/newsViewState.js';
@@ -87,7 +88,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
     }
   };
 
-  const loadMore = async () => {
+  const loadMore = async (button: HTMLElement) => {
     if (loadingMore || loading) return;
     const token = requestGuard.start();
     const nextPage = page + 1;
@@ -98,10 +99,16 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
       const data = await retrieveNews(undefined, nextPage, PAGE_SIZE, activeTopic);
       if (!requestGuard.isCurrent(token)) return;
       const { articles: merged, added } = mergeArticlePages(articles, data.articles);
+      const more = hasMoreStories({ page: nextPage, pageSize: PAGE_SIZE, totalResults: data.totalResults, added });
+      // The button goes with the last page: go on from the last story shown so far, with the new ones next.
+      if (!more && button.matches(':focus')) {
+        const links = document.querySelectorAll<HTMLElement>('.app-main .story-link');
+        links[links.length - 1]?.focus({ preventScroll: true });
+      }
       setArticles(merged);
       setPage(nextPage);
       setStale((shown) => showsOlderStories(shown, data));
-      setHasMore(hasMoreStories({ page: nextPage, pageSize: PAGE_SIZE, totalResults: data.totalResults, added }));
+      setHasMore(more);
     } catch (err) {
       if (!requestGuard.isCurrent(token)) return;
       setMoreError(err instanceof Error ? err.message : 'Unable to load more stories.');
@@ -129,9 +136,19 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
     navigate(query === DEFAULT_TOPIC ? hub.path : `${hub.path}?q=${encodeURIComponent(query)}`);
   };
 
+  const savedCopy = (article: SearchArticle) => ({
+    title: article.title,
+    url: article.url,
+    description: cleanSummary(article.description),
+    image: getArticleImage(article),
+    source: getArticleSource(article),
+    publishedAt: getPublishedAt(article),
+    topic: tagFor(article),
+  });
+
   const toggleSaved = async (article: SearchArticle) => {
     if (!auth.loggedIn()) {
-      navigate('/login', { state: { from: location.pathname + location.search } });
+      navigate('/login', { state: signInToSave(location.pathname + location.search, savedCopy(article)) });
       return;
     }
 
@@ -152,15 +169,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
         });
         setSaveNotice('Removed from saved articles.');
       } else {
-        const saved = await saveArticle({
-          title: article.title,
-          url: article.url,
-          description: cleanSummary(article.description),
-          image: getArticleImage(article),
-          source: getArticleSource(article),
-          publishedAt: getPublishedAt(article),
-          topic: tagFor(article),
-        });
+        const saved = await saveArticle(savedCopy(article));
         if (auth.getToken() !== reader) return;
         setSavedUrls((current) => new Set(current).add(savedUrlKey(saved?.url || article.url)));
         setSaveNotice('Saved to your reading list.');
@@ -240,7 +249,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
       />
       {stale && (
         <div className="db-save-notice" role="status">
-          The news provider is unreachable, so these are recently saved stories. Try again shortly for the latest.
+          We can't reach the news right now, so these stories may be a few hours old. Try again soon for the latest.
         </div>
       )}
       <SaveToast message={saveNotice} onDone={() => setSaveNotice('')} />
@@ -312,7 +321,7 @@ export default function DailyByte({ hub: hubKey = 'gaming' }: { hub?: keyof type
           {(hasMore || moreError) && (
             <div className="db-load-more">
               {moreError && <p role="alert">{moreError}</p>}
-              <button type="button" onClick={loadMore} disabled={loadingMore}>
+              <button type="button" onClick={(event) => loadMore(event.currentTarget)} aria-disabled={loadingMore || undefined}>
                 {loadingMore ? <FiRefreshCw className="spin" aria-hidden="true" /> : null}
                 {loadingMore ? 'Loading...' : moreError ? 'Try again' : 'Load more stories'}
               </button>

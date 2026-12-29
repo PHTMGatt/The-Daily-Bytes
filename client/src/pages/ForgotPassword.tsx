@@ -1,9 +1,11 @@
 import { useState, FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { forgotPassword } from '../api/accountAPI';
 import './Auth.css';
 
 const ForgotPassword = () => {
+  // Kept for the way back to sign-in: the page the reader came from, and a story waiting to be saved.
+  const { state } = useLocation();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -56,7 +58,7 @@ const ForgotPassword = () => {
         )}
 
         <p className="auth-footer">
-          Remembered it? <Link to="/login">Sign in</Link>
+          Remembered it? <Link to="/login" state={state}>Sign in</Link>
         </p>
       </div>
     </section>

@@ -114,9 +114,16 @@ const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect, learned = 
     };
   }, [topicsOpen]);
 
+  // The sheet closes on a pick, and the first chip goes once it is cleared. Whoever used it goes on from the chip
+  // that stays, instead of from the top of the page.
   const pick = (query: string) => {
+    if (topicsOpen) topicsButtonRef.current?.focus();
     setTopicsOpen(false);
     onSelect(query);
+  };
+  const clear = () => {
+    pick(allQuery);
+    rowRef.current?.querySelector<HTMLElement>('.chip:not(.chip-extra)')?.focus();
   };
 
   const chip = ([chipLabel, query]: Chip, index = 0) => (
@@ -155,7 +162,7 @@ const ChipStrip = ({ label, allQuery, mine, topics, active, onSelect, learned = 
             <button
               type="button"
               className="chip active chip-extra"
-              onClick={() => pick(allQuery)}
+              onClick={clear}
               aria-label={`Clear ${extraLabel}, show all`}
             >
               {extraLabel}

@@ -42,11 +42,16 @@ test('a chip stays on the page it is on, and "All" goes back to the plain addres
   assert.deepEqual(tech.moves, [['/tech?q=RTX%205080']]);
 });
 
-test('saving while signed out comes back to the same search after signing in', async () => {
+test('saving while signed out takes the story to sign-in, and comes back to the same search', async () => {
   const { page, moves } = openHub('?q=Elden%20Ring');
   const save = page.find((e) => e.props['aria-label'] === 'Save A story');
   await save.props.onClick();
-  assert.deepEqual(moves, [['/login', { state: { from: '/games?q=Elden%20Ring' } }]]);
+  const [[to, { state }]] = moves;
+  assert.equal(moves.length, 1);
+  assert.equal(to, '/login');
+  assert.equal(state.from, '/games?q=Elden%20Ring');
+  assert.equal(state.save.article.url, 'https://example.com/a');
+  assert.equal(state.save.article.topic, 'Elden Ring', 'with the badge its card showed');
 });
 
 test('there is one search box, in the header', () => {

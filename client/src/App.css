@@ -180,3 +180,31 @@ a {
     min-height: calc(100vh - 60px);
   }
 }
+
+/* Small text links and buttons keep their look and take a thumb: 44px of invisible room around them. */
+.account-banner :is(a, button),
+.auth-footer a,
+.auth-forgot a,
+.auth-check,
+.chip-reset,
+.saved-retry {
+  position: relative;
+}
+
+.account-banner :is(a, button)::after,
+.auth-footer a::after,
+.auth-forgot a::after,
+.auth-check::after,
+.chip-reset::after,
+.saved-retry::after {
+  content: '';
+  position: absolute;
+  inset: var(--tap-room, -14px -6px);
+}
+
+/* Room only where nothing else is tapped: a field or button above, another link below. */
+.auth-forgot a { --tap-room: -10px -8px -18px; }
+.auth-footer a { --tap-room: -20px -6px -6px; }
+.auth-footer.auth-small a { --tap-room: -4px -8px -24px; }
+.auth-check { --tap-room: -13px 0; }
+.chip-reset { --tap-room: -8px -8px -12px; }

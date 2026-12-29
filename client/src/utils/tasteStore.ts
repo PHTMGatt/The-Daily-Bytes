@@ -4,8 +4,13 @@ import { chipKey, chipsForSearch, createTasteStore } from './taste.js';
 /** The chips that learn from use: every game in "My games" and every part in "My gear". */
 export const TASTE_CHIPS = [...HUBS.gaming.mine, ...HUBS.tech.mine];
 
+// Even naming blocked storage throws, and this runs before the first page is drawn.
+const browserStorage = () => {
+  try { return typeof localStorage === 'undefined' ? undefined : localStorage; } catch { return undefined; }
+};
+
 /** One store for the whole site, in this browser only. */
-export const taste = createTasteStore(typeof localStorage === 'undefined' ? undefined : localStorage);
+export const taste = createTasteStore(browserStorage());
 
 const sameText = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 

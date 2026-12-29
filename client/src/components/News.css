@@ -34,6 +34,10 @@
   text-align: left;
 }
 
+.news-heading:focus {
+  outline: none;
+}
+
 .news-header p {
   max-width: 720px;
   margin: 0;
@@ -89,6 +93,7 @@
 
 .news-state-card button {
   margin-top: 8px;
+  min-height: 44px;
   padding: 10px 14px;
   border: 0;
   border-radius: 7px;

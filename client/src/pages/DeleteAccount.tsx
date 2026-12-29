@@ -27,6 +27,7 @@ const DeleteAccount = () => {
     }
   };
 
+  const guest = Auth.isGuest();
   if (!done && !Auth.loggedIn()) return <Navigate to="/login" state={{ from: '/delete-account' }} replace />;
 
   return (
@@ -35,12 +36,12 @@ const DeleteAccount = () => {
         <div className="auth-heading">
           <span className="auth-eyebrow">READER ACCOUNT</span>
           <h1>Delete my account</h1>
-          <p>This permanently deletes your account and every story you saved. It cannot be undone.</p>
+          {!done && !guest && <p>This permanently deletes your account and every story you saved. It cannot be undone.</p>}
         </div>
 
-        {done ? (
+        {done || guest ? (
           <>
-            <div className="auth-note" role="status">{done}</div>
+            <div className="auth-note" role="status">{done || 'You are browsing as a guest, so there is no account to delete. Everything you saved goes when your guest hour ends.'}</div>
             <p className="auth-footer"><Link to="/">Back to Daily Bytes</Link></p>
           </>
         ) : (

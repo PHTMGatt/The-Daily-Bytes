@@ -6,6 +6,7 @@ import auth from '../utils/auth';
 import { getNavigationSearchValue, getSearchTargetPath } from '../utils/navigationSearch';
 import { nextHeaderHidden } from '../utils/feedLayout.js';
 import { recordSearch } from '../utils/tasteStore';
+import { useIsPhone } from '../utils/useIsPhone';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -13,9 +14,11 @@ const Navbar = () => {
   const navigate = useNavigate();
   const [loginCheck, setLoginCheck] = useState(auth.loggedIn());
   const [search, setSearch] = useState(() => getNavigationSearchValue(location.search));
+  const searchRef = useRef<HTMLInputElement>(null);
+  const isPhone = useIsPhone();
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    const saved = localStorage.getItem('theme');
-    return saved === 'light' ? 'light' : 'dark';
+    // Blocked storage throws: the site still opens, in the dark default.
+    try { return localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
   });
 
   useEffect(() => {
@@ -53,7 +56,7 @@ const Navbar = () => {
   useEffect(() => {
     document.body.classList.toggle('dark', theme === 'dark');
     document.body.classList.toggle('light', theme === 'light');
-    localStorage.setItem('theme', theme);
+    try { localStorage.setItem('theme', theme); } catch { /* not remembered */ }
   }, [theme]);
 
   const handleSearch = (event: FormEvent) => {
@@ -61,6 +64,8 @@ const Navbar = () => {
     const query = search.trim();
     if (!query) return;
     recordSearch(query);
+    // Puts the on-screen keyboard away, which would cover the results.
+    if (isPhone) searchRef.current?.blur();
     navigate(`${getSearchTargetPath(location.pathname)}?q=${encodeURIComponent(query)}`);
   };
 
@@ -75,6 +80,7 @@ const Navbar = () => {
         <form className="nav-search" onSubmit={handleSearch} role="search">
           <FiSearch className="nav-search-icon" aria-hidden="true" />
           <input
+            ref={searchRef}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search games, GPUs, RAM, hardware..."

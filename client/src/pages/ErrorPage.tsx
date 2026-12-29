@@ -24,8 +24,8 @@ const ErrorPage = () => {
               <FiRefreshCw /> Reload
             </button>
           )}
-          <Link className={missing ? 'error-primary' : undefined} to="/">
-            <FaGamepad /> Games
+          <Link className={missing ? 'error-primary' : undefined} to="/games">
+            <FaGamepad /> Gaming
           </Link>
           <Link to="/tech">
             <FiCpu /> Tech

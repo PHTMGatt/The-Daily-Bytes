@@ -184,7 +184,9 @@ test('with email switched off the site works as before', async () => {
   const saved = process.env.MAIL_TRANSPORT;
   process.env.MAIL_TRANSPORT = '';
   try {
-    assert.equal((await post('/forgot-password', { email: 'owner1@inbox.test' })).status, 503);
+    const forgot = await post('/forgot-password', { email: 'owner1@inbox.test' });
+    assert.equal(forgot.status, 503);
+    assert.match(forgot.json.message, /guest|new account/, 'and says what the reader can still do');
     const { json } = await register('quiet1');
     assert.equal(json.verificationRequired, false);
     assert.equal((await save(json.token, 9)).status, 201);
@@ -241,4 +243,40 @@ test('a reader can delete their account and everything saved with it', async () 
   assert.equal(db.collection('saved_articles').docs.some((d) => d.usernameNormalized === 'leaver'), false);
   assert.equal(db.collection('auth_tokens').docs.some((d) => d.usernameNormalized === 'leaver'), false);
   assert.equal((await me(json.token)).status, 401, 'the old pass dies with the account');
+});
+
+test("a guest's stories move into the account that guest makes, and stay after the hour", async () => {
+  const stories = db.collection('saved_articles');
+  const guest = (await post('/demo')).json.token;
+  const other = (await post('/demo')).json.token;
+  for (const n of [1, 2]) assert.equal((await save(guest, n)).status, 201);
+  assert.equal((await save(other, 3)).status, 201);
+
+  const answer = await post('/register', { username: 'mover', email: 'mover@inbox.test', password: 'mover-Pass-2026' }, { authorization: `Bearer ${guest}` });
+  assert.equal(answer.status, 201);
+  const mine = stories.docs.filter((doc) => doc.usernameNormalized === 'mover');
+  assert.deepEqual(mine.map(({ title }) => title).sort(), ['Story 1', 'Story 2']);
+  assert.ok(mine.every((doc) => !('expiresAt' in doc)), 'they no longer end with the guest hour');
+  assert.equal(stories.docs.filter((doc) => doc.title === 'Story 3' && doc.expiresAt).length, 1, "another guest's stories stay where they are");
+});
+
+test('sign-up never takes stories from an account, and a bad or missing pass does not stop it', async () => {
+  const stories = db.collection('saved_articles');
+  const owner = (await register('keeper')).json.token;
+  stories.add({ usernameNormalized: 'keeper', title: 'Mine', url: 'https://news.example.org/mine', savedAt: new Date(), slot: 0 });
+  for (const [name, pass] of [['taker1', owner], ['taker2', 'not-a-pass'], ['taker3', '']]) {
+    const answer = await post('/register', { username: name, email: `${name}@inbox.test`, password: `${name}-Pass-2026` }, pass ? { authorization: `Bearer ${pass}` } : {});
+    assert.equal(answer.status, 201, name);
+    assert.equal(stories.docs.some((doc) => doc.usernameNormalized === name), false, name);
+  }
+  assert.equal(stories.docs.filter((doc) => doc.usernameNormalized === 'keeper').length, 1);
+});
+
+test('stories that cannot be moved do not turn a finished sign-up into an error', async (t) => {
+  const guest = (await post('/demo')).json.token;
+  assert.equal((await save(guest, 4)).status, 201);
+  t.mock.method(db.collection('saved_articles'), 'updateMany', async () => { throw new Error('connection lost'); });
+  const answer = await post('/register', { username: 'unlucky', email: 'unlucky@inbox.test', password: 'unlucky-Pass-2026' }, { authorization: `Bearer ${guest}` });
+  assert.equal(answer.status, 201);
+  assert.ok(answer.json.token);
 });

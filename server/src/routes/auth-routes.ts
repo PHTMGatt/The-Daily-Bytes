@@ -1,7 +1,8 @@
 import bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
 import { Router, Request, Response } from 'express';
-import { DailyBytesUser, getDb } from '../config/mongo.js';
+import { DailyBytesSavedArticle, DailyBytesUser, getDb } from '../config/mongo.js';
+import { clearFailures, countTry } from '../lib/accountLock.js';
 import { asyncRoute } from '../lib/asyncRoute.js';
 import { AuthRequiredError, readSession } from '../lib/accountSession.js';
 import { consumeToken, isWellFormedToken, issueToken, revokeTokens, TOKEN_LIFETIME_SECONDS } from '../lib/authTokens.js';
@@ -19,6 +20,7 @@ import {
 } from '../lib/authInputs.js';
 import { createGuestSessionToken, createSessionToken, isReservedUsername } from '../lib/authSession.js';
 import { createRateLimitMiddleware, RateLimiter } from '../lib/rateLimit.js';
+import { moveStories } from '../lib/savedStories.js';
 
 const router = Router();
 
@@ -38,7 +40,7 @@ router.use(
   createRateLimitMiddleware({
     windowMs: 15 * 60 * 1000,
     max: 60,
-    message: 'Too many demo requests. Please wait a few minutes and try again.',
+    message: 'Too many guest sessions started here. Please wait a few minutes and try again.',
   })
 );
 
@@ -53,12 +55,6 @@ router.use(
 );
 export const EMAILS_PER_HOUR = 3;
 const emailSends = new RateLimiter(60 * 60 * 1000, EMAILS_PER_HOUR, 20_000);
-
-// Failed sign-ins per account, from any address: stops guessing one account's password from many
-// addresses (Red Ops 2026-12-21). Unknown names count too, so the answer never reveals which names
-// exist. A correct password clears the count.
-export const ACCOUNT_FAILURES_MAX = 10;
-const accountFailures = new RateLimiter(15 * 60 * 1000, ACCOUNT_FAILURES_MAX, 20_000);
 
 const getJwtSecret = () => {
   const secret = process.env.JWT_SECRET_KEY;
@@ -106,30 +102,40 @@ router.post('/login', asyncRoute(async (req: Request, res: Response) => {
   }
 
   const accountKey = normalizeAccountKey(username);
-  const attempts = accountFailures.check(accountKey);
-  if (!attempts.allowed) {
-    res.setHeader('Retry-After', String(attempts.retryAfterSeconds));
-    return res.status(429).json({ message: 'Too many failed sign-ins for this account. Please wait a few minutes and try again.' });
-  }
 
   try {
+    const attempt = await countTry(accountKey);
+    if (!attempt.allowed) {
+      res.setHeader('Retry-After', String(attempt.retryAfterSeconds));
+      return res.status(429).json({ message: 'Too many failed sign-ins for this account. Please wait a few minutes and try again.' });
+    }
+
     const users = getDb().collection<DailyBytesUser>('users');
     const user = await users.findOne({ usernameNormalized: accountKey });
 
     const matches = await bcrypt.compare(password, user?.passwordHash ?? (await unknownUserHash));
     if (!user || !matches) {
-      const after = accountFailures.hit(accountKey);
-      securityLog(after.allowed ? 'login_failed' : 'account_locked', { account: fingerprint(accountKey) });
+      securityLog(attempt.last ? 'account_locked' : 'login_failed', { account: fingerprint(accountKey) });
       return res.status(401).json({ message: 'Invalid username or password.' });
     }
 
-    accountFailures.reset(accountKey);
+    await clearFailures(accountKey);
     return res.json({ token: createToken(user.username, user.sessionVersion ?? 0) });
   } catch (error) {
     console.error('Daily Bytes login failed:', error instanceof Error ? error.message : 'unknown error');
     return res.status(500).json({ message: 'Unable to sign in right now.' });
   }
 }));
+
+/** The account exists by now, so trouble here must not turn a finished sign-up into an error. */
+const bringGuestStories = async (req: Request, account: string) => {
+  try {
+    const session = await readSession(req);
+    if (session.guest) await moveStories(getDb().collection<DailyBytesSavedArticle>('saved_articles'), session.usernameNormalized, account);
+  } catch (error) {
+    if (!(error instanceof AuthRequiredError)) securityLog('guest_stories_not_moved', { account: fingerprint(account) });
+  }
+};
 
 router.post('/register', asyncRoute(async (req: Request, res: Response) => {
   const username = normalizeAccountText(req.body?.username);
@@ -179,6 +185,7 @@ router.post('/register', asyncRoute(async (req: Request, res: Response) => {
       sessionVersion: 0,
     };
     await users().insertOne(account);
+    await bringGuestStories(req, account.usernameNormalized);
 
     const verificationRequired = mailEnabled();
     if (verificationRequired) {
@@ -205,7 +212,7 @@ router.post('/forgot-password', asyncRoute(async (req: Request, res: Response) =
     return res.status(400).json({ message: 'Enter the email you signed up with.' });
   }
   if (!mailEnabled()) {
-    return res.status(503).json({ message: 'Password reset by email is not available yet.' });
+    return res.status(503).json({ message: "We can't send reset emails yet. You can still browse as a guest, or create a new account with another email." });
   }
 
   const emailNormalized = normalizeAccountKey(email);
@@ -262,7 +269,7 @@ router.post('/reset-password', asyncRoute(async (req: Request, res: Response) =>
     return res.status(400).json({ message: 'This reset link has expired or was already used. Ask for a new one.' });
   }
   await revokeTokens('reset', record.usernameNormalized);
-  accountFailures.reset(record.usernameNormalized);
+  await clearFailures(record.usernameNormalized);
   securityLog('password_reset', { account: fingerprint(record.usernameNormalized) });
   return res.json({ message: 'Your password is changed and every old sign-in is ended. Sign in with the new password.' });
 }));
@@ -322,13 +329,12 @@ router.post('/delete-account', asyncRoute(async (req: Request, res: Response) =>
 
   const password = readPassword(req.body?.password);
   const key = session.usernameNormalized;
-  if (!accountFailures.check(key).allowed) {
+  if (!(await countTry(key)).allowed) {
     return res.status(429).json({ message: 'Too many wrong passwords for this account. Please wait a few minutes and try again.' });
   }
   const user = await users().findOne({ usernameNormalized: key });
   if (!user) return res.status(401).json({ message: 'Please sign in again.' });
   if (!password || !(await bcrypt.compare(password, user.passwordHash))) {
-    accountFailures.hit(key);
     securityLog('delete_refused', { account: fingerprint(key) });
     return res.status(401).json({ message: 'That password is not right.' });
   }
@@ -336,7 +342,7 @@ router.post('/delete-account', asyncRoute(async (req: Request, res: Response) =>
   await getDb().collection('saved_articles').deleteMany({ usernameNormalized: key });
   await getDb().collection('auth_tokens').deleteMany({ usernameNormalized: key });
   await users().deleteOne({ usernameNormalized: key });
-  accountFailures.reset(key);
+  await clearFailures(key);
   securityLog('account_deleted', { account: fingerprint(key) });
   return res.json({ message: 'Your account and everything saved with it are deleted.' });
 }));

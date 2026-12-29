@@ -18,10 +18,12 @@ test('cleanSummary strips several pieces of noise in a row', () => {
 
 test('cleanSummary stays fast on a hostile feed', () => {
   for (const piece of ['...read more', '...continue reading', '......', '[...]', '[+1 chars]', '… ']) {
-    const started = performance.now();
+    // Processor time, not the clock: a busy computer must not fail this.
+    const started = process.cpuUsage();
     cleanSummary(`Read more${piece.repeat(2000)}x`);
     cleanSummary(`Read more${piece.repeat(2000)}`);
-    assert.ok(performance.now() - started < 1000, piece);
+    const { user, system } = process.cpuUsage(started);
+    assert.ok((user + system) / 1000 < 1000, piece);
   }
 });
 

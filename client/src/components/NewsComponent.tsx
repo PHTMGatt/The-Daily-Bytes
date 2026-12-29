@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FiRefreshCw, FiZap } from 'react-icons/fi';
 import { retrieveNews } from '../api/mainNewsAPI';
 import { getSavedUrls, removeSavedArticle, saveArticle } from '../api/savedArticlesAPI';
 import auth from '../utils/auth';
 import { followSavedMarks, savedUrlKey } from '../utils/savedMarks.js';
+import { signInToSave } from '../utils/pendingSave.js';
 import { buildSavedPayload } from '../utils/savedPayload';
 import SaveToast from './SaveToast';
 import StoryCard from './StoryCard';
@@ -51,6 +52,12 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
   const page = resolvePage(pageState, feedKey);
   const setPage = (update: (current: number) => number) =>
     setPageState({ feedKey, page: update(page) });
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  // The buttons go while the next page loads, so the reader goes on from the top of the list.
+  const turnPage = (update: (current: number) => number) => {
+    setPage(update);
+    headingRef.current?.focus({ preventScroll: true });
+  };
   const [retryKey, setRetryKey] = useState(0);
   const [totalArticles, setTotalArticles] = useState(0);
   const [stale, setStale] = useState(false);
@@ -102,9 +109,11 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
 
   const isSaved = (url: string) => savedUrls.has(savedUrlKey(url));
 
+  const savedCopy = (article: Article) => buildSavedPayload(article, matchStoryTag(article, ALL_CHIPS, fallbackTag));
+
   const toggleSaved = async (article: Article) => {
     if (!auth.loggedIn()) {
-      navigate('/login', { state: { from: location.pathname + location.search } });
+      navigate('/login', { state: signInToSave(location.pathname + location.search, savedCopy(article)) });
       return;
     }
 
@@ -125,7 +134,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
         });
         setSaveNotice('Removed from saved articles.');
       } else {
-        const saved = await saveArticle(buildSavedPayload(article, matchStoryTag(article, ALL_CHIPS, fallbackTag)));
+        const saved = await saveArticle(savedCopy(article));
         if (auth.getToken() !== reader) return;
         setSavedUrls((current) => new Set(current).add(savedUrlKey(saved?.url || article.url)));
         setSaveNotice('Saved to your reading list.');
@@ -158,7 +167,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
     <section className="news-container">
       <header className="news-header">
         <span className="news-kicker"><FiZap /> DAILY BYTES FEED</span>
-        <h1 className="news-heading">{resolvedHeading}</h1>
+        <h1 className="news-heading" ref={headingRef} tabIndex={-1}>{resolvedHeading}</h1>
         <p>{resolvedSubtitle}</p>
       </header>
       <SaveToast message={saveNotice} onDone={() => setSaveNotice('')} />
@@ -202,7 +211,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
         <>
           {stale && (
             <p className="news-stale-notice" role="status">
-              The news provider is unreachable, so these are recently saved stories. Try again shortly for the latest.
+              We can't reach the news right now, so these stories may be a few hours old. Try again soon for the latest.
             </p>
           )}
           {/* Square image cards on every feed (Bryen's pick 2026-12-21), Latest included. */}
@@ -227,7 +236,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
             <nav className="pagination" aria-label="News pagination">
               <button
                 type="button"
-                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                onClick={() => turnPage((current) => Math.max(1, current - 1))}
                 disabled={page === 1}
               >
                 Previous
@@ -237,7 +246,7 @@ const NewsComponent = ({ category, heading, subtitle, keywords }: NewsComponentP
               </span>
               <button
                 type="button"
-                onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+                onClick={() => turnPage((current) => Math.min(totalPages, current + 1))}
                 disabled={page >= totalPages}
               >
                 Next

@@ -33,7 +33,7 @@ const inflightFetches = new InflightRequests<{ block: NewsBlock; stale: boolean 
 // After a provider failure (e.g. Mediastack rate limiting) stop calling it for a while
 // and serve stale cache instead of retrying on every request.
 const providerCooldown = new ProviderCooldown(30 * 1000, 10 * 60 * 1000);
-const PROVIDER_COOLDOWN_MESSAGE = 'News provider is temporarily unavailable.';
+const PROVIDER_COOLDOWN_MESSAGE = "We can't load the news right now. Try again in a few minutes.";
 
 // Different searches each cost a call. Past this the site uses saved results and RSS until tomorrow.
 // Half is kept for the opening feeds, so nobody's searches can use it all.

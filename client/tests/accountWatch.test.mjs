@@ -26,8 +26,13 @@ test('an open tab notices a sign-out or another reader, once each', () => {
   happens('pageshow');
   assert.deepEqual(seen, ['', 'reader B', 'reader C']);
 
+  // This page itself: a guest hour that ended, a deleted account.
+  token = '';
+  happens('daily-bytes-account');
+  assert.deepEqual(seen, ['', 'reader B', 'reader C', '']);
+
   stop();
   token = 'reader D';
-  ['storage', 'focus', 'pageshow'].forEach(happens);
-  assert.equal(seen.length, 3);
+  ['storage', 'focus', 'pageshow', 'daily-bytes-account'].forEach(happens);
+  assert.equal(seen.length, 4);
 });

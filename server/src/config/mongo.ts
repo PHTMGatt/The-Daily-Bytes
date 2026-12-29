@@ -64,6 +64,8 @@ export const connectMongo = async () => {
     authTokens.createIndex({ tokenHash: 1 }, { unique: true }),
     authTokens.createIndex({ kind: 1, usernameNormalized: 1 }),
     authTokens.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+    // Wrong passwords per account (accountLock.ts), removed once the wait is over.
+    database.collection('login_failures').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     users.createIndex({ usernameNormalized: 1 }, { unique: true }),
     users.createIndex({ emailNormalized: 1 }, { unique: true }),
     savedArticles.createIndex({ usernameNormalized: 1, url: 1 }, { unique: true }),

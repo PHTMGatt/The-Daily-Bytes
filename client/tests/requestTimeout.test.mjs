@@ -29,11 +29,11 @@ test('a quick answer comes back untouched', async () => {
   assert.equal(result, reply);
 });
 
-test('a network failure is passed on as it is, not called a timeout', async () => {
+test('a network failure is told in plain words, not called a timeout', async () => {
   const offline = new TypeError('Failed to fetch');
   await assert.rejects(
     fetchWithTimeout('/api/news', {}, { ms: 1000, fetchImpl: async () => { throw offline; } }),
-    (error) => error === offline,
+    (error) => !(error instanceof RequestTimeoutError) && error.cause === offline && /check your connection/i.test(error.message) && !/fetch/i.test(error.message),
   );
 });
 

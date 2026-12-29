@@ -2,18 +2,9 @@ import { Link } from 'react-router-dom';
 import Auth from '../utils/auth';
 import './Auth.css';
 
-const isGuestPass = () => {
-  try {
-    const payload = JSON.parse(atob(Auth.getToken().split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    return payload.guest === true;
-  } catch {
-    return false;
-  }
-};
-
 // Plain-language privacy notice (2026-12-21). Not legal advice: have it reviewed before relying on it.
 const Privacy = () => {
-  const signedInAccount = Auth.loggedIn() && !isGuestPass();
+  const signedInAccount = Auth.loggedIn() && !Auth.isGuest();
   return (
     <section className="auth-shell">
       <article className="auth-card auth-doc">
@@ -26,8 +17,8 @@ const Privacy = () => {
         <h2>What we keep</h2>
         <ul>
           <li><strong>Accounts:</strong> your username, your email, and your password scrambled with bcrypt (nobody can read it back), plus the stories you save.</li>
-          <li><strong>Guests:</strong> a random ID and the stories you save, for one hour. Then it is all deleted.</li>
-          <li><strong>Not kept:</strong> no payment details, no ads, no trackers or analytics, and your internet address is not stored. Abuse limits count requests in the server's memory for a few minutes and then forget them.</li>
+          <li><strong>Guests:</strong> a random ID and the stories you save, for one hour. Then it is all deleted. If you create an account first, the stories move there.</li>
+          <li><strong>Not kept:</strong> no payment details, no ads, no trackers or analytics, and your internet address is not stored. Abuse limits count requests in the server's memory, and wrong passwords under a scrambled account name, for a few minutes and then forget them.</li>
         </ul>
 
         <h2>Why</h2>

@@ -63,8 +63,9 @@ const StoryCard = ({
     <button
       type="button"
       className={`story-save${saved ? ' saved' : ''}`}
-      disabled={saving}
-      onClick={() => onToggleSave(article)}
+      // Not `disabled`: that would drop the keyboard focus to the top of the page.
+      aria-disabled={saving || undefined}
+      onClick={() => { if (!saving) onToggleSave(article); }}
       aria-pressed={saved}
       aria-label={`${saved ? 'Remove' : 'Save'} ${article.title}`}
       title={saved ? 'Saved' : 'Save'}

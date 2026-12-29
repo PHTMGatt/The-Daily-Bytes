@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Auth from '../utils/auth';
 import { watchAccount } from '../utils/accountWatch.js';
 import { fetchAccountStatus, resendVerification, type AccountStatus } from '../api/accountAPI';
@@ -16,6 +16,7 @@ const AccountBanner = () => {
   const [status, setStatus] = useState<AccountStatus | null>(null);
   const [, setTick] = useState(0);
   const [resend, setResend] = useState('');
+  const navigate = useNavigate();
 
   useEffect(() => {
     let alive = true;
@@ -38,7 +39,12 @@ const AccountBanner = () => {
     if (!status?.guest) return undefined;
     const end = () => {
       Auth.clearToken();
-      window.location.assign('/login?guest=ended');
+      setStatus(null);
+      window.dispatchEvent(new Event('daily-bytes-account'));
+      const { pathname, search } = window.location;
+      // Never take a half-filled sign-up or sign-in form away.
+      if (/^\/(signup|login)\/?$/.test(pathname)) return;
+      navigate('/login?guest=ended', { state: { from: pathname + search } });
     };
     const wait = status.expiresAt - Date.now();
     if (wait <= 0) {
@@ -46,12 +52,13 @@ const AccountBanner = () => {
       return undefined;
     }
     const ending = window.setTimeout(end, Math.min(wait, 2_147_000_000));
-    const ticking = window.setInterval(() => setTick((n) => n + 1), 30_000);
+    // A sleeping phone can hold the first timer back, so the clock is checked here too.
+    const ticking = window.setInterval(() => (Date.now() >= status.expiresAt ? end() : setTick((n) => n + 1)), 30_000);
     return () => {
       window.clearTimeout(ending);
       window.clearInterval(ticking);
     };
-  }, [status]);
+  }, [status, navigate]);
 
   if (!status) return null;
 
@@ -60,7 +67,7 @@ const AccountBanner = () => {
     return (
       <div className="account-banner" role="status">
         <span><strong>Guest</strong> · {left} min left. Your saves are deleted when the hour ends.</span>
-        <Link to="/signup">Create a free account to keep them</Link>
+        <Link to="/signup">Create a free account for saves that last</Link>
       </div>
     );
   }

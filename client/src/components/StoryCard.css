@@ -168,7 +168,7 @@ body.light .story-tag {
   transition: background 0.16s ease, border-color 0.16s ease;
 }
 
-.story-save:hover:not(:disabled) {
+.story-save:hover:not([aria-disabled]) {
   background: rgba(2, 8, 18, 0.9);
   border-color: rgba(255, 255, 255, 0.4);
 }
@@ -183,7 +183,7 @@ body.light .story-tag {
   fill: currentColor;
 }
 
-.story-save:disabled {
+.story-save[aria-disabled] {
   opacity: 0.6;
   cursor: wait;
 }
@@ -303,7 +303,7 @@ body.light .story-tag {
   backdrop-filter: none;
 }
 
-.story-compact .story-save:hover:not(:disabled) {
+.story-compact .story-save:hover:not([aria-disabled]) {
   background: var(--db-panel-raised);
   color: var(--db-text);
 }

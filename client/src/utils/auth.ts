@@ -1,6 +1,6 @@
 const TOKEN_KEY = 'daily_bytes_session';
 
-const decodePayload = (token: string): { username?: string; exp?: number } => {
+const decodePayload = (token: string): { username?: string; exp?: number; guest?: boolean } => {
   try {
     const payload = token.split('.')[1];
     if (!payload) return {};
@@ -33,6 +33,11 @@ class AuthService {
     return !exp || exp * 1000 <= Date.now();
   }
 
+  /** Signed in with a one-hour guest pass, not an account. */
+  isGuest() {
+    return this.loggedIn() && decodePayload(this.getToken()).guest === true;
+  }
+
   getToken(): string {
     try {
       return localStorage.getItem(TOKEN_KEY) || '';
@@ -43,8 +48,13 @@ class AuthService {
 
   /** `next` is a page of this site, from returnPath. */
   login(token: string, next = '/') {
-    localStorage.setItem(TOKEN_KEY, token);
-    window.location.assign(next);
+    try {
+      localStorage.setItem(TOKEN_KEY, token);
+    } catch {
+      throw new Error("Your browser is blocking storage for this site, so it can't keep you signed in. Allow it and try again.");
+    }
+    // Takes the place of the sign-in page, so Back goes to what came before it.
+    window.location.replace(next);
   }
 
   clearToken() {

@@ -5,8 +5,8 @@ import { buildSync } from 'esbuild';
 
 const require = createRequire(import.meta.url);
 
-// Run the component with test hooks and its real JSX, without a browser.
-export const loadComponent = (name, hooks) => {
+// Run the component with test hooks and its real JSX, without a browser. `token` is the sign-in pass the browser holds.
+export const loadComponent = (name, hooks, token = null) => {
   const entry = new URL('../src/' + name + '.tsx', import.meta.url);
   const { outputFiles } = buildSync({
     entryPoints: [fileURLToPath(entry)], bundle: true, write: false, platform: 'node',
@@ -15,7 +15,7 @@ export const loadComponent = (name, hooks) => {
   const module = { exports: {} };
   const load = (id) => hooks[id] ?? require(id);
   const run = new Function('require', 'module', 'exports', 'localStorage', outputFiles[0].text);
-  run(load, module, module.exports, { getItem: () => null, removeItem() {} });
+  run(load, module, module.exports, { getItem: (key) => (key === 'daily_bytes_session' ? token : null), removeItem() { token = null; }, setItem() {} });
   return module.exports.default;
 };
 

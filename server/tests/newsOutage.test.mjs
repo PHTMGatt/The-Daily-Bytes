@@ -35,7 +35,7 @@ after(() => app.close());
 test('when the news provider and every free feed are down, the feed says so instead of showing no stories', async () => {
   const first = await search('gaming');
   assert.equal(first.status, 502);
-  assert.equal(first.json.message, 'News provider is temporarily unavailable.');
+  assert.equal(first.json.message, "We can't load the news right now. Try again in a few minutes.");
 
   // Still down a moment later, for a different search: an error again, not an empty feed.
   assert.equal((await search('NVIDIA GPU')).status, 502);

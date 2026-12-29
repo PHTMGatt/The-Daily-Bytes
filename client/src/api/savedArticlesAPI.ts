@@ -55,11 +55,12 @@ export const getSavedUrls = async (): Promise<string[]> => {
   return Array.isArray(data?.urls) ? data.urls : [];
 };
 
-export const saveArticle = async (article: SavedArticlePayload) => {
+/** `token` is for a reader who is only just signing in; without it, the reader who is signed in now. */
+export const saveArticle = async (article: SavedArticlePayload, token?: string) => {
   const data = await request('/api/saved', {
     method: 'POST',
     body: JSON.stringify(article),
-  });
+  }, token);
   return data?.article as SavedArticlePayload;
 };
 
